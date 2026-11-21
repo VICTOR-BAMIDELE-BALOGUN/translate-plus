@@ -36,6 +36,7 @@ export default function TalkScreen() {
   // overwrite a newer one when the network returns them out of order
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef('');
   const scrolls = useRef<Record<Side, ScrollViewInstance | null>>({ me: null, them: null });
 
   const setHalf = (side: Side, fn: (v: Half) => Half) => (side === 'me' ? setMine(fn) : setTheirs(fn));
@@ -56,18 +57,20 @@ export default function TalkScreen() {
     setHalf(side, (v) => ({ ...v, heard: text }));
 
     if (!final) {
-      // show the translation forming while they are still talking, lightly throttled
+      // show the translation forming while they are still talking, lightly throttled;
+      // the newest words are translated when the timer fires
+      latest.current = text;
       if (timer.current) return;
       timer.current = setTimeout(async () => {
         timer.current = null;
         const id = ++seq.current;
         try {
-          const out = await translate(text, from, to);
+          const out = await translate(latest.current, from, to);
           if (id === seq.current) setHalf(reader, (v) => ({ ...v, pending: out.text }));
         } catch {
           // a failed partial is not worth reporting; the final result will say so
         }
-      }, 400);
+      }, 250);
       return;
     }
 

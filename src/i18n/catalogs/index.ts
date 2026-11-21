@@ -20,6 +20,16 @@ import ru from './ru.json';
 import sv from './sv.json';
 import uk from './uk.json';
 import zhCN from './zh-CN.json';
+// machine-translated when they were added; the most widely spoken languages, built in so the
+// app shows in them at once and offline
+import ha from './ha.json';
+import id from './id.json';
+import ja from './ja.json';
+import mr from './mr.json';
+import te from './te.json';
+import tr from './tr.json';
+import ur from './ur.json';
+import vi from './vi.json';
 
 const ENGLISH: string[] = en;
 
@@ -35,6 +45,7 @@ export function byEnglish(numbered: Record<string, string>, english: string[] = 
 
 const NUMBERED: Record<string, Record<string, string>> = {
   ar, bn, de, el, es, fr, hi, it, nl, pl, pt, ro, ru, sv, uk, 'zh-CN': zhCN,
+  ha, id, ja, mr, te, tr, ur, vi,
 };
 
 export const BUILT_IN_CODES = Object.keys(NUMBERED);

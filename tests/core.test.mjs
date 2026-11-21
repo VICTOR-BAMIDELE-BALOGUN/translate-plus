@@ -15,6 +15,8 @@ import { extractDetails, buildRecap } from '../src/services/recap.ts';
 import { writtenInvite, hasWrittenInvite, withLink, ENGLISH_INVITE } from '../src/invitemessage.ts';
 import { detectRegister, steerSource, correctItalian, hasRegister, canCorrect } from '../src/services/register.ts';
 import { THEMES, normalizeThemeId, resolveTheme, themeById } from '../src/themes.ts';
+import { partialSender, lookahead } from '../src/services/lookahead.ts';
+import { LANGUAGES, WIDELY_SPOKEN, langByCode } from '../src/languages.ts';
 import { ocrSupported as webOcrSupported } from '../src/services/ocr.web.ts';
 import { translate, parseGoogle, parseMyMemory, clearTranslateCache, chooseRoute, splitForLength } from '../src/services/translate.ts';
 
@@ -694,4 +696,62 @@ test('app language: every built-in translation is complete and keeps its placeho
     });
     assert.equal(Object.keys(table).length, english.length, `${f}: extra entries`);
   }
+});
+
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('calls: unfinished words are sent throttled, and the newest always goes out', async () => {
+  const sent = [];
+  const sender = partialSender((x) => sent.push(x), 60);
+  sender.push('ciao');                 // one word: still changing, not sent
+  sender.push('ciao come');            // sent at once
+  sender.push('ciao come stai');       // inside the gap: held
+  sender.push('ciao come stai oggi');  // replaces the held one
+  assert.deepEqual(sent, ['ciao come']);
+  await wait(90);
+  assert.deepEqual(sent, ['ciao come', 'ciao come stai oggi']);
+  sender.push('ciao come stai oggi');  // unchanged: not sent again
+  await wait(90);
+  assert.equal(sent.length, 2);
+  sender.push('');                     // phrase committed: the next one starts fresh
+  sender.cancel();
+});
+
+test('calls: lookahead translates the newest words and prefetches the voice once they settle', async () => {
+  const asked = [];
+  const live = [];
+  const fetched = [];
+  const ahead = lookahead({
+    translate: async (text, from, to) => { asked.push(text); return { text: `[${to}] ${text}` }; },
+    prefetch: (text, lang) => fetched.push([text, lang]),
+    onLive: (from, text) => live.push([from, text]),
+    debounce: 10,
+    settle: 30,
+  });
+  ahead.partial('anna', 'where is', 'en', 'it');
+  ahead.partial('anna', 'where is the station', 'en', 'it'); // supersedes the first inside the debounce
+  await wait(25);
+  assert.deepEqual(asked, ['where is the station']);
+  assert.deepEqual(live, [['anna', '[it] where is the station']]);
+  assert.deepEqual(fetched, []); // not settled yet
+  await wait(40);
+  assert.deepEqual(fetched, [['[it] where is the station', 'it']]);
+  // the finished phrase clears the live caption, and late results for old words are dropped
+  ahead.partial('anna', 'and the bus', 'en', 'it');
+  ahead.partial('anna', null, '', '');
+  await wait(60);
+  assert.deepEqual(live.at(-1), ['anna', null]);
+  ahead.stop();
+});
+
+test('languages: the picker offers the most widely spoken, each with a native voice', () => {
+  assert.equal(LANGUAGES.length, WIDELY_SPOKEN.length);
+  assert.ok(LANGUAGES.every(Boolean), 'every listed code exists');
+  for (const code of ['en', 'zh-CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'it']) assert.ok(WIDELY_SPOKEN.includes(code), code);
+  // no voice for these yet, so they are not offered
+  for (const code of ['fa', 'yo', 'ig']) assert.ok(!WIDELY_SPOKEN.includes(code), code);
+  // but a saved setting or a message in one of them still resolves
+  assert.equal(langByCode('yo').name, 'Yoruba');
+  assert.equal(langByCode('pt').speech, 'pt-BR');
 });

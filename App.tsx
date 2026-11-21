@@ -12,7 +12,8 @@ import TalkScreen from './src/screens/TalkScreen';
 import CaptionsScreen from './src/screens/CaptionsScreen';
 import ImageScreen from './src/screens/ImageScreen';
 import LearnScreen from './src/screens/LearnScreen';
-import ChatsScreen from './src/screens/ChatsScreen';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import CallScreen from './src/screens/CallScreen';
 import RoomScreen from './src/screens/RoomScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import GuestScreen from './src/screens/GuestScreen';
@@ -28,22 +29,27 @@ nacl.setPRNG((x, n) => {
   for (let i = 0; i < n; i++) x[i] = bytes[i];
 });
 
-type Tab = 'translate' | 'talk' | 'captions' | 'image' | 'learn' | 'chats' | 'settings';
-const TABS: { id: Tab; label: string; glyph: string }[] = [
-  { id: 'translate', label: tk('Translate'), glyph: 'Aあ' },
-  { id: 'talk', label: tk('Face'), glyph: '⇅' },
-  { id: 'captions', label: tk('Captions'), glyph: '▤' },
-  { id: 'image', label: tk('Photo'), glyph: '◳' },
-  { id: 'learn', label: tk('Learn'), glyph: '✱' },
-  { id: 'chats', label: tk('Chats'), glyph: '✉' },
-  { id: 'settings', label: tk('Settings'), glyph: '⚙' },
+// Calls and chats are one feature: a conversation is a chat you can call from, so they share a tab.
+type Tab = 'call' | 'translate' | 'talk' | 'captions' | 'image' | 'learn' | 'settings';
+// Ionicons names; the outline version is shown, the filled one when the tab is open
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'call', label: tk('Calls'), icon: 'call' },
+  { id: 'translate', label: tk('Translate'), icon: 'language' },
+  { id: 'talk', label: tk('Face'), icon: 'people' },
+  { id: 'captions', label: tk('Captions'), icon: 'ear' },
+  { id: 'image', label: tk('Photo'), icon: 'camera' },
+  { id: 'learn', label: tk('Learn'), icon: 'school' },
+  { id: 'settings', label: tk('Settings'), icon: 'settings' },
 ];
 
 function Shell() {
   const p = usePalette();
   const { ready, settings } = useStore();
-  const [tab, setTab] = useState<Tab>('translate');
+  // calls are the main feature, so the app opens on them
+  const [tab, setTab] = useState<Tab>('call');
   const [room, setRoom] = useState<Room | null>(null);
+  // the room was opened to call straight away, not to read the chat
+  const [autoCall, setAutoCall] = useState(false);
   const [invite] = useState<Invite | null>(() => currentInvite());
   // text selected or shared in another app ("Translate+" in its menu)
   const [shared, setShared] = useState<{ text: string; n: number } | null>(null);
@@ -96,8 +102,8 @@ function Shell() {
         setRoom(null);
         return true;
       }
-      if (tab !== 'translate') {
-        setTab('translate');
+      if (tab !== 'call') {
+        setTab('call');
         return true;
       }
       return false;
@@ -151,8 +157,8 @@ function Shell() {
     <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }}>
       <Ambient />
       <StatusBar style={lightBar ? 'dark' : 'light'} />
-      {tab === 'chats' && room ? (
-        <RoomScreen key={room.code} room={room} onBack={() => setRoom(null)} />
+      {tab === 'call' && room ? (
+        <RoomScreen key={room.code} room={room} autoCall={autoCall} onBack={() => setRoom(null)} />
       ) : (
         <>
           {languageBar}
@@ -177,12 +183,20 @@ function Shell() {
             </View>
           </View>
           <View key={ui.lang} style={{ flex: 1 }}>
+            {tab === 'call' ? (
+              <CallScreen
+                onOpen={(r, startCall) => {
+                  setAutoCall(startCall);
+                  setRoom(r);
+                }}
+                onCaptions={() => setTab('captions')}
+              />
+            ) : null}
             {tab === 'translate' ? <TranslateScreen shared={shared} /> : null}
             {tab === 'talk' ? <TalkScreen /> : null}
             {tab === 'captions' ? <CaptionsScreen /> : null}
             {tab === 'image' ? <ImageScreen /> : null}
             {tab === 'learn' ? <LearnScreen /> : null}
-            {tab === 'chats' ? <ChatsScreen onOpen={setRoom} /> : null}
             {tab === 'settings' ? <SettingsScreen /> : null}
           </View>
           <View
@@ -211,7 +225,7 @@ function Shell() {
                     opacity: pressed ? 0.75 : 1,
                   })}
                 >
-                  <Text style={{ color: on ? p.accent : p.sub, fontSize: 18, fontWeight: '800' }}>{tab_.glyph}</Text>
+                  <Ionicons name={(on ? tab_.icon : `${tab_.icon}-outline`) as any} size={22} color={on ? p.accent : p.sub} />
                   <Text numberOfLines={1} style={{ color: on ? p.text : p.sub, fontSize: 10, fontWeight: on ? '800' : '600', marginTop: 2 }}>{t(tab_.label)}</Text>
                   {/* a bar under the active tab, so selection is not shown by colour alone */}
                   <View style={{ height: 3, width: on ? 18 : 0, borderRadius: 2, backgroundColor: p.accent, marginTop: 3 }} />

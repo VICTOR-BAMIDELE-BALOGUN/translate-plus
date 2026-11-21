@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Badge, Btn, Card, Choice, ErrorText, Label, LangButton, styles, surface } from '../components/ui';
+import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { addHistory, saveCard, updateSettings, useStore } from '../store';
 import { isSaved } from '../learn/review';
@@ -117,7 +118,7 @@ export default function TranslateScreen({ shared }: { shared?: { text: string; n
       } finally {
         if (mine === seq.current) setBusy(false);
       }
-    }, 450);
+    }, 250);
     return () => clearTimeout(timer);
   }, [text, from, to, settings.provider, settings.translationMode, settings.register]);
 
@@ -173,8 +174,9 @@ export default function TranslateScreen({ shared }: { shared?: { text: string; n
         scrollEnabled
         style={{ color: p.text, fontSize: 17, flex: 1, textAlignVertical: 'top', minHeight: 60 }}
       />
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'center' }}>
         <Btn small kind={mic.listening ? 'warm' : 'primary'} label={mic.listening ? t('Stop') : t('Speak')} onPress={toggleMic} />
+        {mic.listening ? <VoiceWave active size={18} style={{ marginVertical: -14, marginHorizontal: -6 }} /> : null}
         <Btn small kind="ghost" label={t('Clear')} onPress={clearAll} disabled={!text} />
       </View>
       <ErrorText>{mic.error}</ErrorText>

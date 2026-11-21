@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getSettings, useSettings } from '../store';
-import { LANGUAGES } from '../languages';
+import { ALL_LANGUAGES } from '../languages';
 import { BUILT_IN } from './catalogs';
 import { KEYS, KEYS_VERSION } from './keys';
 import { translateCatalog } from './machine';
@@ -32,7 +32,7 @@ export function phoneLocale(): string {
 }
 
 /** Maps a locale such as "it-IT", "zh-Hans-CN" or "pt-BR" to one of the app's languages. */
-export function interfaceCode(locale: string, available: string[] = LANGUAGES.map((l) => l.code)): string {
+export function interfaceCode(locale: string, available: string[] = ALL_LANGUAGES.map((l) => l.code)): string {
   const lower = locale.replace('_', '-').toLowerCase();
   if (lower.startsWith('zh')) return /hant|tw|hk|mo/.test(lower) ? 'zh-TW' : 'zh-CN';
   if (lower.startsWith('he')) return 'iw';

@@ -534,5 +534,19 @@
 "532":"Var finns närmaste apotek?",
 "533":"Vilken buss går till centrum?",
 "534":"på enheten",
-"535":"översätter..."
+"535":"översätter...",
+"536":"Ring in {lang}",
+"537":"Ring {name} igen",
+"538":"Samtal: använd telefonens röst",
+"539":"Gå med i ett samtal",
+"540":"Av: den andra personen hör en infödd talare, med korrekt uttal. På: telefonens egen röst, ett ögonblick snabbare, men det kan låta främmande om språket inte är fullt installerat.",
+"541":"På ett WhatsApp eller telefonsamtal?",
+"542":"Öppna livetextning",
+"543":"Ring högtalaren: Translate+ visar vad de säger i {mine} och talar dina inskrivna svar i {theirs}.",
+"544":"Senaste samtal",
+"545":"Visa Translate+ i {lang}",
+"546":"Starta ett översatt samtal",
+"547":"Prata med vem som helst på deras språk.",
+"548":"Du får en länk att skicka med WhatsApp, SMS eller e-post. Den öppnas i deras webbläsare — ingen app, inget konto. Samtal är krypterade från början till slut.",
+"549":"Du talar {mine}, de hör {theirs}. De svarar i {theirs}, du hör {mine}. De behöver bara länken."
 }

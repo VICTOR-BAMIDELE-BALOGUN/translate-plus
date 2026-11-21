@@ -534,5 +534,19 @@
 "532":"Unde este cea mai apropiată farmacie?",
 "533":"Ce autobuz merge în centrul orașului?",
 "534":"pe dispozitiv",
-"535":"se traduce..."
+"535":"se traduce...",
+"536":"Apelați {lang}",
+"537":"Sunați din nou {name}",
+"538":"Apeluri: utilizați vocea telefonului",
+"539":"Alăturați-vă unui apel",
+"540":"Off: cealaltă persoană aude un vorbitor nativ, cu pronunție corectă. Pornit: vocea proprie a telefonului, un moment mai rapid, dar poate suna străin dacă limba nu este complet instalată.",
+"541":"La un WhatsApp sau un apel telefonic?",
+"542":"Deschide subtitrări live",
+"543":"Pune apelul la difuzor: Translate+ arată ce spun ei în {mine} și rostește răspunsurile tale tastate în {theirs}.",
+"544":"Apeluri recente",
+"545":"Afișați Translate+ în {lang}",
+"546":"Începeți un apel tradus",
+"547":"Vorbește cu oricine, în limba lor.",
+"548":"Primești un link de trimis prin WhatsApp, SMS sau e-mail. Se deschide în browserul lor - fără aplicație, fără cont. Apelurile sunt criptate end-to-end.",
+"549":"Tu vorbești {mine}, ei aud {theirs}. Ei răspund în {theirs}, auziți {mine}. Au nevoie doar de link."
 }

@@ -534,5 +534,19 @@
  "Where is the nearest pharmacy?",
  "Which bus goes to the city centre?",
  "on device",
- "translating…"
+ "translating…",
+ "Call in {lang}",
+ "Call {name} again",
+ "Calls: use the phone's voice",
+ "Join a call",
+ "Off: the other person hears a native speaker, with correct pronunciation. On: the phone's own voice, a moment quicker, but it can sound foreign if the language is not fully installed.",
+ "On a WhatsApp or phone call?",
+ "Open live captions",
+ "Put the call on speaker: Translate+ shows what they say in {mine}, and speaks your typed replies in {theirs}.",
+ "Recent calls",
+ "Show Translate+ in {lang}",
+ "Start a translated call",
+ "Talk to anyone, in their language.",
+ "You get a link to send by WhatsApp, SMS or email. It opens in their browser — no app, no account. Calls are end-to-end encrypted.",
+ "You speak {mine}, they hear {theirs}. They answer in {theirs}, you hear {mine}. They only need the link."
 ]

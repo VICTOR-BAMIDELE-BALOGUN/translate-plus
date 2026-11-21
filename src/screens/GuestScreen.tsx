@@ -3,12 +3,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { Btn, Card, ErrorText, Label, LangButton, styles } from '../components/ui';
+import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { newId, updateSettings, useSettings } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translate } from '../services/translator';
 import { warmUp } from '../services/translate';
-import { speak, stopSpeaking } from '../services/tts';
+import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
+import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import { langName } from '../languages';
 import type { Invite } from '../invite';
@@ -29,10 +31,21 @@ export default function GuestScreen(props: { invite: Invite }) {
   const [hostHere, setHostHere] = useState(false);
   const conn = useRef<RoomConnection | null>(null);
   const list = useRef<FlatList<Line>>(null);
+  // what they are saying right now, already translated
+  const [live, setLive] = useState<string | null>(null);
+  const ahead = useRef(
+    lookahead({
+      translate: (text, from, to) => translate(text, from, to),
+      prefetch: prefetchSpeech,
+      onLive: (_from, translated) => setLive(translated),
+    })
+  ).current;
+  const sourceOf = (lang: string | undefined) => (lang && lang !== 'auto' ? lang : 'auto');
 
   // the link carries the language the inviter expects; offer it as the starting choice
   useEffect(() => {
-    if (invite.lang && invite.lang !== 'auto') updateSettings({ myLang: invite.lang });
+    // and the page itself is shown in that language too
+    if (invite.lang && invite.lang !== 'auto') updateSettings({ myLang: invite.lang, uiLang: invite.lang });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -41,11 +54,16 @@ export default function GuestScreen(props: { invite: Invite }) {
   const receive = async (wire: Wire) => {
     setHostHere(true);
     if (wire.kind === 'hello') conn.current?.send('here');
+    if (wire.kind === 'call-partial') {
+      if (wire.text) ahead.partial(wire.from, wire.text, sourceOf(wire.lang), s.myLang);
+      return;
+    }
+    if (wire.kind === 'call') ahead.partial(wire.from, null, '', '');
     if ((wire.kind !== 'chat' && wire.kind !== 'call') || !wire.text) return;
     const id = wire.id;
     push({ id, mine: false, original: wire.text, shown: '…' });
     try {
-      const out = await translate(wire.text, wire.lang && wire.lang !== 'auto' ? wire.lang : 'auto', s.myLang);
+      const out = await translate(wire.text, sourceOf(wire.lang), s.myLang);
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
       speak(out.text, s.myLang, { fast: true });
       setError(null);
@@ -65,6 +83,7 @@ export default function GuestScreen(props: { invite: Invite }) {
       c.send('call-leave');
       c.close();
       conn.current = null;
+      ahead.stop();
       stopSpeaking();
     };
   }, [joined, invite.code]);
@@ -81,11 +100,18 @@ export default function GuestScreen(props: { invite: Invite }) {
     push({ id: wire.id, mine: true, original: clean, shown: clean });
   };
 
+  // my unfinished words go out too, so their phone can translate ahead
+  const partials = useRef(partialSender((words) => conn.current?.send('call-partial', words, s.myLang))).current;
+
   const mic = useListener({
-    commitAfter: s.quickSend ? 700 : undefined,
-    onPartial: setPartial,
+    commitAfter: s.quickSend ? CALL_PAUSE_MS : undefined,
+    onPartial: (words) => {
+      setPartial(words);
+      partials.push(words);
+    },
     onFinal: (t) => {
       setPartial('');
+      partials.cancel();
       send(t);
     },
   });
@@ -100,7 +126,7 @@ export default function GuestScreen(props: { invite: Invite }) {
         <Card>
           <Label>{t('Your language')}</Label>
           <View style={{ flexDirection: 'row' }}>
-            <LangButton code={s.myLang} onChange={(c) => updateSettings({ myLang: c })} />
+            <LangButton code={s.myLang} onChange={(c) => updateSettings({ myLang: c, uiLang: c })} />
           </View>
           <Text style={{ color: p.sub, fontSize: 12, marginTop: 10 }}>
             {t('Use headphones if you can, and allow the microphone when your browser asks.')}
@@ -130,6 +156,7 @@ export default function GuestScreen(props: { invite: Invite }) {
             {status === 'online' ? (hostHere ? t('Connected') : t('Connected · waiting for them')) : status === 'connecting' ? t('Connecting…') : t('Offline · retrying')}
           </Text>
         </View>
+        {mic.listening ? <VoiceWave active size={22} style={{ marginVertical: -16, marginHorizontal: -10 }} /> : null}
         <Btn small kind={mic.listening ? 'warm' : 'primary'} label={mic.listening ? t('Stop mic') : t('Speak')} onPress={() => (mic.listening ? mic.stop() : mic.start(s.myLang))} />
       </View>
 
@@ -153,7 +180,14 @@ export default function GuestScreen(props: { invite: Invite }) {
             ) : null}
           </View>
         )}
-        ListFooterComponent={partial ? <Text style={{ color: p.sub, fontSize: 16, textAlign: 'right' }}>🎙 {partial}</Text> : undefined}
+        ListFooterComponent={
+          live || partial ? (
+            <View>
+              {live ? <Text style={{ color: p.text, fontSize: 20, lineHeight: 28, fontStyle: 'italic' }}>{live}…</Text> : null}
+              {partial ? <Text style={{ color: p.sub, fontSize: 16, textAlign: 'right' }}>🎙 {partial}</Text> : null}
+            </View>
+          ) : undefined
+        }
       />
 
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 12 }}>

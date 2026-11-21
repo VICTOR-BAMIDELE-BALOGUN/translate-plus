@@ -9,6 +9,7 @@ import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Btn, Card, ErrorText, Label, LangButton, styles, Ambient } from '../components/ui';
+import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import {
   deleteCaptionSession,
@@ -63,6 +64,7 @@ export default function CaptionsScreen() {
   const [newPhrase, setNewPhrase] = useState('');
   const partialSeq = useRef(0);
   const partialTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestPartial = useRef('');
   const list = useRef<FlatList<CaptionLine>>(null);
   const callMode = s.phoneCallMode;
   const [speakingNow, setSpeakingNow] = useState(isSpeaking());
@@ -93,16 +95,18 @@ export default function CaptionsScreen() {
     halfDuplex: callMode,
     onPartial: (text) => {
       setPartial((v) => ({ ...v, original: text }));
-      // translate the in-progress sentence too, lightly throttled, so captions feel instant
+      // translate the in-progress sentence too, lightly throttled, so captions feel instant;
+      // when the timer fires it translates the newest words, not the ones that started it
+      latestPartial.current = text;
       if (partialTimer.current) return;
       partialTimer.current = setTimeout(async () => {
         partialTimer.current = null;
         const id = ++partialSeq.current;
         try {
-          const out = await translate(text, theirLang, s.myLang);
+          const out = await translate(latestPartial.current, theirLang, s.myLang);
           if (id === partialSeq.current) setPartial((v) => (v.original ? { ...v, translated: out.text } : v));
         } catch {}
-      }, 350);
+      }, 250);
     },
     onFinal: async (text) => {
       partialSeq.current++;
@@ -264,7 +268,8 @@ export default function CaptionsScreen() {
         <LangButton caption={t('They speak')} code={theirLang} onChange={(c) => { updateSettings({ targetLang: c }); if (mic.listening) mic.start(c); }} />
         <LangButton caption={t('I read')} code={s.myLang} onChange={(c) => updateSettings({ myLang: c })} />
       </View>
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10, alignItems: 'center' }}>
+        {mic.listening ? <VoiceWave active size={20} style={{ marginVertical: -6, marginHorizontal: -8 }} /> : null}
         <Btn
           style={{ flex: 1 }}
           kind={mic.listening ? 'warm' : 'primary'}

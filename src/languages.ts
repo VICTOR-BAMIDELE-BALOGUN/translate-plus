@@ -2,14 +2,16 @@ import { t } from './i18n/t';
 
 export type Lang = { code: string; name: string; speech: string };
 
-// code = translation code, speech = BCP-47 locale for speech recognition and text-to-speech
-export const LANGUAGES: Lang[] = [
+// code = translation code, speech = BCP-47 locale for speech recognition and text-to-speech.
+// Every language the app knows: saved settings, links and messages from other phones may use
+// any of them, so lookups go through this list.
+export const ALL_LANGUAGES: Lang[] = [
   { code: 'en', name: 'English', speech: 'en-US' },
   { code: 'it', name: 'Italian', speech: 'it-IT' },
   { code: 'fr', name: 'French', speech: 'fr-FR' },
   { code: 'es', name: 'Spanish', speech: 'es-ES' },
   { code: 'de', name: 'German', speech: 'de-DE' },
-  { code: 'pt', name: 'Portuguese', speech: 'pt-PT' },
+  { code: 'pt', name: 'Portuguese', speech: 'pt-BR' },
   { code: 'yo', name: 'Yoruba', speech: 'yo-NG' },
   { code: 'ig', name: 'Igbo', speech: 'ig-NG' },
   { code: 'ha', name: 'Hausa', speech: 'ha-NG' },
@@ -67,13 +69,25 @@ export const LANGUAGES: Lang[] = [
   { code: 'my', name: 'Burmese', speech: 'my-MM' },
 ];
 
+// The languages offered in the pickers for now: the most widely spoken in the world (first and
+// second language speakers together), in that order, keeping only those with a native-speaker
+// voice, so what the app says aloud is pronounced correctly. English and Italian stay at the top
+// because the app is built around them. Left out for now because no native voice exists for
+// them: Persian, Yoruba, Igbo, Nigerian Pidgin.
+export const WIDELY_SPOKEN = [
+  'en', 'it', 'zh-CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'ur', 'de', 'ja',
+  'mr', 'vi', 'te', 'ha', 'tr', 'pa', 'sw', 'tl', 'ta', 'ko', 'th', 'gu', 'am',
+];
+
+export const LANGUAGES: Lang[] = WIDELY_SPOKEN.map((code) => ALL_LANGUAGES.find((l) => l.code === code) as Lang);
+
 export const AUTO: Lang = { code: 'auto', name: 'Detect language', speech: '' };
 
 export function langByCode(code: string): Lang {
   if (code === 'auto') return AUTO;
   return (
-    LANGUAGES.find((l) => l.code === code) ??
-    LANGUAGES.find((l) => l.code.split('-')[0] === code.split('-')[0]) ?? { code, name: code, speech: code }
+    ALL_LANGUAGES.find((l) => l.code === code) ??
+    ALL_LANGUAGES.find((l) => l.code.split('-')[0] === code.split('-')[0]) ?? { code, name: code, speech: code }
   );
 }
 

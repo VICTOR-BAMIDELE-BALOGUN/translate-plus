@@ -534,5 +534,19 @@
 "532":"Onde fica a farmácia mais próxima?",
 "533":"Qual ônibus vai para o centro da cidade?",
 "534":"no dispositivo",
-"535":"traduzindo…"
+"535":"traduzindo…",
+"536":"Ligue {lang}",
+"537":"Ligue para {name} novamente",
+"538":"Chamadas: use a voz do telefone",
+"539":"Participe de uma chamada",
+"540":"Desligado: a outra pessoa ouve um falante nativo, com pronúncia correta. Ligado: a voz do próprio telefone, um pouco mais rápida, mas pode soar estranha se o idioma não estiver totalmente instalado.",
+"541":"Em um WhatsApp ou telefonema?",
+"542":"Abrir legendas ao vivo",
+"543":"Coloque a chamada no viva-voz: Translate+ mostra o que eles dizem em {mine} e fala suas respostas digitadas em {theirs}.",
+"544":"Chamadas recentes",
+"545":"Mostrar Translate+ em {lang}",
+"546":"Iniciar uma chamada traduzida",
+"547":"Fale com qualquer pessoa, na língua dela.",
+"548":"Você recebe um link para enviar por WhatsApp, SMS ou e-mail. Ele abre no navegador – sem aplicativo, sem conta. As chamadas são criptografadas de ponta a ponta.",
+"549":"Você fala {mine}, eles ouvem {theirs}. Eles respondem em {theirs}, você ouve {mine}. Eles só precisam do link."
 }

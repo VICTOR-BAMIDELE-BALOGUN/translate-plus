@@ -534,5 +534,19 @@
 "532":"Wo ist die nächste Apotheke?",
 "533":"Welcher Bus fährt in die Innenstadt?",
 "534":"auf dem Gerät",
-"535":"übersetzen…"
+"535":"übersetzen…",
+"536":"Rufen Sie {lang} an",
+"537":"Rufen Sie {name} erneut auf",
+"538":"Anrufe: Verwenden Sie die Stimme des Telefons",
+"539":"Nehmen Sie an einem Anruf teil",
+"540":"Aus: Die andere Person hört einen Muttersprachler mit korrekter Aussprache. Ein: Die eigene Stimme des Telefons, einen Moment schneller, kann aber fremd klingen, wenn die Sprache nicht vollständig installiert ist.",
+"541":"Bei einer WhatsApp oder einem Telefonanruf?",
+"542":"Live-Untertitel öffnen",
+"543":"Stellen Sie den Anruf auf Lautsprecher: Translate+ zeigt, was sie sagen, in {mine} und spricht Ihre eingegebenen Antworten in {theirs} vor.",
+"544":"Letzte Anrufe",
+"545":"Translate+ in {lang} anzeigen",
+"546":"Starten Sie einen übersetzten Anruf",
+"547":"Sprechen Sie mit jedem in seiner Sprache.",
+"548":"Sie erhalten einen Link zum Versenden per WhatsApp, SMS oder E-Mail. Es wird in ihrem Browser geöffnet – keine App, kein Konto. Anrufe werden Ende-zu-Ende verschlüsselt.",
+"549":"Du sprichst {mine}, sie hören {theirs}. Sie antworten mit {theirs}, Sie hören {mine}. Sie brauchen nur den Link."
 }

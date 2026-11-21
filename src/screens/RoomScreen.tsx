@@ -6,18 +6,20 @@ import { FlatList, KeyboardAvoidingView, Text, TextInput, View } from 'react-nat
 import * as Clipboard from 'expo-clipboard';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Btn, ErrorText, styles } from '../components/ui';
+import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { addMessage, getSettings, patchMessage, useStore, type ChatMessage, type Room } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translate } from '../services/translator';
 import { warmUp } from '../services/translate';
-import { speak, stopSpeaking } from '../services/tts';
+import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
+import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import InviteSheet, { inviteLinkFor } from '../components/InviteSheet';
 import RecapSheet from '../components/RecapSheet';
 import { t } from '../i18n/t';
 
-export default function RoomScreen(props: { room: Room; onBack: () => void }) {
+export default function RoomScreen(props: { room: Room; onBack: () => void; autoCall?: boolean }) {
   const { room } = props;
   const p = usePalette();
   const { messages, settings } = useStore();
@@ -34,6 +36,22 @@ export default function RoomScreen(props: { room: Room; onBack: () => void }) {
   const conn = useRef<RoomConnection | null>(null);
   const inCallRef = useRef(false);
   const flat = useRef<FlatList<ChatMessage>>(null);
+  // what the other person is saying right now, already translated
+  const [live, setLive] = useState<Record<string, string>>({});
+  const ahead = useRef(
+    lookahead({
+      translate: (text, from, to) => translate(text, from, to),
+      prefetch: prefetchSpeech,
+      onLive: (from, translated) =>
+        setLive((prev) => {
+          const next = { ...prev };
+          if (translated) next[from] = translated;
+          else delete next[from];
+          return next;
+        }),
+    })
+  ).current;
+  const sourceOf = (lang: string | undefined) => (lang && lang !== getSettings().myLang ? lang : 'auto');
 
   const receive = async (wire: Wire) => {
     // measured on this phone's own clock: the sender's clock may be minutes off
@@ -47,13 +65,19 @@ export default function RoomScreen(props: { room: Room; onBack: () => void }) {
       },
     }));
     if (wire.kind === 'hello') conn.current?.send(inCallRef.current ? 'call-join' : 'here');
+    if (wire.kind === 'call-partial') {
+      if (inCallRef.current && wire.text) ahead.partial(wire.from, wire.text, sourceOf(wire.lang), getSettings().myLang);
+      return;
+    }
+    if (wire.kind === 'call') ahead.partial(wire.from, null, '', '');
     if ((wire.kind !== 'chat' && wire.kind !== 'call') || !wire.text) return;
     const s = getSettings();
     addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind: wire.kind, text: wire.text, lang: wire.lang ?? 'auto', ts: wire.ts, mine: false });
     const needs = s.autoTranslateChats || wire.kind === 'call';
     if (!needs) return;
     try {
-      const out = await translate(wire.text, wire.lang && wire.lang !== s.myLang ? wire.lang : 'auto', s.myLang);
+      // same source as the lookahead used, so a phrase it already translated comes from the cache
+      const out = await translate(wire.text, sourceOf(wire.lang), s.myLang);
       patchMessage(room.code, wire.id, { translated: out.text });
       // speak calls only while I am in the call myself, and only if translating it was quick
       // enough that the phrase is still relevant
@@ -73,6 +97,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void }) {
       if (inCallRef.current) c.send('call-leave');
       c.close();
       conn.current = null;
+      ahead.stop();
       stopSpeaking();
       deactivateKeepAwake('tplus-call').catch(() => {});
     };
@@ -91,12 +116,19 @@ export default function RoomScreen(props: { room: Room; onBack: () => void }) {
     return true;
   };
 
+  // while I talk, my unfinished words go out too, so their phone can translate ahead
+  const partials = useRef(partialSender((words) => conn.current?.send('call-partial', words, getSettings().myLang))).current;
+
   const mic = useListener({
     // in a call, send at each short pause so the other person is not left waiting
-    commitAfter: inCall && settings.quickSend ? 700 : undefined,
-    onPartial: setPartial,
+    commitAfter: inCall && settings.quickSend ? CALL_PAUSE_MS : undefined,
+    onPartial: (words) => {
+      setPartial(words);
+      if (inCallRef.current) partials.push(words);
+    },
     onFinal: (t) => {
       setPartial('');
+      partials.cancel();
       if (inCallRef.current) post('call', t);
       else setText((prev) => (prev ? prev + ' ' : '') + t);
     },
@@ -120,6 +152,17 @@ export default function RoomScreen(props: { room: Room; onBack: () => void }) {
     conn.current?.send('call-join');
     activateKeepAwakeAsync('tplus-call').catch(() => {});
   };
+
+  // a call started before the connection was up: tell the other side once it is
+  useEffect(() => {
+    if (status === 'online' && inCallRef.current) conn.current?.send('call-join');
+  }, [status]);
+
+  // opened from the Call screen: the call starts straight away
+  useEffect(() => {
+    if (props.autoCall) toggleCall();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // if the microphone stops on its own (permission refused, recognition failed), end the call
   // instead of leaving it looking active while nothing is being heard
@@ -187,13 +230,21 @@ export default function RoomScreen(props: { room: Room; onBack: () => void }) {
       </Text>
 
       {inCall ? (
-        <View style={{ padding: 12, backgroundColor: p.cardAlt }}>
+        <View style={{ padding: 12, backgroundColor: p.cardAlt, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <VoiceWave active={mic.listening} size={34} style={{ marginVertical: -20, marginLeft: -16, marginRight: -10 }} />
+          <View style={{ flex: 1 }}>
           <Text style={{ color: p.text, fontWeight: '700' }}>
             {t('Translated call is on')}{peerInCall ? '' : t(' — waiting for the other person to tap Call')}
           </Text>
           <Text style={{ color: p.sub, fontSize: 13, marginTop: 2 }}>
             {partial ? '🎙 ' + partial : t('Speak normally. They hear you in their language. Headphones give the best result.')}
           </Text>
+          {Object.entries(live).map(([from, text]) => (
+            <Text key={from} style={{ color: p.text, fontSize: 16, marginTop: 6, fontStyle: 'italic' }}>
+              🗣 {peers[from]?.name ?? ''}: {text}…
+            </Text>
+          ))}
+          </View>
         </View>
       ) : null}
       {error || mic.error ? <View style={{ paddingHorizontal: 12 }}><ErrorText>{error || mic.error}</ErrorText></View> : null}

@@ -33,6 +33,31 @@ function applyAudioProcessing() {
 
 const BENIGN = new Set(['no-speech', 'aborted', 'speech-timeout']);
 
+// The Google app's recogniser is the one behind Google voice typing: noticeably more accurate
+// than the phone's default "Speech Services" one, especially for accents and quiet speech.
+// It is used when installed; after repeated errors from it, the phone's default takes over.
+const GOOGLE_APP = 'com.google.android.googlequicksearchbox';
+let googleApp: boolean | null = null;
+let googleAppFailures = 0;
+function recognitionService(): string | undefined {
+  if (Platform.OS !== 'android' || googleAppFailures >= 2) return undefined;
+  if (googleApp === null) {
+    try {
+      googleApp = ExpoSpeechRecognitionModule.getSpeechRecognitionServices().includes(GOOGLE_APP);
+    } catch {
+      googleApp = false;
+    }
+  }
+  return googleApp ? GOOGLE_APP : undefined;
+}
+
+/** Continuous mode: the app records and feeds the recogniser, so it never stops between sentences. */
+function continuousMode(): boolean {
+  if (isWebKit) return false;
+  if (Platform.OS !== 'android') return true;
+  return getSettings().micMode === 'continuous';
+}
+
 // WebKit's continuous mode is unreliable: it locks the microphone up, especially
 // after the app has played audio. Every iOS browser is WebKit, so this covers all
 // of them. We ask for one utterance at a time and restart ourselves instead — the
@@ -50,6 +75,7 @@ export function useListener(options: Options) {
   const opts = useRef(options);
   opts.current = options;
   const failures = useRef(0);
+  const service = useRef<string | undefined>(undefined);
   const running = useRef(false);
   const restartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // early sending: words of the current utterance already sent, and the pause timer
@@ -67,11 +93,16 @@ export function useListener(options: Options) {
       running.current = true;
       sentWords.current = 0;
       clearPause();
-      applyAudioProcessing();
+      const continuous = continuousMode();
+      if (continuous) applyAudioProcessing();
+      service.current = continuous ? undefined : recognitionService();
       ExpoSpeechRecognitionModule.start({
         lang: speechLocaleFor(lang.current, getSettings().accents),
         interimResults: true,
-        continuous: !isWebKit,
+        continuous,
+        androidRecognitionServicePackage: service.current,
+        // drives the sound-wave display
+        volumeChangeEventOptions: { enabled: true, intervalMillis: 90 },
         addsPunctuation: true,
         maxAlternatives: 1,
         requiresOnDeviceRecognition: getSettings().onDeviceRecognition,
@@ -135,6 +166,11 @@ export function useListener(options: Options) {
       ExpoSpeechRecognitionModule.addListener('error', (event) => {
         running.current = false;
         if (BENIGN.has(event.error)) return; // 'end' follows and restarts
+        // the Google app's recogniser refused: fall back to the phone's default and carry on
+        if (service.current === GOOGLE_APP && event.error !== 'not-allowed') {
+          googleAppFailures++;
+          if (googleAppFailures >= 2) return;
+        }
         failures.current++;
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'language-not-supported' || failures.current >= 4) {
           want.current = false;

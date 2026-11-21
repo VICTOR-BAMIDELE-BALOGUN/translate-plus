@@ -8,7 +8,8 @@ export type Wire = {
   id: string;
   from: string;
   name: string;
-  kind: 'chat' | 'call' | 'hello' | 'here' | 'call-join' | 'call-leave';
+  // call-partial: words still being spoken, so the other phone can translate ahead (see lookahead.ts)
+  kind: 'chat' | 'call' | 'call-partial' | 'hello' | 'here' | 'call-join' | 'call-leave';
   text?: string;
   lang?: string;
   ts: number;

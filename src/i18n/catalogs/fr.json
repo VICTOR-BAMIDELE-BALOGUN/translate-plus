@@ -534,5 +534,19 @@
 "532":"Où se trouve la pharmacie la plus proche ?",
 "533":"Quel bus va au centre-ville ?",
 "534":"sur l'appareil",
-"535":"traduction…"
+"535":"traduction…",
+"536":"Appeler {lang}",
+"537":"Appelez à nouveau {name}",
+"538":"Appels : utilisez la voix du téléphone",
+"539":"Rejoindre un appel",
+"540":"Désactivé : l'autre personne entend un locuteur natif, avec une prononciation correcte. Activé : la propre voix du téléphone, un instant plus rapide, mais elle peut paraître étrangère si la langue n'est pas complètement installée.",
+"541":"Sur un WhatsApp ou un appel téléphonique ?",
+"542":"Ouvrir les sous-titres en direct",
+"543":"Passez l'appel sur le haut-parleur : Translate+ affiche ce qu'ils disent en {mine} et prononce vos réponses saisies en {theirs}.",
+"544":"Appels récents",
+"545":"Afficher Translate+ dans {lang}",
+"546":"Démarrer un appel traduit",
+"547":"Parlez à n'importe qui, dans sa langue.",
+"548":"Vous recevez un lien à envoyer par WhatsApp, SMS ou email. Il s'ouvre dans leur navigateur – pas d'application, pas de compte. Les appels sont cryptés de bout en bout.",
+"549":"Vous parlez {mine}, ils entendent {theirs}. Ils répondent en {theirs}, vous entendez {mine}. Ils n'ont besoin que du lien."
 }

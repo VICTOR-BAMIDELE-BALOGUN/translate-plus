@@ -21,10 +21,16 @@ export type Settings = {
   fishModel: string;
   pauseMicWhileSpeaking: boolean;
   onDeviceRecognition: boolean;
-  micBoost: boolean; // raise quiet speech before recognition (Android 13+)
+  // 'accurate': Google's recogniser with its own microphone handling, the same as voice typing
+  // (best recognition, a short gap between sentences); 'continuous': the app records and feeds
+  // the recogniser itself, never pausing, with the boost and noise reduction below
+  micMode: 'accurate' | 'continuous';
+  micBoost: boolean; // raise quiet speech before recognition (Android 13+, continuous mode)
   noiseReduction: boolean; // the phone's noise suppression on the mic (Android 13+)
   quickSend: boolean; // calls: send what was said at each short pause, not only at the end of a sentence
-  fastCallVoice: boolean; // calls: use the phone's own voice when it has one, which starts at once
+  // calls: use the phone's own voice instead of the native speaker's. Off by default since 1.3:
+  // the phone may list a voice it has not downloaded, and then it reads with an English accent
+  callPhoneVoice: boolean;
   accents: Record<string, string>; // language code -> chosen regional locale
   sentencePause: number; // ms of silence before a sentence counts as finished
   provider: 'google' | 'mymemory';
@@ -60,10 +66,11 @@ export const DEFAULT_SETTINGS: Settings = {
   fishModel: 's2.1-pro-free',
   pauseMicWhileSpeaking: true,
   onDeviceRecognition: false,
+  micMode: 'accurate',
   micBoost: true,
   noiseReduction: true,
   quickSend: true,
-  fastCallVoice: true,
+  callPhoneVoice: false,
   accents: {},
   sentencePause: 1500,
   provider: 'google',

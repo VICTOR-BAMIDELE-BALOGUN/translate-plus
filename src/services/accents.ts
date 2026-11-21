@@ -49,8 +49,8 @@ const VARIANTS: Record<string, Variant[]> = {
     { code: 'es-US', label: tk('United States') },
   ],
   pt: [
-    { code: 'pt-PT', label: tk('Portugal') },
     { code: 'pt-BR', label: tk('Brazil') },
+    { code: 'pt-PT', label: tk('Portugal') },
   ],
   ar: [
     { code: 'ar-SA', label: tk('Saudi Arabia') },

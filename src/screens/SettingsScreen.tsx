@@ -425,10 +425,29 @@ export default function SettingsScreen() {
         <ToggleRow title={t('Speak translations aloud')} hint={t('Face to Face mode')} value={s.autoSpeak} onChange={(v) => updateSettings({ autoSpeak: v })} />
         <ToggleRow title={t('Pause mic while the app speaks')} hint={t('Prevents the app hearing itself. Turn off only with headphones.')} value={s.pauseMicWhileSpeaking} onChange={(v) => updateSettings({ pauseMicWhileSpeaking: v })} />
         <ToggleRow title={t('On-device speech recognition')} hint={t('Faster and works offline on Android 13+, for languages downloaded on the phone. Online recognition is usually more accurate.')} value={s.onDeviceRecognition} onChange={(v) => updateSettings({ onDeviceRecognition: v })} />
-        <ToggleRow title={t('Boost quiet voices')} hint={t('Raises soft or distant speech up to 8× before it is recognised (Android 13+)')} value={s.micBoost} onChange={(v) => updateSettings({ micBoost: v })} />
-        <ToggleRow title={t('Noise reduction')} hint={t('The phone\'s noise suppression and echo cancelling, for busy or crowded places (Android 13+). Turn off if words get clipped in a quiet room.')} value={s.noiseReduction} onChange={(v) => updateSettings({ noiseReduction: v })} />
+        <View style={{ height: 6 }} />
+        <Label>{t('Microphone')}</Label>
+        <Choice
+          value={s.micMode}
+          onChange={(v) => updateSettings({ micMode: v })}
+          options={[
+            { value: 'accurate', label: t('Most accurate') },
+            { value: 'continuous', label: t('Never pause') },
+          ]}
+        />
+        <Text style={{ color: p.sub, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
+          {s.micMode === 'accurate'
+            ? t('Uses Google\'s own voice recognition and microphone handling, like voice typing: the best accuracy. It restarts between sentences, so leave a short breath.')
+            : t('The app records and feeds the recogniser itself, so it never stops between sentences, with the boost and noise reduction below. Less accurate on many phones.')}
+        </Text>
+        {s.micMode === 'continuous' ? (
+          <>
+            <ToggleRow title={t('Boost quiet voices')} hint={t('Raises soft or distant speech up to 8× before it is recognised (Android 13+)')} value={s.micBoost} onChange={(v) => updateSettings({ micBoost: v })} />
+            <ToggleRow title={t('Noise reduction')} hint={t('The phone\'s noise suppression and echo cancelling, for busy or crowded places (Android 13+). Turn off if words get clipped in a quiet room.')} value={s.noiseReduction} onChange={(v) => updateSettings({ noiseReduction: v })} />
+          </>
+        ) : null}
         <ToggleRow title={t('Calls: send at every pause')} hint={t('What you say goes as soon as you pause, instead of after the whole sentence. Much quicker replies; long sentences arrive in pieces.')} value={s.quickSend} onChange={(v) => updateSettings({ quickSend: v })} />
-        <ToggleRow title={t('Calls: fastest voice')} hint={t('In calls, use the phone\'s own voice when it has one for the language: it starts at once, where the native-speaker voice is fetched first.')} value={s.fastCallVoice} onChange={(v) => updateSettings({ fastCallVoice: v })} />
+        <ToggleRow title={t('Calls: use the phone\'s voice')} hint={t('Off: the other person hears a native speaker, with correct pronunciation. On: the phone\'s own voice, a moment quicker, but it can sound foreign if the language is not fully installed.')} value={s.callPhoneVoice} onChange={(v) => updateSettings({ callPhoneVoice: v })} />
         <View style={{ height: 8 }} />
         <Label>{t('Pause before translating')}</Label>
         <Choice

@@ -190,40 +190,61 @@ function hash(str: string): string {
   return (h >>> 0).toString(36);
 }
 
-async function googleClip(piece: string, lang: string): Promise<{ audio?: ArrayBuffer; file: File }> {
+// clips being fetched right now, so a prefetch and the playback that follows share one request
+const inFlight = new Map<string, Promise<File>>();
+
+/** A cached clip of one piece of text in Google's voice, fetched first if needed. */
+function googleClip(piece: string, lang: string): Promise<File> {
   const file = new File(Paths.cache, `tplus-g-${lang}-${hash(piece)}-${piece.length}.mp3`);
-  if (file.exists) return { file };
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    const url =
-      'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob' +
-      `&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(piece)}`;
-    const res = await fetch(url, { signal: ctrl.signal });
-    if (!res.ok) throw new Error(t('Google voice error {status}', { status: res.status }));
-    const audio = await res.arrayBuffer();
-    if (audio.byteLength < 200) throw new Error(t('Google voice returned no audio'));
-    return { audio, file };
-  } finally {
-    clearTimeout(timer);
-  }
+  if (file.exists) return Promise.resolve(file);
+  const running = inFlight.get(file.uri);
+  if (running) return running;
+  const job = (async () => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const url =
+        'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob' +
+        `&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(piece)}`;
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(t('Google voice error {status}', { status: res.status }));
+      const audio = await res.arrayBuffer();
+      if (audio.byteLength < 200) throw new Error(t('Google voice returned no audio'));
+      file.create({ overwrite: true });
+      file.write(new Uint8Array(audio));
+      return file;
+    } finally {
+      clearTimeout(timer);
+      inFlight.delete(file.uri);
+    }
+  })();
+  inFlight.set(file.uri, job);
+  return job;
+}
+
+/**
+ * Starts fetching the native-speaker voice for text that is about to be spoken, so playback can
+ * begin the moment it is asked for. Calls use it on what the other person is still saying.
+ */
+export function prefetchSpeech(text: string, lang: string, native = false): void {
+  if (Platform.OS === 'web') return;
+  const s = getSettings();
+  if (!native && (s.voiceMode !== 'natural' || s.callPhoneVoice)) return;
+  const first = ttsChunks(text)[0];
+  if (first) googleClip(first, lang).catch(() => {});
 }
 
 async function googleSpeak(text: string, lang: string, gen: number): Promise<boolean> {
   if (Platform.OS === 'web') return false; // the browser blocks this request; its own voices are used
   try {
     const pieces = ttsChunks(text);
-    // fetch the next clip while the current one plays
-    let next = googleClip(pieces[0], lang);
-    for (let i = 0; i < pieces.length; i++) {
-      const clip = await next;
-      if (i + 1 < pieces.length) next = googleClip(pieces[i + 1], lang);
+    // every clip is requested at once; each plays as soon as its turn comes and it has arrived
+    const clips = pieces.map((piece) => googleClip(piece, lang));
+    clips.forEach((c) => c.catch(() => {}));
+    for (const clip of clips) {
+      const file = await clip;
       if (gen !== generation) return true;
-      if (clip.audio) {
-        clip.file.create({ overwrite: true });
-        clip.file.write(new Uint8Array(clip.audio));
-      }
-      await playFile(clip.file.uri, getSettings().speechRate);
+      await playFile(file.uri, getSettings().speechRate);
     }
     return true;
   } catch {
@@ -239,14 +260,16 @@ async function quickPhoneVoice(lang: string): Promise<boolean> {
 
 /**
  * Speaks text in a language. `native: true` always uses a native speaker's voice, never the
- * cloned one (pronunciation practice). `fast: true` is for calls: when the native-speaker voice
- * is chosen and the phone has its own voice for the language, that one is used, because it
- * starts at once instead of being fetched first.
+ * cloned one (pronunciation practice). `fast: true` is for calls: the native speaker's voice is
+ * fetched at once, even while something else is still playing, and the phone's own voice is
+ * used instead only if the user turned that on.
  */
 export function speak(text: string, lang: string, opts: { native?: boolean; fast?: boolean } = {}): Promise<void> {
   const clean = text.trim();
   if (!clean) return Promise.resolve();
   const gen = generation;
+  // start downloading the voice now rather than when this phrase's turn comes
+  if (opts.fast || opts.native) prefetchSpeech(clean, lang, !!opts.native);
   pending++;
   if (tailTimer) clearTimeout(tailTimer);
   setSpeaking(true);
@@ -256,7 +279,7 @@ export function speak(text: string, lang: string, opts: { native?: boolean; fast
       const s = getSettings();
       const useClone = !opts.native && s.voiceMode === 'clone' && !!s.activeVoiceId;
       let ok = useClone ? await cloneSpeak(clean, s.activeVoiceId as string) : false;
-      const quick = !useClone && opts.fast && s.fastCallVoice && !opts.native && (await quickPhoneVoice(lang));
+      const quick = !useClone && opts.fast && s.callPhoneVoice && !opts.native && (await quickPhoneVoice(lang));
       if (!ok && !quick && gen === generation && (opts.native || s.voiceMode === 'natural')) ok = await googleSpeak(clean, lang, gen);
       if (!ok && gen === generation) await systemSpeak(clean, lang);
     })

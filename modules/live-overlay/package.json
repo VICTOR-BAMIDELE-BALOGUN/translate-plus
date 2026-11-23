@@ -1,0 +1,7 @@
+{
+  "name": "live-overlay",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "Floating window that translates what the phone plays or hears (Android)"
+}

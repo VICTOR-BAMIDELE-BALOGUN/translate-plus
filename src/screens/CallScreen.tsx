@@ -1,5 +1,6 @@
 // The home screen: a translated call is the main thing the app does. Pick the two languages,
-// start a call and send the link; or join one; or caption a WhatsApp / phone call.
+// start a call and send the link; or join one; talk face to face on one phone; or caption a
+// WhatsApp / phone call.
 import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -12,13 +13,12 @@ import InviteSheet from '../components/InviteSheet';
 import { langName } from '../languages';
 import { activeLang, t } from '../i18n/t';
 
-export default function CallScreen(props: { onOpen: (room: Room, startCall: boolean) => void; onCaptions: () => void }) {
+export default function CallScreen(props: { onOpen: (room: Room, startCall: boolean) => void; onCaptions: () => void; onFace: () => void }) {
   const p = usePalette();
   const { settings: s, rooms, messages } = useStore();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [inviting, setInviting] = useState<Room | null>(null);
-
   const start = () => {
     // open the translation and voice connections now, so the first sentence is quick
     warmUp(s.myLang);
@@ -120,6 +120,14 @@ export default function CallScreen(props: { onOpen: (room: Room, startCall: bool
             <Btn kind="ghost" label={t('Join')} onPress={join} disabled={!code.trim()} />
           </View>
           <ErrorText>{error}</ErrorText>
+        </Card>
+
+        <Card>
+          <Label>{t('Face to face')}</Label>
+          <Text style={{ color: p.text, fontSize: 14, lineHeight: 20, marginBottom: 10 }}>
+            {t('Same room, one phone: put it between you. Each of you speaks, and the other reads and hears it in their language.')}
+          </Text>
+          <Btn kind="ghost" label={t('Talk face to face')} onPress={props.onFace} />
         </Card>
 
         <Card>

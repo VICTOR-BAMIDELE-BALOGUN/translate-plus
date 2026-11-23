@@ -21,11 +21,11 @@ type Options = {
 };
 
 /** Microphone clean-up from the settings; only the patched Android module has it. */
-function applyAudioProcessing() {
+function applyAudioProcessing(on: boolean) {
   if (Platform.OS !== 'android') return;
   try {
     const s = getSettings();
-    (ExpoSpeechRecognitionModule as any).setAudioProcessing?.(s.noiseReduction, s.micBoost);
+    (ExpoSpeechRecognitionModule as any).setAudioProcessing?.(on && s.noiseReduction, on && s.micBoost);
   } catch {
     // an older build without the patch: recognise without it
   }
@@ -51,6 +51,12 @@ function recognitionService(): string | undefined {
   return googleApp ? GOOGLE_APP : undefined;
 }
 
+/**
+ * Android 13+: one long session that carries on through silences. Without it the recogniser
+ * gives up after a second or two of quiet ("no speech") and has to be restarted over and over.
+ */
+const segmented = Platform.OS === 'android' && Number(Platform.Version) >= 33;
+
 /** Continuous mode: the app records and feeds the recogniser, so it never stops between sentences. */
 function continuousMode(): boolean {
   if (isWebKit) return false;
@@ -75,6 +81,7 @@ export function useListener(options: Options) {
   const opts = useRef(options);
   opts.current = options;
   const failures = useRef(0);
+  const quiet = useRef(0); // sessions in a row that heard nothing
   const service = useRef<string | undefined>(undefined);
   const running = useRef(false);
   const restartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -93,13 +100,15 @@ export function useListener(options: Options) {
       running.current = true;
       sentWords.current = 0;
       clearPause();
-      const continuous = continuousMode();
-      if (continuous) applyAudioProcessing();
-      service.current = continuous ? undefined : recognitionService();
+      const own = continuousMode();
+      // boost and noise clean-up belong to "Never pause"; "Most accurate" keeps the Google app's
+      // recogniser, now in one long session too where the phone allows it
+      applyAudioProcessing(own);
+      service.current = own ? undefined : recognitionService();
       ExpoSpeechRecognitionModule.start({
         lang: speechLocaleFor(lang.current, getSettings().accents),
         interimResults: true,
-        continuous,
+        continuous: own || segmented,
         androidRecognitionServicePackage: service.current,
         // drives the sound-wave display
         volumeChangeEventOptions: { enabled: true, intervalMillis: 90 },
@@ -134,6 +143,7 @@ export function useListener(options: Options) {
         const text = event.results?.[0]?.transcript ?? '';
         if (!text) return;
         failures.current = 0;
+        quiet.current = 0;
         const commitAfter = opts.current.commitAfter;
         if (!commitAfter) {
           if (event.isFinal) opts.current.onFinal(text);
@@ -161,11 +171,16 @@ export function useListener(options: Options) {
       ExpoSpeechRecognitionModule.addListener('end', () => {
         running.current = false;
         clearPause();
-        if (want.current) scheduleRestart(0);
+        // a quiet room ends sessions one after another: wait a little longer each time, so the
+        // microphone is not switched off and on several times a second
+        if (want.current) scheduleRestart(Math.min(1500, quiet.current * 250));
       }),
       ExpoSpeechRecognitionModule.addListener('error', (event) => {
         running.current = false;
-        if (BENIGN.has(event.error)) return; // 'end' follows and restarts
+        if (BENIGN.has(event.error)) {
+          if (event.error === 'no-speech') quiet.current++;
+          return; // 'end' follows and restarts
+        }
         // the Google app's recogniser refused: fall back to the phone's default and carry on
         if (service.current === GOOGLE_APP && event.error !== 'not-allowed') {
           googleAppFailures++;

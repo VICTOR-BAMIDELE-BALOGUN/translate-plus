@@ -30,6 +30,14 @@ import te from './te.json';
 import tr from './tr.json';
 import ur from './ur.json';
 import vi from './vi.json';
+import pa from './pa.json';
+import sw from './sw.json';
+import tl from './tl.json';
+import ta from './ta.json';
+import ko from './ko.json';
+import th from './th.json';
+import gu from './gu.json';
+import am from './am.json';
 
 const ENGLISH: string[] = en;
 
@@ -46,6 +54,7 @@ export function byEnglish(numbered: Record<string, string>, english: string[] = 
 const NUMBERED: Record<string, Record<string, string>> = {
   ar, bn, de, el, es, fr, hi, it, nl, pl, pt, ro, ru, sv, uk, 'zh-CN': zhCN,
   ha, id, ja, mr, te, tr, ur, vi,
+  pa, sw, tl, ta, ko, th, gu, am,
 };
 
 export const BUILT_IN_CODES = Object.keys(NUMBERED);

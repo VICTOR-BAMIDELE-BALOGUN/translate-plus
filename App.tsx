@@ -6,7 +6,7 @@ import * as Crypto from 'expo-crypto';
 import nacl from 'tweetnacl';
 import { loadStore, useStore, type Room } from './src/store';
 import { cssVariables, usePalette } from './src/theme';
-import { Ambient, raised } from './src/components/ui';
+import { Ambient, Btn, raised, Segmented } from './src/components/ui';
 import TranslateScreen from './src/screens/TranslateScreen';
 import TalkScreen from './src/screens/TalkScreen';
 import CaptionsScreen from './src/screens/CaptionsScreen';
@@ -14,6 +14,7 @@ import ImageScreen from './src/screens/ImageScreen';
 import LearnScreen from './src/screens/LearnScreen';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import CallScreen from './src/screens/CallScreen';
+import LiveScreen from './src/screens/LiveScreen';
 import RoomScreen from './src/screens/RoomScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import GuestScreen from './src/screens/GuestScreen';
@@ -29,18 +30,21 @@ nacl.setPRNG((x, n) => {
   for (let i = 0; i < n; i++) x[i] = bytes[i];
 });
 
-// Calls and chats are one feature: a conversation is a chat you can call from, so they share a tab.
-type Tab = 'call' | 'translate' | 'talk' | 'captions' | 'image' | 'learn' | 'settings';
+// Features that do the same job share a tab:
+// - Calls: translated calls and chats, and Face to face (one phone between two people)
+// - Live: subtitles for what you hear, in a floating window over other apps or in the app
+// - Translate: typed or spoken text, and text in a photo
+type Tab = 'call' | 'live' | 'translate' | 'learn' | 'settings';
 // Ionicons names; the outline version is shown, the filled one when the tab is open
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'call', label: tk('Calls'), icon: 'call' },
+  { id: 'live', label: tk('Live'), icon: 'albums' },
   { id: 'translate', label: tk('Translate'), icon: 'language' },
-  { id: 'talk', label: tk('Face'), icon: 'people' },
-  { id: 'captions', label: tk('Captions'), icon: 'ear' },
-  { id: 'image', label: tk('Photo'), icon: 'camera' },
   { id: 'learn', label: tk('Learn'), icon: 'school' },
   { id: 'settings', label: tk('Settings'), icon: 'settings' },
 ];
+type LiveView = 'float' | 'app';
+type TranslateView = 'text' | 'photo';
 
 function Shell() {
   const p = usePalette();
@@ -48,6 +52,10 @@ function Shell() {
   // calls are the main feature, so the app opens on them
   const [tab, setTab] = useState<Tab>('call');
   const [room, setRoom] = useState<Room | null>(null);
+  // Face to face, opened from Calls
+  const [face, setFace] = useState(false);
+  const [liveView, setLiveView] = useState<LiveView>('float');
+  const [translateView, setTranslateView] = useState<TranslateView>('text');
   // the room was opened to call straight away, not to read the chat
   const [autoCall, setAutoCall] = useState(false);
   const [invite] = useState<Invite | null>(() => currentInvite());
@@ -67,6 +75,7 @@ function Shell() {
       if (!text) return;
       setRoom(null);
       setTab('translate');
+      setTranslateView('text');
       setShared((v) => ({ text, n: (v?.n ?? 0) + 1 }));
     };
     Linking.getInitialURL().then(take).catch(() => {});
@@ -102,6 +111,10 @@ function Shell() {
         setRoom(null);
         return true;
       }
+      if (face && tab === 'call') {
+        setFace(false);
+        return true;
+      }
       if (tab !== 'call') {
         setTab('call');
         return true;
@@ -109,7 +122,7 @@ function Shell() {
       return false;
     });
     return () => sub.remove();
-  }, [room, tab]);
+  }, [room, tab, face]);
 
   const lightBar = p.mode === 'light';
 
@@ -159,6 +172,14 @@ function Shell() {
       <StatusBar style={lightBar ? 'dark' : 'light'} />
       {tab === 'call' && room ? (
         <RoomScreen key={room.code} room={room} autoCall={autoCall} onBack={() => setRoom(null)} />
+      ) : tab === 'call' && face ? (
+        <View key={ui.lang} style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 6 }}>
+            <Btn small kind="ghost" label={'‹ ' + t('Calls')} onPress={() => setFace(false)} />
+            <Text accessibilityRole="header" style={{ color: p.text, fontSize: 17, fontWeight: '800' }}>{t('Face to face')}</Text>
+          </View>
+          <TalkScreen />
+        </View>
       ) : (
         <>
           {languageBar}
@@ -189,13 +210,43 @@ function Shell() {
                   setAutoCall(startCall);
                   setRoom(r);
                 }}
-                onCaptions={() => setTab('captions')}
+                onCaptions={() => {
+                  setLiveView('app');
+                  setTab('live');
+                }}
+                onFace={() => setFace(true)}
               />
             ) : null}
-            {tab === 'translate' ? <TranslateScreen shared={shared} /> : null}
-            {tab === 'talk' ? <TalkScreen /> : null}
-            {tab === 'captions' ? <CaptionsScreen /> : null}
-            {tab === 'image' ? <ImageScreen /> : null}
+            {tab === 'live' ? (
+              <>
+                <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
+                  <Segmented
+                    value={liveView}
+                    onChange={setLiveView}
+                    options={[
+                      { value: 'float', label: t('Over other apps'), icon: 'albums' },
+                      { value: 'app', label: t('In the app'), icon: 'ear' },
+                    ]}
+                  />
+                </View>
+                {liveView === 'float' ? <LiveScreen /> : <CaptionsScreen />}
+              </>
+            ) : null}
+            {tab === 'translate' ? (
+              <>
+                <View style={{ paddingHorizontal: 16, paddingBottom: 2 }}>
+                  <Segmented
+                    value={translateView}
+                    onChange={setTranslateView}
+                    options={[
+                      { value: 'text', label: t('Text'), icon: 'language' },
+                      { value: 'photo', label: t('Photo'), icon: 'camera' },
+                    ]}
+                  />
+                </View>
+                {translateView === 'text' ? <TranslateScreen shared={shared} /> : <ImageScreen />}
+              </>
+            ) : null}
             {tab === 'learn' ? <LearnScreen /> : null}
             {tab === 'settings' ? <SettingsScreen /> : null}
           </View>
@@ -226,7 +277,7 @@ function Shell() {
                   })}
                 >
                   <Ionicons name={(on ? tab_.icon : `${tab_.icon}-outline`) as any} size={22} color={on ? p.accent : p.sub} />
-                  <Text numberOfLines={1} style={{ color: on ? p.text : p.sub, fontSize: 10, fontWeight: on ? '800' : '600', marginTop: 2 }}>{t(tab_.label)}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: on ? p.text : p.sub, fontSize: 10, fontWeight: on ? '800' : '600', marginTop: 2 }}>{t(tab_.label)}</Text>
                   {/* a bar under the active tab, so selection is not shown by colour alone */}
                   <View style={{ height: 3, width: on ? 18 : 0, borderRadius: 2, backgroundColor: p.accent, marginTop: 3 }} />
                 </Pressable>

@@ -40,6 +40,12 @@ export type Settings = {
   theme: string; // a theme id from theme.ts
   followSystem: boolean;
   captionSize: number;
+  // Live tab: where the sound comes from (everything the phone plays, or the microphone)
+  liveSource: 'device' | 'mic';
+  liveFrom: string; // the language heard, 'auto' to detect it (even when it changes)
+  liveTo: string | null; // what the floating window translates into (null = myLang)
+  liveOpacity: number; // the floating window's background, 0.1–1
+  liveSaveAudio: boolean; // keep the translation read aloud, to export later
   phoneCallMode: boolean; // Captions: type replies that are spoken into a speakerphone call
   customPhrases: QuickPhrase[]; // my own one-tap replies for phone-call mode
   listenLanguages: string[]; // the languages expected in a conversation
@@ -80,6 +86,11 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'deep-blue-glass',
   followSystem: false,
   captionSize: 22,
+  liveSource: 'device',
+  liveFrom: 'auto',
+  liveTo: null,
+  liveOpacity: 0.85,
+  liveSaveAudio: true,
   phoneCallMode: false,
   customPhrases: [],
   listenLanguages: [],

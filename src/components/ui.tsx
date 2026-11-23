@@ -4,6 +4,7 @@ import {
   type PressableStateCallbackType, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AUTO, LANGUAGES, langName, type Lang } from '../languages';
 import { usePalette, type Palette } from '../theme';
 import { t } from '../i18n/t';
@@ -148,6 +149,44 @@ export function Stepper(props: { title: string; value: string; onMinus: () => vo
 }
 
 /** Pill choices. The selected one is filled, thicker-edged and ticked, so it never relies on colour alone. */
+/**
+ * Two or three views of one feature, side by side across the top of a screen
+ * (Translate: Text / Photo; Live: Floating window / In the app).
+ */
+export function Segmented<T extends string>(props: {
+  options: { value: T; label: string; icon: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  const p = usePalette();
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={{ flexDirection: 'row', padding: 3, gap: 3, borderRadius: Math.max(12, p.radius - 4), backgroundColor: p.cardAlt, borderWidth: p.border, borderColor: p.line }}
+    >
+      {props.options.map((o) => {
+        const on = o.value === props.value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={o.label}
+            onPress={() => props.onChange(o.value)}
+            style={({ pressed }) => ({
+              flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+              borderRadius: Math.max(10, p.radius - 7), backgroundColor: on ? p.accent : 'transparent', opacity: pressed ? 0.8 : 1,
+            })}
+          >
+            <Ionicons name={(on ? o.icon : `${o.icon}-outline`) as any} size={18} color={on ? p.accentText : p.sub} />
+            <Text numberOfLines={1} style={{ color: on ? p.accentText : p.text, fontWeight: on ? '800' : '600', fontSize: 14 }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function Choice<T extends string>(props: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   const p = usePalette();
   return (

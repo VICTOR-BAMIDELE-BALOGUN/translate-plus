@@ -1,4 +1,5 @@
 import { t } from './i18n/t';
+import { localeFor, phoneLocaleCode } from './services/accents';
 
 export type Lang = { code: string; name: string; speech: string };
 
@@ -96,12 +97,26 @@ export function langName(code: string): string {
   return t(langByCode(code).name);
 }
 
+// accents the phone's recogniser said it does not have, this session: the default is used instead
+const rejected = new Set<string>();
+
+/** The recogniser refused this accent; until the app restarts, the language's default is used. */
+export function markAccentUnsupported(locale: string) {
+  rejected.add(locale.toLowerCase());
+}
+
 /**
- * The locale to use for speech, honouring the accent the user picked.
- * Imported lazily by callers that have access to settings.
+ * The locale to use for speech: the accent the user picked, else the phone's own region for the
+ * phone's own language (see accents.ts), else the language's default, skipping any accent the
+ * phone's recogniser has refused.
  */
 export function speechLocaleFor(code: string, accents: Record<string, string>): string {
-  const chosen = accents[code];
-  if (chosen) return chosen;
+  const fallback = langByCode(code).speech || 'en-US';
+  const want = localeFor(code, accents, fallback, phoneLocaleCode());
+  return rejected.has(want.toLowerCase()) ? fallback : want;
+}
+
+/** The plain default locale for a language, ignoring accents. */
+export function defaultSpeechLocale(code: string): string {
   return langByCode(code).speech || 'en-US';
 }

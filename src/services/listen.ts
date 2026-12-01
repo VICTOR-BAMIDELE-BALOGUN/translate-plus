@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { getSettings } from '../store';
-import { speechLocaleFor } from '../languages';
+import { defaultSpeechLocale, markAccentUnsupported, speechLocaleFor } from '../languages';
+import { REGION_NAMES, regionOf } from './accents';
 import { isSpeaking, onSpeakingChange } from './tts';
 import { unsent, worthSending } from './commit';
 import { t } from '../i18n/t';
@@ -186,6 +187,21 @@ export function useListener(options: Options) {
         if (service.current === GOOGLE_APP && event.error !== 'not-allowed') {
           googleAppFailures++;
           if (googleAppFailures >= 2) return;
+        }
+        // an accent this phone's recogniser does not have: use the language's standard one and
+        // carry on, instead of stopping ('end' follows and restarts with it)
+        if (event.error === 'language-not-supported') {
+          const used = speechLocaleFor(lang.current, getSettings().accents);
+          if (used.toLowerCase() !== defaultSpeechLocale(lang.current).toLowerCase()) {
+            markAccentUnsupported(used);
+            const region = regionOf(used);
+            setError(
+              t('This phone cannot recognise the {accent} accent yet, so the standard one is used. You can pick another in Settings → Accent.', {
+                accent: region && REGION_NAMES[region] ? t(REGION_NAMES[region]) : used,
+              })
+            );
+            return;
+          }
         }
         failures.current++;
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'language-not-supported' || failures.current >= 4) {

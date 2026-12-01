@@ -6,8 +6,8 @@ import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { Btn, Card, Label } from './ui';
 import { usePalette } from '../theme';
 import { updateSettings, useSettings } from '../store';
-import { hasVariants, mergeVariants } from '../services/accents';
-import { langName } from '../languages';
+import { hasVariants, languagesWithAccents, mergeVariants } from '../services/accents';
+import { LANGUAGES, langName, speechLocaleFor } from '../languages';
 import { t } from '../i18n/t';
 
 async function deviceLocales(): Promise<string[]> {
@@ -33,7 +33,9 @@ export default function AccentCard() {
   const p = usePalette();
   const s = useSettings();
   const [locales, setLocales] = useState<string[]>([]);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // every other language with accents to choose from, behind one button
+  const [others, setOthers] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -43,9 +45,10 @@ export default function AccentCard() {
     };
   }, []);
 
-  // only the languages actually in play, so the list stays short
-  const langs = [...new Set([s.myLang, s.targetLang, ...s.listenLanguages])].filter(hasVariants);
-  if (!langs.length) return null;
+  // the languages in play first; the rest of the app's languages with accents on request
+  const inPlay = [...new Set([s.myLang, s.targetLang, ...s.listenLanguages])].filter(hasVariants);
+  const offered = LANGUAGES.map((l) => l.code).filter((c) => languagesWithAccents().includes(c) && !inPlay.includes(c));
+  const langs = others ? [...inPlay, ...offered] : inPlay;
 
   return (
     <Card>
@@ -56,8 +59,12 @@ export default function AccentCard() {
 
       {langs.map((lang) => {
         const options = mergeVariants(lang, locales);
-        const current = s.accents[lang] ?? options[0]?.code;
-        const shown = expanded ? options : options.slice(0, 4);
+        // what is really used: the choice, else the phone's region for its own language, else the default
+        const current = speechLocaleFor(lang, s.accents);
+        const open = !!expanded[lang];
+        // the one in use always stays visible, even when the list is folded
+        const folded = options.slice(0, 6);
+        const shown = open ? options : folded.some((v) => v.code === current) ? folded : [...folded, ...options.filter((v) => v.code === current)];
         return (
           <View key={lang} style={{ marginBottom: 12 }}>
             <Text style={{ color: p.text, fontSize: 14, fontWeight: '700', marginBottom: 6 }}>{langName(lang)}</Text>
@@ -90,24 +97,36 @@ export default function AccentCard() {
                 );
               })}
             </View>
-            {options.length > 4 ? (
+            {options.length > 6 ? (
               <Btn
                 small
                 kind="ghost"
                 style={{ alignSelf: 'flex-start', marginTop: 6 }}
-                label={expanded ? t('Fewer') : t('All {length}', { length: options.length })}
-                onPress={() => setExpanded(!expanded)}
+                label={open ? t('Fewer') : t('All {length}', { length: options.length })}
+                onPress={() => setExpanded({ ...expanded, [lang]: !open })}
               />
             ) : null}
           </View>
         );
       })}
 
+      {offered.length ? (
+        <Btn
+          small
+          kind="ghost"
+          style={{ alignSelf: 'flex-start', marginBottom: 10 }}
+          label={others ? t('Only the languages I use') : t('Accents for {length} other languages', { length: offered.length })}
+          onPress={() => setOthers(!others)}
+        />
+      ) : null}
       {locales.length ? (
         <Text style={{ color: p.sub, fontSize: 11, lineHeight: 16 }}>
           {t('A dot means this phone has no voice or recogniser for that variety yet; Android can download more under language and speech settings.')}
         </Text>
       ) : null}
+      <Text style={{ color: p.sub, fontSize: 11, lineHeight: 16, marginTop: 8 }}>
+        {t('Your accent choice is kept on this phone only. It is used to ask the speech recogniser and the voice for that variety, nothing else.')}
+      </Text>
       <Text style={{ color: p.sub, fontSize: 11, lineHeight: 16, marginTop: 8 }}>
         {t('Speaking a language that is not your own is harder for any recogniser, and no setting fixes it: there is no model for Italian as spoken by a Nigerian, or Chinese as spoken by an Italian. Speak a little slower, keep the phone close, and correct the text before sending when it matters. In Chinese, Yoruba and other tonal languages the tone carries meaning, so a wrong tone is heard as a different word.')}
       </Text>

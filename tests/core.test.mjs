@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { deriveRoom, seal, open, toBase64, fromBase64, utf8Encode, utf8Decode, generateCode, isValidCode, formatCode, normalizeCode, buildInviteLink, parseInvite } from '../src/services/codec.ts';
-import { variantsFor, hasVariants, belongsTo, mergeVariants, localeFor } from '../src/services/accents.ts';
+import { variantsFor, hasVariants, belongsTo, mergeVariants, localeFor, regionOf, REGION_NAMES, languagesWithAccents } from '../src/services/accents.ts';
 import { detect, rank, segmentByLanguage, languagesIn } from '../src/services/detect.ts';
 import italianPack from '../src/learn/italian.ts';
 import { normalizeWords, scorePronunciation, verdict } from '../src/learn/score.ts';
@@ -496,6 +496,34 @@ test('accents: regional varieties of a language', () => {
   assert.equal(localeFor('en', {}, 'en-US'), 'en-US');
   assert.equal(localeFor('en', { en: 'it-IT' }, 'en-US'), 'en-US');
   assert.equal(localeFor('yo', {}, 'yo-NG'), 'yo-NG');
+});
+
+test('accents: many varieties, the phone region as default for its own language, the choice always wins', () => {
+  // far more than a handful: Spanish across the Americas, Arabic by country, English by region
+  assert.ok(variantsFor('es').length >= 20);
+  assert.ok(variantsFor('ar').length >= 15);
+  assert.ok(variantsFor('en').length >= 16);
+  for (const lang of ['bn', 'ur', 'ta', 'sw', 'pt', 'fr', 'de']) assert.ok(hasVariants(lang), lang);
+  // every curated region has a name to show
+  for (const lang of languagesWithAccents()) for (const v of variantsFor(lang)) {
+    if (lang.startsWith('zh')) continue;
+    assert.ok(REGION_NAMES[regionOf(v.code)], v.code);
+  }
+  // a phone set to English (Nigeria) hears English as Nigerian English...
+  assert.equal(localeFor('en', {}, 'en-US', 'en-NG'), 'en-NG');
+  assert.equal(localeFor('es', {}, 'es-ES', 'es_MX'), 'es-MX');
+  // ...but its other languages keep their default
+  assert.equal(localeFor('it', {}, 'it-IT', 'en-NG'), 'it-IT');
+  // a region with no variety of its own falls back to the default
+  assert.equal(localeFor('en', {}, 'en-US', 'en-JM'), 'en-US');
+  // the user's own choice always wins
+  assert.equal(localeFor('en', { en: 'en-GB' }, 'en-US', 'en-NG'), 'en-GB');
+  // a locale only the phone knows is named by its region where known
+  const merged = mergeVariants('ar', ['ar-SY', 'ar_KW']);
+  assert.equal(merged.find((v) => v.code === 'ar-KW').label, 'Kuwait');
+  assert.equal(merged.find((v) => v.code === 'ar-SY').label, 'ar-SY');
+  assert.equal(regionOf('zh-Hant-HK'), 'HK');
+  assert.equal(regionOf('en'), undefined);
 });
 
 // ---------- phone-call mode ----------

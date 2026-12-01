@@ -55,6 +55,17 @@ export function partialSender(send: (text: string) => void, gap = 300) {
   };
 }
 
+/**
+ * Whether the engine handed the words back as they were: what happens when the source
+ * language it was told is not the one actually spoken (someone who picked Italian but speaks
+ * English). Short replies such as "OK" or a name can rightly stay the same, so those never count.
+ */
+export function looksUntranslated(source: string, translated: string): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const a = norm(source);
+  return a.split(' ').filter(Boolean).length >= 3 && a === norm(translated);
+}
+
 export type Ahead = {
   /** Unfinished words from one speaker; `null` clears their live caption. */
   partial(from: string, text: string | null, lang: string, to: string): void;
@@ -66,7 +77,8 @@ export type Ahead = {
  * and prefetches the voice once the words have been stable for `settle` ms.
  */
 export function lookahead(deps: {
-  translate: (text: string, from: string, to: string) => Promise<{ text: string }>;
+  /** `speaker` is who said it, so the translation can follow their own settings */
+  translate: (text: string, from: string, to: string, speaker: string) => Promise<{ text: string }>;
   prefetch: (text: string, lang: string) => void;
   onLive: (from: string, translated: string | null) => void;
   debounce?: number;
@@ -97,7 +109,7 @@ export function lookahead(deps: {
         setTimeout(async () => {
           timers.delete(from);
           try {
-            const out = await deps.translate(text, lang, to);
+            const out = await deps.translate(text, lang, to, from);
             if (seq.get(from) !== n) return; // newer words came in meanwhile
             deps.onLive(from, out.text);
             settleTimers.set(

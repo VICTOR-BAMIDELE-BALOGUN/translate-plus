@@ -75,7 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   micMode: 'accurate',
   micBoost: true,
   noiseReduction: true,
-  quickSend: true,
+  quickSend: false, // whole sentences translate far more accurately than pieces; on is quicker
   callPhoneVoice: false,
   accents: {},
   sentencePause: 1500,

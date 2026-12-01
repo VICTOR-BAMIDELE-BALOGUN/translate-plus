@@ -7,7 +7,7 @@ import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { newId, updateSettings, useSettings } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
-import { translate } from '../services/translator';
+import { translateHeard } from '../services/translator';
 import { warmUp } from '../services/translate';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
@@ -33,14 +33,17 @@ export default function GuestScreen(props: { invite: Invite }) {
   const list = useRef<FlatList<Line>>(null);
   // what they are saying right now, already translated
   const [live, setLive] = useState<string | null>(null);
+  // how each speaker wants to address me (formal or informal), as their messages say
+  const registerOf = useRef<Record<string, 'formal' | 'informal' | undefined>>({});
   const ahead = useRef(
     lookahead({
-      translate: (text, from, to) => translate(text, from, to),
+      translate: (text, from, to, speaker) => translateHeard(text, from, to, registerOf.current[speaker]),
       prefetch: prefetchSpeech,
       onLive: (_from, translated) => setLive(translated),
     })
   ).current;
-  const sourceOf = (lang: string | undefined) => (lang && lang !== 'auto' ? lang : 'auto');
+  // like the app: when they declare my own language, detect it instead, in case one of us picked wrong
+  const sourceOf = (lang: string | undefined) => (lang && lang !== 'auto' && lang !== s.myLang ? lang : 'auto');
 
   // the link carries the language the inviter expects; offer it as the starting choice
   useEffect(() => {
@@ -54,6 +57,7 @@ export default function GuestScreen(props: { invite: Invite }) {
   const receive = async (wire: Wire) => {
     setHostHere(true);
     if (wire.kind === 'hello') conn.current?.send('here');
+    if (wire.text) registerOf.current[wire.from] = wire.reg;
     if (wire.kind === 'call-partial') {
       if (wire.text) ahead.partial(wire.from, wire.text, sourceOf(wire.lang), s.myLang);
       return;
@@ -63,7 +67,7 @@ export default function GuestScreen(props: { invite: Invite }) {
     const id = wire.id;
     push({ id, mine: false, original: wire.text, shown: '…' });
     try {
-      const out = await translate(wire.text, sourceOf(wire.lang), s.myLang);
+      const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
       speak(out.text, s.myLang, { fast: true });
       setError(null);

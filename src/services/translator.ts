@@ -2,7 +2,8 @@
 import { getSettings } from '../store';
 import { chooseRoute, translate as onlineTranslate, type TranslateResult } from './translate';
 import { offlineAvailable, offlineSupported, offlineTranslate } from './offline';
-import { canCorrect, correctItalian, detectRegister, hasRegister, steerSource, type Detected } from './register';
+import { addressesGroup, canCorrect, correctItalian, detectRegister, hasRegister, singularItalian, steerSource, type Detected, type Register } from './register';
+import { looksUntranslated } from './lookahead';
 import { segmentByLanguage } from './detect';
 import { t } from '../i18n/t';
 
@@ -24,15 +25,22 @@ export function canGoOffline(from: string, to: string): boolean {
 }
 
 /** Applies the chosen register to a finished translation, and reports what it ended up as. */
-function settleRegister(out: SmartResult, to: string, want: 'auto' | 'formal' | 'informal'): SmartResult {
+function settleRegister(out: SmartResult, to: string, want: 'auto' | 'formal' | 'informal', source = ''): SmartResult {
   if (!hasRegister(to) || !out.text) return out;
+  // talking to one person: the engine's plural "voi" becomes Lei or tu, even where the rest of
+  // the sentence already came out right ("Potrebbe dirmi se siete liberi")
+  const group = addressesGroup(source);
+  if (want !== 'auto' && canCorrect(to) && !group) {
+    const single = singularItalian(out.text, want);
+    if (single !== out.text) out = { ...out, text: single, registerCorrected: true };
+  }
   if (want !== 'auto' && detectRegister(out.text, to) !== want && canCorrect(to)) {
-    const fixed = correctItalian(out.text, want);
+    const fixed = correctItalian(out.text, want, { group });
     // the correction was deliberate, so report what we made it, not what the
     // detector can see: polite forms like "può" are ambiguous on their own
     if (fixed !== out.text) return { ...out, text: fixed, register: want, registerCorrected: true };
   }
-  return { ...out, register: detectRegister(out.text, to), registerCorrected: false };
+  return { ...out, register: detectRegister(out.text, to), registerCorrected: !!out.registerCorrected };
 }
 
 /** With auto-detect on, assume the person is writing in their own language. */
@@ -86,22 +94,27 @@ async function translateOne(text: string, from: string, to: string): Promise<Sma
   return onlineTranslate(text, from, to, s.provider);
 }
 
-export async function translate(text: string, from: string, to: string): Promise<SmartResult> {
+export type TranslateOptions = {
+  /** How to address the reader. Defaults to this phone's setting, which is right for my own words. */
+  register?: Register;
+};
+
+export async function translate(text: string, from: string, to: string, opts: TranslateOptions = {}): Promise<SmartResult> {
   const clean = text.trim();
   if (!clean) return { text: '', provider: 'none' };
   const s = getSettings();
+  const want = opts.register ?? s.register;
 
   if (from === 'auto') {
     const mixed = await translateMixed(clean, to);
-    if (mixed) return settleRegister(mixed, to, s.register);
+    if (mixed) return settleRegister(mixed, to, want, clean);
   }
-  const want = s.register;
   const route = chooseRoute(s.translationMode, from, to, supported, s.offlineLanguages);
 
   if (route.use === 'offline') {
     try {
       const out = await offlineTranslate(steerSource(clean, sourceForSteering(from), want), from, to);
-      return settleRegister({ text: out, detected: from, provider: 'none', offline: true }, to, want);
+      return settleRegister({ text: out, detected: from, provider: 'none', offline: true }, to, want, clean);
     } catch (e) {
       if (s.translationMode === 'offlineOnly') {
         throw new Error(
@@ -115,5 +128,24 @@ export async function translate(text: string, from: string, to: string): Promise
   }
 
   const out = await onlineTranslate(steerSource(clean, sourceForSteering(from), want), from, to, s.provider);
-  return settleRegister(out, to, want);
+  return settleRegister(out, to, want, clean);
+}
+
+/**
+ * What someone else said or wrote (in a call or chat), into my language.
+ * - Their words follow *their* choice of formal or informal, sent with the message: my own
+ *   setting is about how I address people, so it must not reshape what they say to me.
+ * - If their language setting does not match what they actually spoke, the engine hands the
+ *   words back untranslated; then the language is detected instead.
+ */
+export async function translateHeard(text: string, from: string, to: string, register: Register = 'auto'): Promise<SmartResult> {
+  const out = await translate(text, from, to, { register });
+  if (from === 'auto' || from.split('-')[0] === to.split('-')[0] || !looksUntranslated(text, out.text)) return out;
+  try {
+    const again = await translate(text, 'auto', to, { register });
+    if (!looksUntranslated(text, again.text)) return again;
+  } catch {
+    // keep the first result
+  }
+  return out;
 }

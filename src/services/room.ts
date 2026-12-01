@@ -12,6 +12,8 @@ export type Wire = {
   kind: 'chat' | 'call' | 'call-partial' | 'hello' | 'here' | 'call-join' | 'call-leave';
   text?: string;
   lang?: string;
+  /** how the sender wants to address the reader; the reader's phone translates with it */
+  reg?: 'formal' | 'informal';
   ts: number;
 };
 
@@ -86,6 +88,7 @@ export class RoomConnection {
   }
 
   send(kind: Wire['kind'], text?: string, lang?: string): Wire | null {
+    const register = getSettings().register;
     const wire: Wire = {
       id: newId(),
       from: getState().deviceId,
@@ -93,6 +96,7 @@ export class RoomConnection {
       kind,
       text,
       lang,
+      ...(text && register !== 'auto' ? { reg: register } : {}),
       ts: Date.now(),
     };
     try {

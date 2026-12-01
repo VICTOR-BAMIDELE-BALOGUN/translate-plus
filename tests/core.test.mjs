@@ -13,9 +13,9 @@ import { words, unsent, worthSending } from '../src/services/commit.ts';
 import { newCard, addCard, isSaved, grade, dueCards, cardSides, BOX_DAYS } from '../src/learn/review.ts';
 import { extractDetails, buildRecap } from '../src/services/recap.ts';
 import { writtenInvite, hasWrittenInvite, withLink, ENGLISH_INVITE } from '../src/invitemessage.ts';
-import { detectRegister, steerSource, correctItalian, hasRegister, canCorrect } from '../src/services/register.ts';
+import { detectRegister, steerSource, correctItalian, hasRegister, canCorrect, singularItalian, addressesGroup } from '../src/services/register.ts';
 import { THEMES, normalizeThemeId, resolveTheme, themeById } from '../src/themes.ts';
-import { partialSender, lookahead } from '../src/services/lookahead.ts';
+import { partialSender, lookahead, looksUntranslated } from '../src/services/lookahead.ts';
 import { LANGUAGES, WIDELY_SPOKEN, langByCode } from '../src/languages.ts';
 import { ocrSupported as webOcrSupported } from '../src/services/ocr.web.ts';
 import { translate, parseGoogle, parseMyMemory, clearTranslateCache, chooseRoute, splitForLength } from '../src/services/translate.ts';
@@ -255,6 +255,22 @@ test('formality: steering the English before it is translated', () => {
   const original = 'Hi, can you tell me?';
   assert.equal(steerSource(original, 'en', 'auto'), original);
   assert.equal(steerSource('Ciao, puoi dirmi?', 'it', 'formal'), 'Ciao, puoi dirmi?');
+});
+
+test('formality: talking to one person, the plural voi becomes Lei or tu', () => {
+  // what Google returns for a polite "could you kindly tell me if you are free"
+  const voi = 'Buongiorno, potreste gentilmente dirmi se domani siete libero? Grazie';
+  assert.equal(singularItalian(voi, 'formal'), 'Buongiorno, potrebbe gentilmente dirmi se domani è libero? Grazie');
+  assert.equal(singularItalian(voi, 'informal'), 'Buongiorno, potresti gentilmente dirmi se domani sei libero? Grazie');
+  assert.equal(detectRegister(singularItalian(voi, 'formal'), 'it'), 'formal');
+  // the voi correction also runs inside correctItalian, unless a group is addressed
+  assert.equal(correctItalian('Avete il vostro biglietto?', 'formal'), 'Ha il Suo biglietto?');
+  assert.equal(correctItalian('Avete il vostro biglietto?', 'formal', { group: true }), 'Avete il vostro biglietto?');
+  // past participles and nouns that look like voi forms are left alone
+  assert.equal(singularItalian('Le ragazze sono state qui', 'formal'), 'Le ragazze sono state qui');
+  assert.ok(addressesGroup('Are you all coming tonight?'));
+  assert.ok(addressesGroup('Thank you both of you'));
+  assert.ok(!addressesGroup('Are you free tomorrow?'));
 });
 
 test('formality: correcting Italian that came back in the wrong register', () => {
@@ -743,6 +759,34 @@ test('calls: lookahead translates the newest words and prefetches the voice once
   await wait(60);
   assert.deepEqual(live.at(-1), ['anna', null]);
   ahead.stop();
+});
+
+test('calls: lookahead says who spoke, so their own formal or informal choice is used', async () => {
+  const speakers = [];
+  const ahead = lookahead({
+    translate: async (text, from, to, speaker) => { speakers.push(speaker); return { text }; },
+    prefetch: () => {},
+    onLive: () => {},
+    debounce: 5,
+    settle: 5,
+  });
+  ahead.partial('anna', 'where is the station', 'en', 'it');
+  ahead.partial('marco', 'dov’è la stazione', 'it', 'en');
+  await wait(20);
+  assert.deepEqual(speakers.sort(), ['anna', 'marco']);
+  ahead.stop();
+});
+
+test('calls: words handed back untranslated mean the speaker’s language setting was wrong', () => {
+  // told Italian, but they spoke English: the engine returns the words as they were
+  assert.ok(looksUntranslated('Where is the train station', 'where is the train station?'));
+  assert.ok(looksUntranslated('Wo ist der Bahnhof bitte', 'Wo ist der Bahnhof, bitte.'));
+  // a real translation
+  assert.ok(!looksUntranslated('Where is the train station', 'Dov’è la stazione'));
+  // short replies and names can rightly stay the same
+  assert.ok(!looksUntranslated('OK', 'OK'));
+  assert.ok(!looksUntranslated('Marco Rossi', 'Marco Rossi'));
+  assert.ok(!looksUntranslated('', ''));
 });
 
 test('languages: the picker offers the most widely spoken, each with a native voice', () => {

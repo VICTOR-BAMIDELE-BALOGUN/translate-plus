@@ -123,6 +123,36 @@ const IT_TO_INFORMAL: Record<string, string> = {
   dovrebbe: 'dovresti', scusi: 'scusa', senta: 'senti', buongiorno: 'ciao',
 };
 
+// Engines often answer a polite English "could you kindly…" with the plural "voi" (potreste,
+// siete), which in Italian addresses a group. Talking to one person, that should be "Lei" when
+// formal and "tu" when not. Only forms that cannot be anything but "voi" are listed: "state",
+// "fate" and "andate" are left out because they are also past participles or nouns.
+const IT_VOI_TO_LEI: Record<string, string> = {
+  siete: 'è', avete: 'ha', potete: 'può', potreste: 'potrebbe', volete: 'vuole', vorreste: 'vorrebbe',
+  dovete: 'deve', dovreste: 'dovrebbe', sapete: 'sa', sapreste: 'saprebbe', conoscete: 'conosce',
+  venite: 'viene', scusate: 'scusi', vostro: 'Suo', vostra: 'Sua', vostri: 'Suoi', vostre: 'Sue',
+};
+
+const IT_VOI_TO_TU: Record<string, string> = {
+  siete: 'sei', avete: 'hai', potete: 'puoi', potreste: 'potresti', volete: 'vuoi', vorreste: 'vorresti',
+  dovete: 'devi', dovreste: 'dovresti', sapete: 'sai', sapreste: 'sapresti', conoscete: 'conosci',
+  venite: 'vieni', scusate: 'scusa', vostro: 'tuo', vostra: 'tua', vostri: 'tuoi', vostre: 'tue',
+};
+
+/** Turns only the plural "voi" forms into the single person's Lei or tu; nothing else is touched. */
+export function singularItalian(text: string, want: 'formal' | 'informal'): string {
+  const table = want === 'formal' ? IT_VOI_TO_LEI : IT_VOI_TO_TU;
+  return text.replace(/\p{L}+/gu, (word) => {
+    const hit = table[word.toLowerCase()];
+    return hit ? matchCase(word, hit) : word;
+  });
+}
+
+/** Whether English text speaks to more than one person, so a plural "you" is meant. */
+export function addressesGroup(english: string): boolean {
+  return /\b(you all|y'all|you guys|you two|both of you|all of you|each of you|everyone|everybody|you both|you people|ladies and gentlemen)\b/i.test(english);
+}
+
 function matchCase(original: string, replacement: string): string {
   if (original[0] === original[0]?.toUpperCase() && original.slice(1) === original.slice(1).toLowerCase()) {
     return replacement[0].toUpperCase() + replacement.slice(1);
@@ -130,9 +160,16 @@ function matchCase(original: string, replacement: string): string {
   return replacement;
 }
 
-/** Applies the safe corrections. Returns the text unchanged when nothing applies. */
-export function correctItalian(text: string, want: 'formal' | 'informal'): string {
-  const table = want === 'formal' ? IT_TO_FORMAL : IT_TO_INFORMAL;
+/**
+ * Applies the safe corrections. Returns the text unchanged when nothing applies.
+ * Unless `group` says a group is being addressed, plural "voi" forms become the single
+ * person's "Lei" (formal) or "tu" (informal).
+ */
+export function correctItalian(text: string, want: 'formal' | 'informal', opts: { group?: boolean } = {}): string {
+  const table = {
+    ...(want === 'formal' ? IT_TO_FORMAL : IT_TO_INFORMAL),
+    ...(opts.group ? {} : want === 'formal' ? IT_VOI_TO_LEI : IT_VOI_TO_TU),
+  };
   return text.replace(/\p{L}+/gu, (word) => {
     const hit = table[word.toLowerCase()];
     return hit ? matchCase(word, hit) : word;

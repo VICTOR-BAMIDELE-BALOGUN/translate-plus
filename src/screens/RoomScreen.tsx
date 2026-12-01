@@ -10,7 +10,7 @@ import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { addMessage, getSettings, patchMessage, useStore, type ChatMessage, type Room } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
-import { translate } from '../services/translator';
+import { translateHeard } from '../services/translator';
 import { warmUp } from '../services/translate';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
@@ -38,9 +38,11 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const flat = useRef<FlatList<ChatMessage>>(null);
   // what the other person is saying right now, already translated
   const [live, setLive] = useState<Record<string, string>>({});
+  // how each speaker wants to address me (formal or informal), as their messages say
+  const registerOf = useRef<Record<string, 'formal' | 'informal' | undefined>>({});
   const ahead = useRef(
     lookahead({
-      translate: (text, from, to) => translate(text, from, to),
+      translate: (text, from, to, speaker) => translateHeard(text, from, to, registerOf.current[speaker]),
       prefetch: prefetchSpeech,
       onLive: (from, translated) =>
         setLive((prev) => {
@@ -65,6 +67,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       },
     }));
     if (wire.kind === 'hello') conn.current?.send(inCallRef.current ? 'call-join' : 'here');
+    if (wire.text) registerOf.current[wire.from] = wire.reg;
     if (wire.kind === 'call-partial') {
       if (inCallRef.current && wire.text) ahead.partial(wire.from, wire.text, sourceOf(wire.lang), getSettings().myLang);
       return;
@@ -77,7 +80,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     if (!needs) return;
     try {
       // same source as the lookahead used, so a phrase it already translated comes from the cache
-      const out = await translate(wire.text, sourceOf(wire.lang), s.myLang);
+      const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
       patchMessage(room.code, wire.id, { translated: out.text });
       // speak calls only while I am in the call myself, and only if translating it was quick
       // enough that the phrase is still relevant

@@ -6,7 +6,7 @@ import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { getSettings } from '../store';
 import { speechLocaleFor } from '../languages';
 import { isSpeaking, onSpeakingChange } from './tts';
-import { unsent, words, worthSending } from './commit';
+import { unsent, worthSending } from './commit';
 import { t } from '../i18n/t';
 
 type Options = {
@@ -85,8 +85,8 @@ export function useListener(options: Options) {
   const service = useRef<string | undefined>(undefined);
   const running = useRef(false);
   const restartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // early sending: words of the current utterance already sent, and the pause timer
-  const sentWords = useRef(0);
+  // early sending: the current utterance as it stood when its last piece was sent, and the pause timer
+  const sentText = useRef('');
   const pauseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearPause = () => {
     if (pauseTimer.current) clearTimeout(pauseTimer.current);
@@ -98,7 +98,7 @@ export function useListener(options: Options) {
     if ((opts.current.halfDuplex || getSettings().pauseMicWhileSpeaking) && isSpeaking()) return;
     try {
       running.current = true;
-      sentWords.current = 0;
+      sentText.current = '';
       clearPause();
       const own = continuousMode();
       // boost and noise clean-up belong to "Never pause" only: on "Most accurate" they made
@@ -151,9 +151,9 @@ export function useListener(options: Options) {
           return;
         }
         clearPause();
-        const rest = unsent(text, sentWords.current);
+        const rest = unsent(text, sentText.current);
         if (event.isFinal) {
-          sentWords.current = 0;
+          sentText.current = '';
           if (rest) opts.current.onFinal(rest);
           else opts.current.onPartial?.('');
           return;
@@ -163,7 +163,7 @@ export function useListener(options: Options) {
         pauseTimer.current = setTimeout(() => {
           pauseTimer.current = null;
           if (!worthSending(rest)) return;
-          sentWords.current += words(rest).length;
+          sentText.current = text;
           opts.current.onPartial?.('');
           opts.current.onFinal(rest);
         }, commitAfter);

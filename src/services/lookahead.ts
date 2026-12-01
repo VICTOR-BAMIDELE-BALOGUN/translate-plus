@@ -5,6 +5,8 @@
 // cached and it is spoken at once instead of after two more round trips.
 // No React Native imports: the timing logic is unit-tested.
 
+import { enoughToPreview } from './commit';
+
 type Timer = ReturnType<typeof setTimeout>;
 
 /**
@@ -36,7 +38,7 @@ export function partialSender(send: (text: string) => void, gap = 300) {
     push(text: string) {
       const clean = text.trim();
       // a single word is usually still changing, and an empty one means the phrase was sent
-      if (clean.split(/\s+/).filter(Boolean).length < 2) {
+      if (!enoughToPreview(clean)) {
         pending = null;
         if (!clean) last = '';
         return;

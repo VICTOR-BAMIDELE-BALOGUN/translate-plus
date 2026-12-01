@@ -9,7 +9,7 @@ import { parseShareLink } from '../src/share.ts';
 import { protect, restore, batches, parseBatch, translateCatalog } from '../src/i18n/machine.ts';
 import { t as tr, setActive } from '../src/i18n/t.ts';
 import fs from 'node:fs';
-import { words, unsent, worthSending } from '../src/services/commit.ts';
+import { words, unsent, worthSending, enoughToPreview, isUnspaced } from '../src/services/commit.ts';
 import { newCard, addCard, isSaved, grade, dueCards, cardSides, BOX_DAYS } from '../src/learn/review.ts';
 import { extractDetails, buildRecap } from '../src/services/recap.ts';
 import { writtenInvite, hasWrittenInvite, withLink, ENGLISH_INVITE } from '../src/invitemessage.ts';
@@ -648,14 +648,39 @@ test('shared text: links from the selection menu and Share sheet', () => {
 
 test('quick send: only what has not been sent yet goes, and fillers wait', () => {
   assert.deepEqual(words('  dove  si trova '), ['dove', 'si', 'trova']);
-  assert.equal(unsent('dove si trova la stazione', 0), 'dove si trova la stazione');
-  assert.equal(unsent('dove si trova la stazione', 3), 'la stazione');
-  assert.equal(unsent('dove si', 3), ''); // the recogniser shortened it: nothing new
+  assert.equal(unsent('dove si trova la stazione', ''), 'dove si trova la stazione');
+  assert.equal(unsent('dove si trova la stazione', 'dove si trova'), 'la stazione');
+  assert.equal(unsent('Dove si trova la stazione', 'dove si trova'), 'la stazione'); // only the capital changed
+  assert.equal(unsent('dove si', 'dove si trova'), ''); // the recogniser shortened it: nothing new
+  assert.equal(unsent('dov’è si trova la stazione', 'dove si trova'), 'la stazione'); // rewritten: count words
   assert.ok(worthSending('la stazione'));
   assert.ok(!worthSending('ehm'));
   assert.ok(!worthSending(''));
   assert.ok(worthSending('Perfetto'));
   assert.ok(!worthSending('sì'));
+});
+
+test('calls: languages without spaces keep every word when sent at each pause', () => {
+  // Chinese: a whole sentence has no spaces, so counting words lost everything after the first piece
+  assert.ok(isUnspaced('我想去火车站'));
+  assert.ok(!isUnspaced('dove si trova'));
+  assert.equal(unsent('我想去火车站请问怎么走', '我想去火车站'), '请问怎么走');
+  assert.equal(unsent('我想去火车站。请问怎么走？', '我想去火车站'), '。请问怎么走？');
+  // the recogniser rewrote the start: skip as many characters as were sent
+  assert.equal(unsent('我想要去火车站请问', '我想去火车站'), '站请问');
+  // Japanese and Thai too
+  assert.equal(unsent('駅はどこですか。タクシーで行きます', '駅はどこですか。'), 'タクシーで行きます');
+  assert.equal(unsent('สถานีรถไฟอยู่ที่ไหนครับ', 'สถานีรถไฟ'), 'อยู่ที่ไหนครับ');
+  // worth sending: two Chinese characters are a word; Thai needs a few more
+  assert.ok(worthSending('好的'));
+  assert.ok(!worthSending('嗯'));
+  assert.ok(worthSending('ขอบคุณ'));
+  assert.ok(!worthSending('ขอ'));
+  // enough to translate ahead
+  assert.ok(enoughToPreview('我想去'));
+  assert.ok(!enoughToPreview('我'));
+  assert.ok(enoughToPreview('where is'));
+  assert.ok(!enoughToPreview('where'));
 });
 
 test('app language: placeholders survive machine translation, or the line is dropped', () => {

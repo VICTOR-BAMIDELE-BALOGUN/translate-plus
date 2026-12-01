@@ -16,6 +16,7 @@ import { writtenInvite, hasWrittenInvite, withLink, ENGLISH_INVITE } from '../sr
 import { detectRegister, steerSource, correctItalian, hasRegister, canCorrect, singularItalian, addressesGroup } from '../src/services/register.ts';
 import { THEMES, normalizeThemeId, resolveTheme, themeById } from '../src/themes.ts';
 import { partialSender, lookahead, looksUntranslated } from '../src/services/lookahead.ts';
+import { coverageFor, newlyPrivate } from '../src/services/privacyCore.ts';
 import { LANGUAGES, WIDELY_SPOKEN, langByCode } from '../src/languages.ts';
 import { ocrSupported as webOcrSupported } from '../src/services/ocr.web.ts';
 import { translate, parseGoogle, parseMyMemory, clearTranslateCache, chooseRoute, splitForLength } from '../src/services/translate.ts';
@@ -673,6 +674,34 @@ test('quick send: only what has not been sent yet goes, and fillers wait', () =>
   assert.ok(!worthSending(''));
   assert.ok(worthSending('Perfetto'));
   assert.ok(!worthSending('sì'));
+});
+
+test('private mode: a language is private only when speech, translation and voice are all on the phone', () => {
+  const facts = { canTranslateOffline: true, canRecogniseOffline: true, downloaded: ['en', 'it'], recognition: ['it-IT', 'en-US'], voices: ['it-IT', 'en-GB'] };
+  assert.deepEqual(coverageFor('it', 'it-IT', true, facts), { translation: 'ready', speech: 'ready', voice: 'ready', private: true });
+  // English itself
+  assert.equal(coverageFor('en', 'en-US', true, facts).private, true);
+  // translation not downloaded yet
+  assert.deepEqual(coverageFor('fr', 'fr-FR', true, { ...facts, recognition: ['fr-FR'], voices: ['fr-FR'] }).translation, 'missing');
+  // translating on the phone goes through English, so English must be there too
+  assert.equal(coverageFor('it', 'it-IT', true, { ...facts, downloaded: ['it'] }).translation, 'missing');
+  // no offline model exists for the language at all
+  assert.equal(coverageFor('ha', 'ha-NG', false, facts).translation, 'unsupported');
+  // speech pack missing, or a phone too old to recognise offline
+  assert.equal(coverageFor('it', 'it-IT', true, { ...facts, recognition: [] }).speech, 'missing');
+  assert.equal(coverageFor('it', 'it-IT', true, { ...facts, canRecogniseOffline: false }).speech, 'unsupported');
+  // any regional variant counts, with either underscore or dash; Hebrew's two codes match
+  assert.equal(coverageFor('it', 'it-IT', true, { ...facts, recognition: ['it_CH'] }).speech, 'ready');
+  assert.equal(coverageFor('iw', 'he-IL', true, { ...facts, downloaded: ['en', 'iw'], recognition: ['iw-IL'], voices: ['he-IL'] }).private, true);
+  // the web version cannot translate offline
+  assert.equal(coverageFor('it', 'it-IT', true, { ...facts, canTranslateOffline: false }).private, false);
+});
+
+test('private mode: only languages that newly became private are announced, never on the first check', () => {
+  assert.deepEqual(newlyPrivate(null, ['it', 'en']), []);
+  assert.deepEqual(newlyPrivate(['en'], ['en', 'it']), ['it']);
+  assert.deepEqual(newlyPrivate(['en', 'it'], ['en']), []);
+  assert.deepEqual(newlyPrivate(['en'], ['en']), []);
 });
 
 test('calls: a correction is announced before it is spoken, in the language being spoken', () => {

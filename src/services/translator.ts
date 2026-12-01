@@ -1,6 +1,6 @@
 // Chooses between the on-device model and the online services, by the user's setting.
 import { getSettings } from '../store';
-import { chooseRoute, translate as onlineTranslate, type TranslateResult } from './translate';
+import { chooseRoute, translate as onlineTranslate, warmUp as onlineWarmUp, type TranslateResult } from './translate';
 import { offlineAvailable, offlineSupported, offlineTranslate } from './offline';
 import { addressesGroup, canCorrect, correctItalian, detectRegister, hasRegister, singularItalian, steerSource, type Detected, type Register } from './register';
 import { looksUntranslated } from './lookahead';
@@ -19,9 +19,17 @@ export type SmartResult = TranslateResult & {
 
 const supported = (code: string) => offlineAvailable() && offlineSupported(code);
 
+/** Private mode translates on the phone only, whatever the offline setting says. */
+const modeOf = (s: ReturnType<typeof getSettings>) => (s.privateMode ? 'offlineOnly' : s.translationMode);
+
+/** Opens the online connections a call will use, except in Private mode, where nothing goes online. */
+export function warmUp(to: string) {
+  if (!getSettings().privateMode) onlineWarmUp(to);
+}
+
 export function canGoOffline(from: string, to: string): boolean {
   const s = getSettings();
-  return chooseRoute(s.translationMode, from, to, supported, s.offlineLanguages).use === 'offline';
+  return chooseRoute(modeOf(s), from, to, supported, s.offlineLanguages).use === 'offline';
 }
 
 /** Applies the chosen register to a finished translation, and reports what it ended up as. */
@@ -81,14 +89,14 @@ async function translateMixed(clean: string, to: string): Promise<SmartResult | 
 
 async function translateOne(text: string, from: string, to: string): Promise<SmartResult> {
   const s = getSettings();
-  const route = chooseRoute(s.translationMode, from, to, supported, s.offlineLanguages);
+  const route = chooseRoute(modeOf(s), from, to, supported, s.offlineLanguages);
   // "Offline only" must never fall through to the network, even for one block of a mixed message
   if (route.use === 'error') throw new Error(route.reason);
   if (route.use === 'offline') {
     try {
       return { text: await offlineTranslate(text, from, to), detected: from, provider: 'none', offline: true };
     } catch {
-      if (s.translationMode === 'offlineOnly') throw new Error(t('Offline translation failed for part of this text.'));
+      if (modeOf(s) === 'offlineOnly') throw new Error(t('Offline translation failed for part of this text.'));
     }
   }
   return onlineTranslate(text, from, to, s.provider);
@@ -115,18 +123,18 @@ export async function translate(text: string, from: string, to: string, opts: Tr
     const mixed = await translateMixed(clean, to);
     if (mixed) return settleRegister(mixed, to, want, clean);
   }
-  if (opts.asDefault) {
+  if (opts.asDefault && !s.privateMode) {
     const out = await onlineTranslate(steerSource(clean, sourceForSteering(from), want), from, to, 'google');
     return settleRegister(out, to, want, clean);
   }
-  const route = chooseRoute(s.translationMode, from, to, supported, s.offlineLanguages);
+  const route = chooseRoute(modeOf(s), from, to, supported, s.offlineLanguages);
 
   if (route.use === 'offline') {
     try {
       const out = await offlineTranslate(steerSource(clean, sourceForSteering(from), want), from, to);
       return settleRegister({ text: out, detected: from, provider: 'none', offline: true }, to, want, clean);
     } catch (e) {
-      if (s.translationMode === 'offlineOnly') {
+      if (modeOf(s) === 'offlineOnly') {
         throw new Error(
           t('Offline translation failed: {n}. Re-download the language in Settings, or switch to online.', { n: e instanceof Error ? e.message : 'unknown error' })
         );
@@ -173,7 +181,8 @@ export async function whatTheyHear(
   theirLang: string,
   register: Register
 ): Promise<{ heard: string; means: string } | null> {
-  if (!text.trim() || myLang.split('-')[0] === theirLang.split('-')[0]) return null;
+  // Private mode sends nothing online, and their side may translate differently anyway
+  if (getSettings().privateMode || !text.trim() || myLang.split('-')[0] === theirLang.split('-')[0]) return null;
   const heard = await translateHeard(text, myLang, theirLang, register === 'auto' ? 'auto' : register, true);
   const back = await translate(heard.text, theirLang, myLang, { register: 'auto', asDefault: true });
   return { heard: heard.text, means: back.text };

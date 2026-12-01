@@ -13,6 +13,7 @@ import { langName } from '../languages';
 import { buildInviteLink, defaultLinkBase } from '../invite';
 import { IOS_STEPS, runInstall, useInstallState } from '../components/InstallPrompt';
 import AccentCard from '../components/AccentCard';
+import PrivateCard from '../components/PrivateCard';
 import LanguageCheck from '../components/LanguageCheck';
 import { interfaceCode, isBuiltIn, phoneLocale, forgetMachineTranslation, uiLang } from '../i18n';
 import { t, tk } from '../i18n/t';
@@ -442,6 +443,8 @@ export default function SettingsScreen() {
           <Btn small kind="ghost" label={t('Clear')} onPress={() => { setLink(''); updateSettings({ linkBase: '' }); }} />
         </View>
       </Card>
+
+      <PrivateCard />
 
       <AppLanguageCard />
 

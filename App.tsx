@@ -20,6 +20,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import GuestScreen from './src/screens/GuestScreen';
 import { currentInvite, type Invite } from './src/invite';
 import { InstallBanner } from './src/components/InstallPrompt';
+import PrivateNotice from './src/components/PrivateNotice';
 import { parseShareLink } from './src/share';
 import { t, tk } from './src/i18n/t';
 import { useUiLanguage } from './src/i18n';
@@ -170,6 +171,8 @@ function Shell() {
     <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }}>
       <Ambient />
       <StatusBar style={lightBar ? 'dark' : 'light'} />
+      {/* a language just became fully private: shown on any screen */}
+      <PrivateNotice />
       {tab === 'call' && room ? (
         <RoomScreen key={room.code} room={room} autoCall={autoCall} onBack={() => setRoom(null)} />
       ) : tab === 'call' && face ? (

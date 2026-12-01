@@ -104,7 +104,8 @@ export function useListener(options: Options) {
       // boost and noise clean-up belong to "Never pause" only: on "Most accurate" they made
       // Google's recogniser mishear words (the call-style noise suppression clips speech)
       applyAudioProcessing(own);
-      service.current = own ? undefined : recognitionService();
+      // Private mode: the phone's own recogniser, never an online service
+      service.current = own || getSettings().privateMode ? undefined : recognitionService();
       ExpoSpeechRecognitionModule.start({
         lang: speechLocaleFor(lang.current, getSettings().accents),
         interimResults: true,
@@ -114,7 +115,7 @@ export function useListener(options: Options) {
         volumeChangeEventOptions: { enabled: true, intervalMillis: 90 },
         addsPunctuation: true,
         maxAlternatives: 1,
-        requiresOnDeviceRecognition: getSettings().onDeviceRecognition,
+        requiresOnDeviceRecognition: getSettings().onDeviceRecognition || getSettings().privateMode,
         // Android finalises after a silence and then stops; anything said during the
         // restart is lost. Waiting longer before finalising keeps sentences whole.
         androidIntentOptions: {

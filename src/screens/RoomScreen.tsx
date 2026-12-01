@@ -11,7 +11,7 @@ import { usePalette } from '../theme';
 import { addMessage, getSettings, getState, patchMessage, useStore, type ChatMessage, type Room } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translateHeard, whatTheyHear } from '../services/translator';
-import { warmUp } from '../services/translate';
+import { warmUp } from '../services/translator';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
 import { arrivalTone } from '../services/chime';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';

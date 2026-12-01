@@ -8,7 +8,7 @@ import { Btn, Card, ErrorText, Label, LangButton, styles, surface } from '../com
 import { usePalette } from '../theme';
 import { addRoom, removeRoom, updateSettings, useStore, type Room } from '../store';
 import { formatCode, generateCode, isValidCode } from '../services/codec';
-import { warmUp } from '../services/translate';
+import { warmUp } from '../services/translator';
 import InviteSheet from '../components/InviteSheet';
 import { langName } from '../languages';
 import { activeLang, t } from '../i18n/t';

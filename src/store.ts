@@ -14,6 +14,8 @@ export type Settings = {
   showOriginal: boolean;
   showHeard: boolean; // calls and chats: under what I say, what they get and what it means back in my language
   arrivalSound: boolean; // calls and chats: a soft tone when a translation of what they said arrives
+  privateMode: boolean; // hear, translate and speak on the phone only; nothing goes to an online service
+  privateReady: string[] | null; // languages fully private at the last check (null: never checked)
   autoSpeak: boolean;
   speechRate: number;
   voiceMode: 'natural' | 'system' | 'clone';
@@ -67,6 +69,8 @@ export const DEFAULT_SETTINGS: Settings = {
   showOriginal: true,
   showHeard: true,
   arrivalSound: true,
+  privateMode: false,
+  privateReady: null,
   autoSpeak: true,
   speechRate: 1.0,
   voiceMode: 'natural',

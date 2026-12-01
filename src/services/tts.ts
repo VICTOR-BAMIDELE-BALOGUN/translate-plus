@@ -229,7 +229,7 @@ function googleClip(piece: string, lang: string): Promise<File> {
 export function prefetchSpeech(text: string, lang: string, native = false): void {
   if (Platform.OS === 'web') return;
   const s = getSettings();
-  if (!native && (s.voiceMode !== 'natural' || s.callPhoneVoice)) return;
+  if (s.privateMode || (!native && (s.voiceMode !== 'natural' || s.callPhoneVoice))) return;
   const first = ttsChunks(text)[0];
   if (first) googleClip(first, lang).catch(() => {});
 }
@@ -277,10 +277,11 @@ export function speak(text: string, lang: string, opts: { native?: boolean; fast
     .then(async () => {
       if (gen !== generation) return;
       const s = getSettings();
-      const useClone = !opts.native && s.voiceMode === 'clone' && !!s.activeVoiceId;
+      // Private mode: only the phone's own voice; the natural and cloned voices are made online
+      const useClone = !s.privateMode && !opts.native && s.voiceMode === 'clone' && !!s.activeVoiceId;
       let ok = useClone ? await cloneSpeak(clean, s.activeVoiceId as string) : false;
       const quick = !useClone && opts.fast && s.callPhoneVoice && !opts.native && (await quickPhoneVoice(lang));
-      if (!ok && !quick && gen === generation && (opts.native || s.voiceMode === 'natural')) ok = await googleSpeak(clean, lang, gen);
+      if (!ok && !quick && !s.privateMode && gen === generation && (opts.native || s.voiceMode === 'natural')) ok = await googleSpeak(clean, lang, gen);
       if (!ok && gen === generation) await systemSpeak(clean, lang);
     })
     .catch(() => {})

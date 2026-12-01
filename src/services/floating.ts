@@ -60,7 +60,7 @@ export async function startFloating(
     hints: JSON.stringify(
       [...new Set([s.targetLang, s.myLang, to].filter((c) => c && c !== 'auto'))].map((c) => speechLocaleFor(c, s.accents))
     ),
-    translationMode: s.translationMode,
+    translationMode: s.privateMode ? 'offlineOnly' : s.translationMode,
     offlineLanguages: JSON.stringify(s.offlineLanguages),
     provider: s.provider,
     opacity: s.liveOpacity,

@@ -485,7 +485,7 @@ test('accents: regional varieties of a language', () => {
 // ---------- phone-call mode ----------
 import {
   BUILTIN_PHRASES, MAX_CUSTOM_PHRASES, MAX_CACHED, MAX_SESSIONS, addPhrase, chipLabel, cleanPhrase,
-  createPhraseCache, warmJobs, archiveSession, sessionEntries, sessionTitle,
+  createPhraseCache, warmJobs, archiveSession, sessionEntries, sessionTitle, spokenCorrection,
 } from '../src/services/phonecall.ts';
 
 test('phrases: cleaning, de-duplication and the cap', () => {
@@ -658,6 +658,17 @@ test('quick send: only what has not been sent yet goes, and fillers wait', () =>
   assert.ok(!worthSending(''));
   assert.ok(worthSending('Perfetto'));
   assert.ok(!worthSending('sì'));
+});
+
+test('calls: a correction is announced before it is spoken, in the language being spoken', () => {
+  setActive('en', null);
+  assert.equal(spokenCorrection('See you at four', 'en', false), 'See you at four');
+  assert.equal(spokenCorrection('See you at four', 'en', true), 'Correction: See you at four');
+  // the app is in English but Italian is being spoken: no English word in the middle
+  assert.equal(spokenCorrection('A dopo alle quattro', 'it', true), 'A dopo alle quattro');
+  setActive('it', { Correction: 'Correzione' });
+  assert.equal(spokenCorrection('A dopo alle quattro', 'it', true), 'Correzione: A dopo alle quattro');
+  setActive('en', null);
 });
 
 test('calls: languages without spaces keep every word when sent at each pause', () => {

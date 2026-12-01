@@ -1,7 +1,7 @@
 // Phone-call mode logic, kept free of React Native so it can be unit-tested:
 // quick phrases, their translation cache, and saved caption sessions.
 import type { Entry } from './recap';
-import { tk } from '../i18n/t';
+import { activeLang, t, tk } from '../i18n/t';
 
 export type QuickPhrase = { id: string; text: string; lang: string; label?: string; builtin?: boolean };
 
@@ -18,6 +18,16 @@ export const BUILTIN_PHRASES: QuickPhrase[] = [
   { id: 'b-thanks', label: tk('Thank you'), text: tk('Thank you very much.') },
   { id: 'b-bye', label: tk('Goodbye'), text: tk('Thank you. Goodbye.') },
 ].map((p) => ({ ...p, lang: 'en', builtin: true }));
+
+/**
+ * What is said aloud for something the other person said: a correction is announced first, so a
+ * repeated sentence is not confusing. The word "Correction" comes from the app's own language,
+ * so it is only added when that is the language being spoken.
+ */
+export function spokenCorrection(text: string, lang: string, isFix: boolean): string {
+  if (!isFix || activeLang().split('-')[0] !== lang.split('-')[0]) return text;
+  return `${t('Correction')}: ${text}`;
+}
 
 export const MAX_CUSTOM_PHRASES = 12;
 export const MAX_PHRASE_LENGTH = 200;

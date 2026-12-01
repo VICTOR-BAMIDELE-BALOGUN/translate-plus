@@ -1,7 +1,7 @@
 // What the other person sees when they open a shared call link in their browser.
 // No install, no account: the link carries the room code, which is also the key.
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Btn, Card, ErrorText, Label, LangButton, styles } from '../components/ui';
 import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
@@ -14,7 +14,7 @@ import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import { langName } from '../languages';
 import type { Invite } from '../invite';
-import { BUILTIN_PHRASES } from '../services/phonecall';
+import { BUILTIN_PHRASES, spokenCorrection } from '../services/phonecall';
 import { activeLang, t } from '../i18n/t';
 
 // one-tap replies, the same ones the app offers in a call
@@ -22,7 +22,8 @@ const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', '
   (id) => BUILTIN_PHRASES.find((p) => p.id === id)!
 );
 
-type Line = { id: string; mine: boolean; original: string; shown: string };
+// fixes: this line corrects an earlier one; fixedBy: a later line corrected this one
+type Line = { id: string; mine: boolean; original: string; shown: string; lang?: string; fixes?: string; fixedBy?: string };
 
 export default function GuestScreen(props: { invite: Invite }) {
   const { invite } = props;
@@ -33,6 +34,8 @@ export default function GuestScreen(props: { invite: Invite }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [partial, setPartial] = useState('');
   const [text, setText] = useState('');
+  // one of my lines being corrected: its text is in the box, and Send replaces it
+  const [fixing, setFixing] = useState<{ id: string; lang: string; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hostHere, setHostHere] = useState(false);
   const conn = useRef<RoomConnection | null>(null);
@@ -71,11 +74,14 @@ export default function GuestScreen(props: { invite: Invite }) {
     if (wire.kind === 'call') ahead.partial(wire.from, null, '', '');
     if ((wire.kind !== 'chat' && wire.kind !== 'call') || !wire.text) return;
     const id = wire.id;
-    push({ id, mine: false, original: wire.text, shown: '…' });
+    // a correction of something they said before: only their own lines can be corrected
+    const fixes = wire.fix && lines.some((l) => l.id === wire.fix && !l.mine) ? wire.fix : undefined;
+    push({ id, mine: false, original: wire.text, shown: '…', fixes });
+    if (fixes) setLines((prev) => prev.map((l) => (l.id === fixes ? { ...l, fixedBy: id } : l)));
     try {
       const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
-      speak(out.text, s.myLang, { fast: true });
+      speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
       setError(null);
     } catch (e) {
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: wire.text as string } : l)));
@@ -98,16 +104,18 @@ export default function GuestScreen(props: { invite: Invite }) {
     };
   }, [joined, invite.code]);
 
-  const send = (body: string, lang = s.myLang) => {
+  const send = (body: string, lang = s.myLang, fixes?: string) => {
     const clean = body.trim();
-    if (!clean) return;
-    const wire = conn.current?.send('call', clean, lang);
+    if (!clean) return false;
+    const wire = conn.current?.send('call', clean, lang, fixes);
     if (!wire) {
       setError(t('Not connected yet — that was not sent. Try again in a moment.'));
-      return;
+      return false;
     }
     setError(null);
-    push({ id: wire.id, mine: true, original: clean, shown: clean });
+    push({ id: wire.id, mine: true, original: clean, shown: clean, lang, fixes });
+    if (fixes) setLines((prev) => prev.map((l) => (l.id === fixes ? { ...l, fixedBy: wire.id } : l)));
+    return true;
   };
 
   // my unfinished words go out too, so their phone can translate ahead
@@ -182,14 +190,30 @@ export default function GuestScreen(props: { invite: Invite }) {
         ListEmptyComponent={
           <Text style={{ color: p.sub, textAlign: 'center', marginTop: 40, lineHeight: 22 }}>{t('Tap Speak and talk normally. What they say appears here in {lang}.', { lang: langName(s.myLang) })}</Text>
         }
-        renderItem={({ item }) => (
-          <View style={{ marginBottom: 16, alignItems: item.mine ? 'flex-end' : 'flex-start' }}>
-            <Text style={{ color: item.mine ? p.accent : p.text, fontSize: 22, lineHeight: 30, fontWeight: '600' }}>{item.shown}</Text>
-            {!item.mine && s.showOriginal && item.shown !== item.original ? (
-              <Text style={{ color: p.sub, fontSize: 13, marginTop: 2 }}>{item.original}</Text>
-            ) : null}
-          </View>
-        )}
+        renderItem={({ item }) => {
+          const replaced = !!item.fixedBy;
+          // my own lines can be tapped to correct them, until they have been corrected once
+          const canFix = item.mine && !replaced;
+          return (
+            <Pressable
+              disabled={!canFix}
+              accessibilityRole={canFix ? 'button' : undefined}
+              accessibilityHint={canFix ? t('Tap to correct and send again') : undefined}
+              onPress={() => {
+                setFixing({ id: item.id, lang: item.lang || s.myLang, text: item.original });
+                setText(item.original);
+              }}
+              style={{ marginBottom: 16, alignItems: item.mine ? 'flex-end' : 'flex-start', opacity: replaced ? 0.5 : 1 }}
+            >
+              {item.fixes ? <Text style={{ color: p.warm, fontSize: 12, fontWeight: '800' }}>{t('Correction')}</Text> : null}
+              <Text style={{ color: item.mine ? p.accent : p.text, fontSize: 22, lineHeight: 30, fontWeight: '600', textDecorationLine: replaced ? 'line-through' : 'none', borderBottomWidth: fixing?.id === item.id ? 2 : 0, borderColor: p.warm }}>{item.shown}</Text>
+              {replaced ? <Text style={{ color: p.sub, fontSize: 12 }}>{t('Replaced by a correction')}</Text> : null}
+              {!item.mine && s.showOriginal && item.shown !== item.original ? (
+                <Text style={{ color: p.sub, fontSize: 13, marginTop: 2 }}>{item.original}</Text>
+              ) : null}
+            </Pressable>
+          );
+        }}
         ListFooterComponent={
           live || partial ? (
             <View>
@@ -215,6 +239,14 @@ export default function GuestScreen(props: { invite: Invite }) {
           />
         ))}
       </ScrollView>
+      {fixing ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8 }}>
+          <Text style={{ flex: 1, color: p.warm, fontSize: 13 }} numberOfLines={1}>
+            <Text style={{ fontWeight: '800' }}>{t('Correcting')}: </Text>{fixing.text}
+          </Text>
+          <Btn small kind="ghost" label={t('Cancel')} onPress={() => { setFixing(null); setText(''); }} />
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 12 }}>
         <TextInput
           value={text}
@@ -224,7 +256,17 @@ export default function GuestScreen(props: { invite: Invite }) {
           multiline
           style={[styles.input, { flex: 1, color: p.text, borderColor: p.line, backgroundColor: p.card, maxHeight: 100 }]}
         />
-        <Btn label={t('Send')} disabled={!text.trim()} onPress={() => { send(text); setText(''); }} />
+        <Btn
+          label={t('Send')}
+          disabled={!text.trim() || (!!fixing && text.trim() === fixing.text)}
+          onPress={() => {
+            const sent = fixing ? send(text, fixing.lang, fixing.id) : send(text);
+            if (sent) {
+              setText('');
+              setFixing(null);
+            }
+          }}
+        />
       </View>
     </KeyboardAvoidingView>
   );

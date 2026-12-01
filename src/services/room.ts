@@ -14,6 +14,8 @@ export type Wire = {
   lang?: string;
   /** how the sender wants to address the reader; the reader's phone translates with it */
   reg?: 'formal' | 'informal';
+  /** id of an earlier message of mine that this one corrects */
+  fix?: string;
   ts: number;
 };
 
@@ -87,7 +89,7 @@ export class RoomConnection {
     this.retry = setTimeout(() => this.connect(), delay);
   }
 
-  send(kind: Wire['kind'], text?: string, lang?: string): Wire | null {
+  send(kind: Wire['kind'], text?: string, lang?: string, fix?: string): Wire | null {
     const register = getSettings().register;
     const wire: Wire = {
       id: newId(),
@@ -97,6 +99,7 @@ export class RoomConnection {
       text,
       lang,
       ...(text && register !== 'auto' ? { reg: register } : {}),
+      ...(fix ? { fix } : {}),
       ts: Date.now(),
     };
     try {

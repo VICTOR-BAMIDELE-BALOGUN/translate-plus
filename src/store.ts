@@ -109,6 +109,10 @@ export type ChatMessage = {
   /** mine only: the translation the other person gets, and what it means back in my language */
   heard?: string;
   heardMeans?: string;
+  /** this message corrects the one with this id */
+  fixes?: string;
+  /** a later message corrected this one */
+  fixedBy?: string;
 };
 
 type State = {

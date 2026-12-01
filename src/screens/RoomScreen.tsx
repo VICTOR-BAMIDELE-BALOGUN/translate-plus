@@ -2,7 +2,7 @@
 // In a call each phone turns speech into text, sends the text (tiny, so it is fast even
 // on weak data) and the other phone translates it and speaks it aloud.
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Btn, ErrorText, styles } from '../components/ui';
@@ -17,13 +17,14 @@ import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import InviteSheet, { inviteLinkFor } from '../components/InviteSheet';
 import RecapSheet from '../components/RecapSheet';
-import { BUILTIN_PHRASES } from '../services/phonecall';
+import { BUILTIN_PHRASES, spokenCorrection } from '../services/phonecall';
 import { activeLang, t } from '../i18n/t';
 
 // one-tap replies during a call, the ones people reach for when the line is hard to follow
 const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', 'b-thanks'].map(
   (id) => BUILTIN_PHRASES.find((p) => p.id === id)!
 );
+
 
 export default function RoomScreen(props: { room: Room; onBack: () => void; autoCall?: boolean }) {
   const { room } = props;
@@ -36,6 +37,8 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const [inCall, setInCall] = useState(false);
   // muted: the call stays on and I still hear them, but nothing I say is sent
   const [muted, setMuted] = useState(false);
+  // one of my lines being corrected: its text is in the box, and Send replaces it
+  const [fixing, setFixing] = useState<{ id: string; kind: 'chat' | 'call'; lang: string; text: string } | null>(null);
   const mutedRef = useRef(false);
   const [partial, setPartial] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +91,10 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     if (wire.kind === 'call') ahead.partial(wire.from, null, '', '');
     if ((wire.kind !== 'chat' && wire.kind !== 'call') || !wire.text) return;
     const s = getSettings();
-    addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind: wire.kind, text: wire.text, lang: wire.lang ?? 'auto', ts: wire.ts, mine: false });
+    // a correction of something they said before: only their own messages can be corrected
+    const fixes = wire.fix && list.some((m) => m.id === wire.fix && m.from === wire.from && !m.mine) ? wire.fix : undefined;
+    addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind: wire.kind, text: wire.text, lang: wire.lang ?? 'auto', ts: wire.ts, mine: false, fixes });
+    if (fixes) patchMessage(room.code, fixes, { fixedBy: wire.id });
     const needs = s.autoTranslateChats || wire.kind === 'call';
     if (!needs) return;
     try {
@@ -96,8 +102,8 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
       patchMessage(room.code, wire.id, { translated: out.text });
       // speak calls only while I am in the call myself, and only if translating it was quick
-      // enough that the phrase is still relevant
-      if (wire.kind === 'call' && inCallRef.current && Date.now() - arrived < 20000) speak(out.text, s.myLang, { fast: true });
+      // enough that the phrase is still relevant; a correction says so first
+      if (wire.kind === 'call' && inCallRef.current && Date.now() - arrived < 20000) speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : t('Translation failed'));
       if (wire.kind === 'call' && inCallRef.current) setError(t('Could not translate what they said. Check your connection.'));
@@ -119,16 +125,17 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     };
   }, [room.code, settings.brokerUrl]);
 
-  const post = (kind: 'chat' | 'call', body: string, lang = getSettings().myLang) => {
+  const post = (kind: 'chat' | 'call', body: string, lang = getSettings().myLang, fixes?: string) => {
     const clean = body.trim();
     if (!clean) return false;
-    const wire = conn.current?.send(kind, clean, lang);
+    const wire = conn.current?.send(kind, clean, lang, fixes);
     if (!wire) {
       setError(t('Not connected. Your message was not sent — try again in a moment.'));
       return false;
     }
     setError(null);
-    addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind, text: clean, lang: wire.lang ?? '', ts: wire.ts, mine: true });
+    addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind, text: clean, lang: wire.lang ?? '', ts: wire.ts, mine: true, fixes });
+    if (fixes) patchMessage(room.code, fixes, { fixedBy: wire.id });
     // what they get, and what it means back in my language, under my bubble
     const s = getSettings();
     if (s.showHeard) {
@@ -327,11 +334,33 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
         renderItem={({ item }) => {
           const main = item.mine ? item.text : item.translated ?? item.text;
           const showOrig = !item.mine && settings.showOriginal && item.translated && item.translated !== item.text;
+          const replaced = !!item.fixedBy;
+          // my own lines can be tapped to correct them, until they have been corrected once
+          const canFix = item.mine && !replaced;
           return (
             <View style={{ alignItems: item.mine ? 'flex-end' : 'flex-start', marginBottom: 10 }}>
-              <View style={{ maxWidth: '85%', backgroundColor: item.mine ? p.accent : p.card, borderColor: p.line, borderWidth: item.mine ? 0 : 1, borderRadius: 16, padding: 10 }}>
+              <Pressable
+                disabled={!canFix}
+                accessibilityRole={canFix ? 'button' : undefined}
+                accessibilityHint={canFix ? t('Tap to correct and send again') : undefined}
+                onPress={() => {
+                  setFixing({ id: item.id, kind: item.kind, lang: item.lang || getSettings().myLang, text: item.text });
+                  setText(item.text);
+                }}
+                style={({ pressed }) => ({
+                  maxWidth: '85%', backgroundColor: item.mine ? p.accent : p.card, borderColor: fixing?.id === item.id ? p.warm : p.line,
+                  borderWidth: fixing?.id === item.id ? 2 : item.mine ? 0 : 1, borderRadius: 16, padding: 10,
+                  opacity: replaced ? 0.55 : pressed ? 0.85 : 1,
+                })}
+              >
                 {!item.mine ? <Text style={{ color: p.sub, fontSize: 11, marginBottom: 2 }}>{item.name}{item.kind === 'call' ? t(' · call') : ''}</Text> : null}
-                <Text selectable style={{ color: item.mine ? p.accentText : p.text, fontSize: 16, lineHeight: 22 }}>{main}</Text>
+                {item.fixes ? (
+                  <Text style={{ color: item.mine ? p.accentText : p.warm, fontSize: 11, fontWeight: '800', marginBottom: 2 }}>{t('Correction')}</Text>
+                ) : null}
+                <Text selectable={!canFix} style={{ color: item.mine ? p.accentText : p.text, fontSize: 16, lineHeight: 22, textDecorationLine: replaced ? 'line-through' : 'none' }}>{main}</Text>
+                {replaced ? (
+                  <Text style={{ color: item.mine ? p.accentText : p.sub, fontSize: 11, marginTop: 2 }}>{t('Replaced by a correction')}</Text>
+                ) : null}
                 {showOrig ? <Text selectable style={{ color: p.sub, fontSize: 13, marginTop: 4 }}>{item.text}</Text> : null}
                 {item.mine && settings.showHeard && item.heard ? (
                   <View style={{ marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: p.accentText, opacity: 0.85 }}>
@@ -350,12 +379,20 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
                     {t('Translated · tap to listen')}
                   </Text>
                 ) : null}
-              </View>
+              </Pressable>
             </View>
           );
         }}
       />
 
+      {fixing ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8 }}>
+          <Text style={{ flex: 1, color: p.warm, fontSize: 13 }} numberOfLines={1}>
+            <Text style={{ fontWeight: '800' }}>{t('Correcting')}: </Text>{fixing.text}
+          </Text>
+          <Btn small kind="ghost" label={t('Cancel')} onPress={() => { setFixing(null); setText(''); }} />
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 12 }}>
         {/* in a call the microphone is already on: typing is for when speaking is not possible */}
         {!inCall ? (
@@ -370,7 +407,18 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
           style={[styles.input, { flex: 1, color: p.text, borderColor: p.line, backgroundColor: p.card, maxHeight: 110 }]}
         />
         {/* typed during a call, it is spoken to them like anything I say */}
-        <Btn label={t('Send')} disabled={!text.trim()} onPress={() => { if (post(inCall ? 'call' : 'chat', text)) setText(''); }} />
+        <Btn
+          label={t('Send')}
+          disabled={!text.trim() || (!!fixing && text.trim() === fixing.text)}
+          onPress={() => {
+            // a correction goes out as the same kind, in the same language, as the line it replaces
+            const sent = fixing ? post(fixing.kind, text, fixing.lang, fixing.id) : post(inCall ? 'call' : 'chat', text);
+            if (sent) {
+              setText('');
+              setFixing(null);
+            }
+          }}
+        />
       </View>
     </KeyboardAvoidingView>
   );

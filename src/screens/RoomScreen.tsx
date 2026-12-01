@@ -2,7 +2,7 @@
 // In a call each phone turns speech into text, sends the text (tiny, so it is fast even
 // on weak data) and the other phone translates it and speaks it aloud.
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Btn, ErrorText, styles } from '../components/ui';
@@ -17,7 +17,13 @@ import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import InviteSheet, { inviteLinkFor } from '../components/InviteSheet';
 import RecapSheet from '../components/RecapSheet';
-import { t } from '../i18n/t';
+import { BUILTIN_PHRASES } from '../services/phonecall';
+import { activeLang, t } from '../i18n/t';
+
+// one-tap replies during a call, the ones people reach for when the line is hard to follow
+const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', 'b-thanks'].map(
+  (id) => BUILTIN_PHRASES.find((p) => p.id === id)!
+);
 
 export default function RoomScreen(props: { room: Room; onBack: () => void; autoCall?: boolean }) {
   const { room } = props;
@@ -28,6 +34,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const [peers, setPeers] = useState<Record<string, { name: string; seen: number; inCall: boolean }>>({});
   const [text, setText] = useState('');
   const [inCall, setInCall] = useState(false);
+  // muted: the call stays on and I still hear them, but nothing I say is sent
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
   const [partial, setPartial] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -106,10 +115,10 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     };
   }, [room.code, settings.brokerUrl]);
 
-  const post = (kind: 'chat' | 'call', body: string) => {
+  const post = (kind: 'chat' | 'call', body: string, lang = getSettings().myLang) => {
     const clean = body.trim();
     if (!clean) return false;
-    const wire = conn.current?.send(kind, clean, getSettings().myLang);
+    const wire = conn.current?.send(kind, clean, lang);
     if (!wire) {
       setError(t('Not connected. Your message was not sent — try again in a moment.'));
       return false;
@@ -137,10 +146,36 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     },
   });
 
+  const setMute = (on: boolean) => {
+    mutedRef.current = on;
+    setMuted(on);
+  };
+
+  const toggleMute = async () => {
+    if (!inCallRef.current) return;
+    if (mutedRef.current) {
+      const ok = await mic.start(getSettings().myLang);
+      if (ok) setMute(false);
+      return;
+    }
+    // set first, so the microphone stopping is not mistaken for the call failing
+    setMute(true);
+    partials.cancel();
+    setPartial('');
+    mic.stop();
+  };
+
+  /** A quick reply, in the app's language when it is translated there, else in English. */
+  const sendPhrase = (text: string) => {
+    const shown = t(text);
+    post('call', shown, shown === text ? 'en' : activeLang());
+  };
+
   const toggleCall = async () => {
     if (inCall) {
       inCallRef.current = false;
       setInCall(false);
+      setMute(false);
       mic.stop();
       stopSpeaking();
       conn.current?.send('call-leave');
@@ -151,6 +186,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     const ok = await mic.start(getSettings().myLang);
     if (!ok) return;
     inCallRef.current = true;
+    setMute(false);
     setInCall(true);
     conn.current?.send('call-join');
     activateKeepAwakeAsync('tplus-call').catch(() => {});
@@ -168,9 +204,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   }, []);
 
   // if the microphone stops on its own (permission refused, recognition failed), end the call
-  // instead of leaving it looking active while nothing is being heard
+  // instead of leaving it looking active while nothing is being heard (muting stops it on purpose)
   useEffect(() => {
-    if (inCall && !mic.listening) {
+    if (inCall && !mic.listening && !mutedRef.current) {
       inCallRef.current = false;
       setInCall(false);
       stopSpeaking();
@@ -239,8 +275,12 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
           <Text style={{ color: p.text, fontWeight: '700' }}>
             {t('Translated call is on')}{peerInCall ? '' : t(' — waiting for the other person to tap Call')}
           </Text>
-          <Text style={{ color: p.sub, fontSize: 13, marginTop: 2 }}>
-            {partial ? '🎙 ' + partial : t('Speak normally. They hear you in their language. Headphones give the best result.')}
+          <Text style={{ color: muted ? p.warm : p.sub, fontSize: 13, marginTop: 2, fontWeight: muted ? '700' : '400' }}>
+            {muted
+              ? t('Muted: nothing you say is sent. You still hear them.')
+              : partial
+              ? '🎙 ' + partial
+              : t('Speak normally. They hear you in their language. Headphones give the best result.')}
           </Text>
           {Object.entries(live).map(([from, text]) => (
             <Text key={from} style={{ color: p.text, fontSize: 16, marginTop: 6, fontStyle: 'italic' }}>
@@ -248,7 +288,16 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
             </Text>
           ))}
           </View>
+          <Btn small kind={muted ? 'warm' : 'ghost'} label={muted ? t('Unmute') : t('Mute')} onPress={toggleMute} />
         </View>
+      ) : null}
+      {inCall ? (
+        // quick replies: tap and they hear it in their language at once
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingVertical: 8 }}>
+          {CALL_PHRASES.map((phrase) => (
+            <Btn key={phrase.id} small kind="ghost" label={t(phrase.label ?? phrase.text)} onPress={() => sendPhrase(phrase.text)} />
+          ))}
+        </ScrollView>
       ) : null}
       {error || mic.error ? <View style={{ paddingHorizontal: 12 }}><ErrorText>{error || mic.error}</ErrorText></View> : null}
 
@@ -282,20 +331,22 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
         }}
       />
 
-      {!inCall ? (
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 12 }}>
+        {/* in a call the microphone is already on: typing is for when speaking is not possible */}
+        {!inCall ? (
           <Btn small kind={mic.listening ? 'warm' : 'ghost'} label={mic.listening ? t('Stop') : t('Mic')} onPress={() => (mic.listening ? mic.stop() : mic.start(settings.myLang))} />
-          <TextInput
-            value={mic.listening && partial ? (text ? text + ' ' : '') + partial : text}
-            onChangeText={setText}
-            placeholder={t('Message in your language')}
-            placeholderTextColor={p.sub}
-            multiline
-            style={[styles.input, { flex: 1, color: p.text, borderColor: p.line, backgroundColor: p.card, maxHeight: 110 }]}
-          />
-          <Btn label={t('Send')} disabled={!text.trim()} onPress={() => { if (post('chat', text)) setText(''); }} />
-        </View>
-      ) : null}
+        ) : null}
+        <TextInput
+          value={!inCall && mic.listening && partial ? (text ? text + ' ' : '') + partial : text}
+          onChangeText={setText}
+          placeholder={t('Message in your language')}
+          placeholderTextColor={p.sub}
+          multiline
+          style={[styles.input, { flex: 1, color: p.text, borderColor: p.line, backgroundColor: p.card, maxHeight: 110 }]}
+        />
+        {/* typed during a call, it is spoken to them like anything I say */}
+        <Btn label={t('Send')} disabled={!text.trim()} onPress={() => { if (post(inCall ? 'call' : 'chat', text)) setText(''); }} />
+      </View>
     </KeyboardAvoidingView>
   );
 }

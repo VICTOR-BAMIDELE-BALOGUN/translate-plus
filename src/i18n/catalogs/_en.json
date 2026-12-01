@@ -615,5 +615,8 @@
  "Your name, shown to the person you call",
  "Send at every pause",
  "Use the phone's voice",
- "Buttons, menus and messages are shown in this language. Your translation languages are set in Calls, above."
+ "Buttons, menus and messages are shown in this language. Your translation languages are set in Calls, above.",
+ "Mute",
+ "Unmute",
+ "Muted: nothing you say is sent. You still hear them."
 ]

@@ -14,7 +14,13 @@ import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import { langName } from '../languages';
 import type { Invite } from '../invite';
-import { t } from '../i18n/t';
+import { BUILTIN_PHRASES } from '../services/phonecall';
+import { activeLang, t } from '../i18n/t';
+
+// one-tap replies, the same ones the app offers in a call
+const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', 'b-thanks'].map(
+  (id) => BUILTIN_PHRASES.find((p) => p.id === id)!
+);
 
 type Line = { id: string; mine: boolean; original: string; shown: string };
 
@@ -92,10 +98,10 @@ export default function GuestScreen(props: { invite: Invite }) {
     };
   }, [joined, invite.code]);
 
-  const send = (body: string) => {
+  const send = (body: string, lang = s.myLang) => {
     const clean = body.trim();
     if (!clean) return;
-    const wire = conn.current?.send('call', clean, s.myLang);
+    const wire = conn.current?.send('call', clean, lang);
     if (!wire) {
       setError(t('Not connected yet — that was not sent. Try again in a moment.'));
       return;
@@ -194,6 +200,21 @@ export default function GuestScreen(props: { invite: Invite }) {
         }
       />
 
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingTop: 8 }}>
+        {CALL_PHRASES.map((phrase) => (
+          <Btn
+            key={phrase.id}
+            small
+            kind="ghost"
+            label={t(phrase.label ?? phrase.text)}
+            onPress={() => {
+              // in the page's language when it is translated there, else in English
+              const shown = t(phrase.text);
+              send(shown, shown === phrase.text ? 'en' : activeLang());
+            }}
+          />
+        ))}
+      </ScrollView>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 12 }}>
         <TextInput
           value={text}

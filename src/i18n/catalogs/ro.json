@@ -608,5 +608,7 @@
 "606":"{count} propoziții, numai text",
 "607":"{count} propoziții, cu audio",
 "608":"{lang} nu este disponibil pentru traducere live pe acest telefon. Descărcați-l în Setări Android → Vorbire → Recunoaștere pe dispozitiv.",
-"609":"• Prima dată, permiteți „Afișare peste alte aplicații”, apoi „Începeți înregistrarea sau proiectarea?” — astfel Android permite unei aplicații să audă ce joacă alte aplicații. Se păstrează doar traducerea, dacă alegeți să o păstrați.\n• Aplicațiile protejate în stil Netflix și apelurile telefonice sau WhatsApp blochează acest lucru; folosiți microfonul pentru acestea.\n• Recunoașterea rulează pe telefon: dacă lipsește o limbă, descărcați-o din Setări Android → Vorbire → Recunoaștere pe dispozitiv."
+"609":"• Prima dată, permiteți „Afișare peste alte aplicații”, apoi „Începeți înregistrarea sau proiectarea?” — astfel Android permite unei aplicații să audă ce joacă alte aplicații. Se păstrează doar traducerea, dacă alegeți să o păstrați.\n• Aplicațiile protejate în stil Netflix și apelurile telefonice sau WhatsApp blochează acest lucru; folosiți microfonul pentru acestea.\n• Recunoașterea rulează pe telefon: dacă lipsește o limbă, descărcați-o din Setări Android → Vorbire → Recunoaștere pe dispozitiv.",
+"610":"Afișează cele mai recente",
+"611":"Vorbitor {n}"
 }

@@ -608,5 +608,7 @@
 "606":"{count} Sätze, nur Text",
 "607":"{count} Sätze, mit Audio",
 "608":"{lang} ist auf diesem Telefon nicht für die Live-Übersetzung verfügbar. Laden Sie es unter Android-Einstellungen → Sprache → Geräteerkennung herunter.",
-"609":"• Beim ersten Mal „Anzeige über anderen Apps“ zulassen, dann „Aufnahme oder Übertragung starten?“ – Auf diese Weise lässt Android eine App hören, was andere Apps spielen. Wenn Sie sich dafür entscheiden, die Übersetzung beizubehalten, wird nur die Übersetzung beibehalten.\n• Geschützte Apps im Netflix-Stil sowie Telefon- oder WhatsApp-Anrufe blockieren dies; Verwenden Sie dafür ein Mikrofon.\n• Die Erkennung läuft auf dem Telefon: Wenn eine Sprache fehlt, laden Sie sie unter Android-Einstellungen → Sprache → Erkennung auf dem Gerät herunter."
+"609":"• Beim ersten Mal „Anzeige über anderen Apps“ zulassen, dann „Aufnahme oder Übertragung starten?“ – Auf diese Weise lässt Android eine App hören, was andere Apps spielen. Wenn Sie sich dafür entscheiden, die Übersetzung beizubehalten, wird nur die Übersetzung beibehalten.\n• Geschützte Apps im Netflix-Stil sowie Telefon- oder WhatsApp-Anrufe blockieren dies; Verwenden Sie dafür ein Mikrofon.\n• Die Erkennung läuft auf dem Telefon: Wenn eine Sprache fehlt, laden Sie sie unter Android-Einstellungen → Sprache → Erkennung auf dem Gerät herunter.",
+"610":"Aktuelles anzeigen",
+"611":"Sprecher {n}"
 }

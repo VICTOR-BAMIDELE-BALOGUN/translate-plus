@@ -608,5 +608,7 @@
 "606":"{count} kalimat, hanya teks",
 "607":"{count} kalimat, dengan audio",
 "608":"{lang} tidak tersedia untuk terjemahan langsung di ponsel ini. Unduh di Pengaturan Android → Ucapan → Pengenalan pada perangkat.",
-"609":"• Pertama kali, izinkan \"Tampilkan di aplikasi lain\", lalu \"Mulai merekam atau mentransmisikan?\" — begitulah cara Android memungkinkan suatu aplikasi mendengarkan apa yang diputar oleh aplikasi lain. Hanya terjemahannya yang disimpan, jika Anda memilih untuk menyimpannya.\n• Aplikasi dan panggilan telepon atau WhatsApp yang dilindungi gaya Netflix memblokir ini; gunakan Mikrofon untuk itu.\n• Pengenalan berjalan di ponsel: jika ada bahasa yang hilang, unduh di Pengaturan Android → Ucapan → Pengenalan di perangkat."
+"609":"• Pertama kali, izinkan \"Tampilkan di aplikasi lain\", lalu \"Mulai merekam atau mentransmisikan?\" — begitulah cara Android memungkinkan suatu aplikasi mendengarkan apa yang diputar oleh aplikasi lain. Hanya terjemahannya yang disimpan, jika Anda memilih untuk menyimpannya.\n• Aplikasi dan panggilan telepon atau WhatsApp yang dilindungi gaya Netflix memblokir ini; gunakan Mikrofon untuk itu.\n• Pengenalan berjalan di ponsel: jika ada bahasa yang hilang, unduh di Pengaturan Android → Ucapan → Pengenalan di perangkat.",
+"610":"Tampilkan yang terbaru",
+"611":"Pembicara {n}"
 }

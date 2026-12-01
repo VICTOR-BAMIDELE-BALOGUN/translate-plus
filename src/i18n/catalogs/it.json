@@ -608,5 +608,7 @@
 "606":"{count} frasi, solo testo",
 "607":"{count} frasi, con audio",
 "608":"{lang} non è disponibile per la traduzione live su questo telefono. Scaricalo in Impostazioni Android → Voce → Riconoscimento sul dispositivo.",
-"609":"• La prima volta, consenti \"Visualizza su altre app\", quindi \"Avvia registrazione o trasmissione?\" - è così che Android consente a un'app di sentire cosa riproducono le altre app. Se si sceglie di mantenerla, viene conservata solo la traduzione.\n• Le app protette in stile Netflix e le chiamate telefoniche o WhatsApp lo bloccano; usa il microfono per quelli.\n• Il riconoscimento funziona sul telefono: se manca una lingua, scaricala in Impostazioni Android → Voce → Riconoscimento sul dispositivo."
+"609":"• La prima volta, consenti \"Visualizza su altre app\", quindi \"Avvia registrazione o trasmissione?\" - è così che Android consente a un'app di sentire cosa riproducono le altre app. Se si sceglie di mantenerla, viene conservata solo la traduzione.\n• Le app protette in stile Netflix e le chiamate telefoniche o WhatsApp lo bloccano; usa il microfono per quelli.\n• Il riconoscimento funziona sul telefono: se manca una lingua, scaricala in Impostazioni Android → Voce → Riconoscimento sul dispositivo.",
+"610":"Mostra l'ultima",
+"611":"Interlocutore {n}"
 }

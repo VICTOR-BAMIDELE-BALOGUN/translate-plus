@@ -19,11 +19,18 @@ export type StartOptions = {
   names: string;
   /** JSON: speech locales to try when detecting */
   hints: string;
+  /** the app's translation settings, so the window picks engines the way the Translate tab does */
+  translationMode: 'online' | 'offlineFirst' | 'offlineOnly';
+  /** JSON: languages downloaded for offline use in Settings */
+  offlineLanguages: string;
+  provider: 'google' | 'mymemory';
   /** see-through-ness of the window's background, 0.1–1 */
   opacity: number;
   /** keep the translation read aloud, for exporting later */
   saveAudio: boolean;
   autoName: string;
+  /** "Speaker {n}", translated; the window puts the number in */
+  speaker: string;
   opacityLabel: string;
   notification: string;
   title: string;

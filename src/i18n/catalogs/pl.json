@@ -608,5 +608,7 @@
 "606":"{count} zdań, tylko tekst",
 "607":"{count} zdań z dźwiękiem",
 "608":"{lang} nie jest dostępne do tłumaczenia na żywo w tym telefonie. Pobierz go w Ustawieniach Androida → Mowa → Rozpoznawanie na urządzeniu.",
-"609":"• Za pierwszym razem zezwól na „Wyświetlanie nad innymi aplikacjami”, a następnie „Rozpocząć nagrywanie lub przesyłanie?” — w ten sposób Android pozwala aplikacji słyszeć, co odtwarzają inne aplikacje. Jeśli zdecydujesz się je zachować, zachowane zostanie tylko tłumaczenie.\n• Aplikacje chronione w stylu Netflix oraz połączenia telefoniczne lub WhatsApp blokują to; użyj do tego mikrofonu.\n• Rozpoznawanie działa na telefonie: jeśli brakuje języka, pobierz go w Ustawieniach Androida → Mowa → Rozpoznawanie na urządzeniu."
+"609":"• Za pierwszym razem zezwól na „Wyświetlanie nad innymi aplikacjami”, a następnie „Rozpocząć nagrywanie lub przesyłanie?” — w ten sposób Android pozwala aplikacji słyszeć, co odtwarzają inne aplikacje. Jeśli zdecydujesz się je zachować, zachowane zostanie tylko tłumaczenie.\n• Aplikacje chronione w stylu Netflix oraz połączenia telefoniczne lub WhatsApp blokują to; użyj do tego mikrofonu.\n• Rozpoznawanie działa na telefonie: jeśli brakuje języka, pobierz go w Ustawieniach Androida → Mowa → Rozpoznawanie na urządzeniu.",
+"610":"Pokaż najnowsze",
+"611":"Mówca {n}"
 }

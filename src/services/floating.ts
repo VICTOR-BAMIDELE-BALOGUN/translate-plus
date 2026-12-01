@@ -55,10 +55,19 @@ export async function startFloating(
     locale: auto ? '' : speechLocaleFor(from, s.accents),
     languages: JSON.stringify(LANGUAGES.map((l) => ({ code: l.code, name: langName(l.code) }))),
     names: JSON.stringify(names),
-    hints: JSON.stringify([speechLocaleFor(s.targetLang, s.accents)]),
+    // languages to listen for when detecting: the one you usually translate into, your own,
+    // and the one you are translating into now (a video in your own language is common too)
+    hints: JSON.stringify(
+      [...new Set([s.targetLang, s.myLang, to].filter((c) => c && c !== 'auto'))].map((c) => speechLocaleFor(c, s.accents))
+    ),
+    translationMode: s.translationMode,
+    offlineLanguages: JSON.stringify(s.offlineLanguages),
+    provider: s.provider,
     opacity: s.liveOpacity,
     saveAudio: s.liveSaveAudio,
     autoName: t('Detecting'),
+    // {n} stays in, for the window to fill with the speaker's number
+    speaker: t('Speaker {n}', { n: '{n}' }),
     opacityLabel: t('Opacity'),
     compact: t('Subtitles only'),
     full: t('Show the top bar'),

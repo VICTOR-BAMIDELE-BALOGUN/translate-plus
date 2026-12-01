@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Badge, Btn, Card, Choice, ErrorText, Label, LangButton, styles, surface } from '../components/ui';
 import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
@@ -62,6 +63,13 @@ export default function TranslateScreen({ shared }: { shared?: { text: string; n
   const [showHistory, setShowHistory] = useState(false);
   const seq = useRef(0);
   const base = useRef('');
+  // the translation follows its newest words, unless the reader has scrolled up to read back;
+  // it follows again once they return to the end (or tap the arrow)
+  const resultScroll = useRef<ScrollViewInstance>(null);
+  const [following, setFollowing] = useState(true);
+  useEffect(() => {
+    if (!result) setFollowing(true);
+  }, [result]);
 
   // text sent from another app: translate it straight away (n changes for each new share)
   const sharedN = useRef(0);
@@ -172,6 +180,8 @@ export default function TranslateScreen({ shared }: { shared?: { text: string; n
         placeholderTextColor={p.sub}
         multiline
         scrollEnabled
+        // while dictating, keep the newest words in view
+        selection={mic.listening ? { start: text.length, end: text.length } : undefined}
         style={{ color: p.text, fontSize: 17, flex: 1, textAlignVertical: 'top', minHeight: 60 }}
       />
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, alignItems: 'center' }}>
@@ -198,10 +208,43 @@ export default function TranslateScreen({ shared }: { shared?: { text: string; n
           />
         ) : null}
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 4 }}>
-        <Text selectable style={{ color: p.text, fontSize: 19, lineHeight: 27 }}>{result}</Text>
-        <ErrorText>{error}</ErrorText>
-      </ScrollView>
+      <View style={{ flex: 1 }}>
+        <ScrollView
+          ref={resultScroll}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingBottom: 4 }}
+          scrollEventThrottle={100}
+          onContentSizeChange={() => {
+            if (following) resultScroll.current?.scrollToEnd({ animated: true });
+          }}
+          onScrollBeginDrag={() => setFollowing(false)}
+          onScroll={(e) => {
+            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+            const atEnd = contentOffset.y + layoutMeasurement.height >= contentSize.height - 24;
+            if (atEnd && !following) setFollowing(true);
+          }}
+        >
+          <Text selectable style={{ color: p.text, fontSize: 19, lineHeight: 27 }}>{result}</Text>
+          <ErrorText>{error}</ErrorText>
+        </ScrollView>
+        {!following ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('Show the latest')}
+            onPress={() => {
+              setFollowing(true);
+              resultScroll.current?.scrollToEnd({ animated: true });
+            }}
+            hitSlop={8}
+            style={{
+              position: 'absolute', right: 4, bottom: 4, width: 36, height: 36, borderRadius: 18,
+              alignItems: 'center', justifyContent: 'center', backgroundColor: p.accent,
+            }}
+          >
+            <Ionicons name="arrow-down" size={20} color={p.accentText} />
+          </Pressable>
+        ) : null}
+      </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
         <Btn small label={t('Listen')} disabled={!result} onPress={() => { stopSpeaking(); speak(result, to); save(); }} />
         <Btn

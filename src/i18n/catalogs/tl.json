@@ -608,5 +608,7 @@
 "606":"{count} pangungusap, text lang",
 "607":"{count} pangungusap, na may audio",
 "608":"Ang {lang} ay hindi magagamit para sa live na pagsasalin sa teleponong ito. I-download ito sa Android Settings → Speech → On-device recognition.",
-"609":"• Sa unang pagkakataon, payagan ang \"Ipakita sa iba pang apps\", pagkatapos ay \"Simulan ang pagre-record o pag-cast?\" — iyon ay kung paano hinahayaan ng Android ang isang app na marinig kung ano ang nilalaro ng ibang mga app. Ang pagsasalin lamang ang pinananatili, kung pipiliin mong panatilihin ito.\n• Ang mga app na pinoprotektahan ng istilo ng Netflix at mga tawag sa telepono o WhatsApp ay hinarangan ito; gumamit ng Mikropono para sa mga iyon.\n• Gumagana ang pagkilala sa telepono: kung may nawawalang wika, i-download ito sa Mga Setting ng Android → Pagsasalita → Pagkilala sa device."
+"609":"• Sa unang pagkakataon, payagan ang \"Ipakita sa iba pang apps\", pagkatapos ay \"Simulan ang pagre-record o pag-cast?\" — iyon ay kung paano hinahayaan ng Android ang isang app na marinig kung ano ang nilalaro ng ibang mga app. Ang pagsasalin lamang ang pinananatili, kung pipiliin mong panatilihin ito.\n• Ang mga app na pinoprotektahan ng istilo ng Netflix at mga tawag sa telepono o WhatsApp ay hinarangan ito; gumamit ng Mikropono para sa mga iyon.\n• Gumagana ang pagkilala sa telepono: kung may nawawalang wika, i-download ito sa Mga Setting ng Android → Pagsasalita → Pagkilala sa device.",
+"610":"Ipakita ang pinakabago",
+"611":"Tagapagsalita {n}"
 }

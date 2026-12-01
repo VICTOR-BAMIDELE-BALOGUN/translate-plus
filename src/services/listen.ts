@@ -101,8 +101,8 @@ export function useListener(options: Options) {
       sentWords.current = 0;
       clearPause();
       const own = continuousMode();
-      // boost and noise clean-up belong to "Never pause"; "Most accurate" keeps the Google app's
-      // recogniser, now in one long session too where the phone allows it
+      // boost and noise clean-up belong to "Never pause" only: on "Most accurate" they made
+      // Google's recogniser mishear words (the call-style noise suppression clips speech)
       applyAudioProcessing(own);
       service.current = own ? undefined : recognitionService();
       ExpoSpeechRecognitionModule.start({

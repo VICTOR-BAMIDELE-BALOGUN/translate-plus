@@ -618,5 +618,9 @@
 "616":"Les boutons, menus et messages s'affichent dans cette langue. Vos langues de traduction se règlent plus haut, dans Appels.",
 "617":"Couper le micro",
 "618":"Réactiver le micro",
-"619":"Micro coupé : rien de ce que vous dites n’est envoyé. Vous les entendez toujours."
+"619":"Micro coupé : rien de ce que vous dites n’est envoyé. Vous les entendez toujours.",
+"620":"Ils entendent",
+"621":"Signifie",
+"622":"Afficher ce qu’ils entendent",
+"623":"Sous tout ce que vous dites : la traduction qu’ils reçoivent et ce qu’elle signifie dans votre langue, pour repérer une erreur avant qu’elle ne les embrouille."
 }

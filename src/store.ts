@@ -12,6 +12,7 @@ export type Settings = {
   targetLang: string; // default language I translate into
   autoTranslateChats: boolean;
   showOriginal: boolean;
+  showHeard: boolean; // calls and chats: under what I say, what they get and what it means back in my language
   autoSpeak: boolean;
   speechRate: number;
   voiceMode: 'natural' | 'system' | 'clone';
@@ -63,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   targetLang: 'it',
   autoTranslateChats: true,
   showOriginal: true,
+  showHeard: true,
   autoSpeak: true,
   speechRate: 1.0,
   voiceMode: 'natural',
@@ -104,6 +106,9 @@ export type Room = { code: string; name: string; createdAt: number };
 export type ChatMessage = {
   id: string; from: string; name: string; kind: 'chat' | 'call';
   text: string; lang: string; translated?: string; ts: number; mine: boolean;
+  /** mine only: the translation the other person gets, and what it means back in my language */
+  heard?: string;
+  heardMeans?: string;
 };
 
 type State = {

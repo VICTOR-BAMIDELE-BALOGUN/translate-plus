@@ -10,7 +10,7 @@ import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { addMessage, getSettings, patchMessage, useStore, type ChatMessage, type Room } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
-import { translateHeard } from '../services/translator';
+import { translateHeard, whatTheyHear } from '../services/translator';
 import { warmUp } from '../services/translate';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
@@ -49,6 +49,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const [live, setLive] = useState<Record<string, string>>({});
   // how each speaker wants to address me (formal or informal), as their messages say
   const registerOf = useRef<Record<string, 'formal' | 'informal' | undefined>>({});
+  // the language the other person speaks, as their own messages say; until they have said
+  // anything, the one I expect them to speak
+  const theirLang = useRef<string | null>(null);
   const ahead = useRef(
     lookahead({
       translate: (text, from, to, speaker) => translateHeard(text, from, to, registerOf.current[speaker]),
@@ -77,6 +80,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     }));
     if (wire.kind === 'hello') conn.current?.send(inCallRef.current ? 'call-join' : 'here');
     if (wire.text) registerOf.current[wire.from] = wire.reg;
+    if (wire.text && wire.lang && wire.lang !== 'auto' && (wire.kind === 'call' || wire.kind === 'chat')) theirLang.current = wire.lang;
     if (wire.kind === 'call-partial') {
       if (inCallRef.current && wire.text) ahead.partial(wire.from, wire.text, sourceOf(wire.lang), getSettings().myLang);
       return;
@@ -125,6 +129,15 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     }
     setError(null);
     addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind, text: clean, lang: wire.lang ?? '', ts: wire.ts, mine: true });
+    // what they get, and what it means back in my language, under my bubble
+    const s = getSettings();
+    if (s.showHeard) {
+      whatTheyHear(clean, lang, theirLang.current ?? s.targetLang, s.register)
+        .then((out) => {
+          if (out) patchMessage(room.code, wire.id, { heard: out.heard, heardMeans: out.means });
+        })
+        .catch(() => {}); // only a preview: their phone translates it anyway
+    }
     return true;
   };
 
@@ -320,6 +333,18 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
                 {!item.mine ? <Text style={{ color: p.sub, fontSize: 11, marginBottom: 2 }}>{item.name}{item.kind === 'call' ? t(' · call') : ''}</Text> : null}
                 <Text selectable style={{ color: item.mine ? p.accentText : p.text, fontSize: 16, lineHeight: 22 }}>{main}</Text>
                 {showOrig ? <Text selectable style={{ color: p.sub, fontSize: 13, marginTop: 4 }}>{item.text}</Text> : null}
+                {item.mine && settings.showHeard && item.heard ? (
+                  <View style={{ marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: p.accentText, opacity: 0.85 }}>
+                    <Text selectable style={{ color: p.accentText, fontSize: 13, lineHeight: 18 }}>
+                      <Text style={{ fontWeight: '800' }}>{t('They hear')}: </Text>{item.heard}
+                    </Text>
+                    {item.heardMeans ? (
+                      <Text selectable style={{ color: p.accentText, fontSize: 13, lineHeight: 18, marginTop: 2, fontStyle: 'italic' }}>
+                        <Text style={{ fontWeight: '800', fontStyle: 'normal' }}>{t('Means')}: </Text>{item.heardMeans}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : null}
                 {!item.mine && item.translated ? (
                   <Text style={{ color: p.sub, fontSize: 10, marginTop: 4 }} onPress={() => speak(item.translated as string, settings.myLang)}>
                     {t('Translated · tap to listen')}

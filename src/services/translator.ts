@@ -97,6 +97,12 @@ async function translateOne(text: string, from: string, to: string): Promise<Sma
 export type TranslateOptions = {
   /** How to address the reader. Defaults to this phone's setting, which is right for my own words. */
   register?: Register;
+  /**
+   * Translate as another phone with default settings would: online, with the default engine,
+   * whatever this phone's offline languages and engine choice are. Used to preview what the
+   * other person gets.
+   */
+  asDefault?: boolean;
 };
 
 export async function translate(text: string, from: string, to: string, opts: TranslateOptions = {}): Promise<SmartResult> {
@@ -108,6 +114,10 @@ export async function translate(text: string, from: string, to: string, opts: Tr
   if (from === 'auto') {
     const mixed = await translateMixed(clean, to);
     if (mixed) return settleRegister(mixed, to, want, clean);
+  }
+  if (opts.asDefault) {
+    const out = await onlineTranslate(steerSource(clean, sourceForSteering(from), want), from, to, 'google');
+    return settleRegister(out, to, want, clean);
   }
   const route = chooseRoute(s.translationMode, from, to, supported, s.offlineLanguages);
 
@@ -138,14 +148,33 @@ export async function translate(text: string, from: string, to: string, opts: Tr
  * - If their language setting does not match what they actually spoke, the engine hands the
  *   words back untranslated; then the language is detected instead.
  */
-export async function translateHeard(text: string, from: string, to: string, register: Register = 'auto'): Promise<SmartResult> {
-  const out = await translate(text, from, to, { register });
+export async function translateHeard(text: string, from: string, to: string, register: Register = 'auto', asDefault = false): Promise<SmartResult> {
+  const out = await translate(text, from, to, { register, asDefault });
   if (from === 'auto' || from.split('-')[0] === to.split('-')[0] || !looksUntranslated(text, out.text)) return out;
   try {
-    const again = await translate(text, 'auto', to, { register });
+    const again = await translate(text, 'auto', to, { register, asDefault });
     if (!looksUntranslated(text, again.text)) return again;
   } catch {
     // keep the first result
   }
   return out;
+}
+
+/**
+ * What the other person gets when I say `text`, and what that means back in my language, so a
+ * mistranslation shows before it causes confusion. Their phone or page translates my words with
+ * translateHeard and my formal/informal choice, online with the default engine (the web page
+ * has no offline models), so the same call here gives the same result. Null when we share a
+ * language and nothing is translated.
+ */
+export async function whatTheyHear(
+  text: string,
+  myLang: string,
+  theirLang: string,
+  register: Register
+): Promise<{ heard: string; means: string } | null> {
+  if (!text.trim() || myLang.split('-')[0] === theirLang.split('-')[0]) return null;
+  const heard = await translateHeard(text, myLang, theirLang, register === 'auto' ? 'auto' : register, true);
+  const back = await translate(heard.text, theirLang, myLang, { register: 'auto', asDefault: true });
+  return { heard: heard.text, means: back.text };
 }

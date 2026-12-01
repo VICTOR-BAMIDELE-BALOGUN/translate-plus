@@ -10,6 +10,7 @@ import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translateHeard } from '../services/translator';
 import { warmUp } from '../services/translate';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
+import { arrivalTone } from '../services/chime';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import { langName } from '../languages';
@@ -81,6 +82,7 @@ export default function GuestScreen(props: { invite: Invite }) {
     try {
       const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
+      await arrivalTone();
       speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
       setError(null);
     } catch (e) {

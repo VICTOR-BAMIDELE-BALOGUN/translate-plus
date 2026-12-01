@@ -13,6 +13,7 @@ import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translateHeard, whatTheyHear } from '../services/translator';
 import { warmUp } from '../services/translate';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
+import { arrivalTone } from '../services/chime';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import InviteSheet, { inviteLinkFor } from '../components/InviteSheet';
@@ -101,6 +102,8 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       // same source as the lookahead used, so a phrase it already translated comes from the cache
       const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
       patchMessage(room.code, wire.id, { translated: out.text });
+      // a soft tone first, so it is noticed with the phone on the table (Settings > Calls)
+      await arrivalTone();
       // speak calls only while I am in the call myself, and only if translating it was quick
       // enough that the phrase is still relevant; a correction says so first
       if (wire.kind === 'call' && inCallRef.current && Date.now() - arrived < 20000) speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });

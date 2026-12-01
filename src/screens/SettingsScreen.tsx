@@ -394,6 +394,7 @@ export default function SettingsScreen() {
           style={[styles.input, { color: p.text, borderColor: p.line, backgroundColor: p.bg }]}
         />
         <ToggleRow title={t('Send at every pause')} hint={t('What you say goes as soon as you pause, instead of after the whole sentence. Much quicker replies; long sentences arrive in pieces.')} value={s.quickSend} onChange={(v) => updateSettings({ quickSend: v })} />
+        <ToggleRow title={t('Sound when a translation arrives')} hint={t('A soft tone before each translation of what they say, so you notice it with the phone on the table or in your pocket.')} value={s.arrivalSound} onChange={(v) => updateSettings({ arrivalSound: v })} />
         <ToggleRow title={t('Show what they hear')} hint={t('Under everything you say: the translation they get, and what it means back in your language, so you can catch a mistake before it confuses them.')} value={s.showHeard} onChange={(v) => updateSettings({ showHeard: v })} />
         <ToggleRow title={t('Use the phone\'s voice')} hint={t('Off: the other person hears a native speaker, with correct pronunciation. On: the phone\'s own voice, a moment quicker, but it can sound foreign if the language is not fully installed.')} value={s.callPhoneVoice} onChange={(v) => updateSettings({ callPhoneVoice: v })} />
         <View style={{ height: 8 }} />

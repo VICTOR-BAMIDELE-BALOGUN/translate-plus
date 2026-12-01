@@ -317,6 +317,21 @@ test('the note sent with a link is written in the other person\'s language', () 
   assert.ok(ENGLISH_INVITE.includes('nothing to install') || ENGLISH_INVITE.includes('There is nothing to install'));
 });
 
+test('recap finds details in more currencies, clock styles and languages', () => {
+  const found = (original) => extractDetails([{ who: 'X', mine: false, original }]).map((d) => `${d.kind}:${d.value}`);
+  assert.ok(found('It costs ₹2,500 per night').includes('money:₹2,500'));
+  assert.ok(found('That will be 3000 rupees').includes('money:3000 rupees'));
+  assert.ok(found('The fare is R$ 45').includes('money:R$ 45'));
+  assert.ok(found('See you at 8 pm').some((d) => d.startsWith('time:') && d.endsWith('8 pm')));
+  assert.ok(found('rendez-vous jeudi à 14h30').includes('time:14h30'));
+  assert.ok(found('rendez-vous jeudi à 14h30').includes('date:jeudi'));
+  assert.ok(found('nos vemos el martes a las 9').includes('date:martes'));
+  assert.ok(found('nos vemos el martes a las 9').includes('time:a las 9'));
+  // ordinary counts are not amounts or times
+  assert.deepEqual(found('I have 2 kids and 3 dogs'), []);
+  assert.deepEqual(found('It is 10 real minutes away'), []);
+});
+
 test('recap pulls out what you need after a conversation', () => {
   const entries = [
     { who: 'Me', mine: true, original: 'Is the flat still free?', translated: "L'appartamento è ancora libero?", ts: 0 },

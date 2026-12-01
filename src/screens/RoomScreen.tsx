@@ -8,7 +8,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Btn, ErrorText, styles } from '../components/ui';
 import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
-import { addMessage, getSettings, patchMessage, useStore, type ChatMessage, type Room } from '../store';
+import { addMessage, getSettings, getState, patchMessage, useStore, type ChatMessage, type Room } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translateHeard, whatTheyHear } from '../services/translator';
 import { warmUp } from '../services/translate';
@@ -26,6 +26,17 @@ const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', '
   (id) => BUILTIN_PHRASES.find((p) => p.id === id)!
 );
 
+
+/** Lines for a recap: theirs with my translation, mine with the translation they got. */
+function recapEntries(lines: ChatMessage[]) {
+  return lines.map((m) => ({
+    who: m.mine ? t('Me') : m.name,
+    mine: m.mine,
+    original: m.text,
+    translated: m.mine ? m.heard : m.translated,
+    ts: m.ts,
+  }));
+}
 
 export default function RoomScreen(props: { room: Room; onBack: () => void; autoCall?: boolean }) {
   const { room } = props;
@@ -46,6 +57,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const [copied, setCopied] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [recapOpen, setRecapOpen] = useState(false);
+  // after a call: what was said in that call, with its key details, shown when it ends
+  const [summary, setSummary] = useState<ChatMessage[] | null>(null);
+  const callFrom = useRef(0);
   const conn = useRef<RoomConnection | null>(null);
   const inCallRef = useRef(false);
   const flat = useRef<FlatList<ChatMessage>>(null);
@@ -194,6 +208,12 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     post('call', shown, shown === text ? 'en' : activeLang());
   };
 
+  /** After a call: its own lines (corrected ones replaced), if anything was said in it. */
+  const showSummary = () => {
+    const said = (getState().messages[room.code] ?? []).slice(callFrom.current).filter((m) => !m.fixedBy);
+    if (said.some((m) => m.kind === 'call')) setSummary(said);
+  };
+
   const toggleCall = async () => {
     if (inCall) {
       inCallRef.current = false;
@@ -203,11 +223,13 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       stopSpeaking();
       conn.current?.send('call-leave');
       deactivateKeepAwake('tplus-call').catch(() => {});
+      showSummary();
       return;
     }
     warmUp(getSettings().myLang);
     const ok = await mic.start(getSettings().myLang);
     if (!ok) return;
+    callFrom.current = (getState().messages[room.code] ?? []).length;
     inCallRef.current = true;
     setMute(false);
     setInCall(true);
@@ -235,6 +257,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       stopSpeaking();
       conn.current?.send('call-leave');
       deactivateKeepAwake('tplus-call').catch(() => {});
+      showSummary();
     }
   }, [inCall, mic.listening]);
 
@@ -256,14 +279,14 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       <RecapSheet
         visible={recapOpen}
         title={t('Conversation with {name}', { name: room.name })}
-        entries={list.map((m) => ({
-          who: m.mine ? 'Me' : m.name,
-          mine: m.mine,
-          original: m.text,
-          translated: m.translated,
-          ts: m.ts,
-        }))}
+        entries={recapEntries(list.filter((m) => !m.fixedBy))}
         onClose={() => setRecapOpen(false)}
+      />
+      <RecapSheet
+        visible={!!summary}
+        title={t('Call summary · {name}', { name: room.name })}
+        entries={recapEntries(summary ?? [])}
+        onClose={() => setSummary(null)}
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: 12, gap: 8, borderBottomWidth: 1, borderColor: p.line }}>
         <Btn small kind="ghost" label={t('‹ Back')} onPress={props.onBack} />

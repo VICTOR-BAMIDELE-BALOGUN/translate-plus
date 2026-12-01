@@ -628,5 +628,16 @@
  "Replaced by a correction",
  "Tap to correct and send again",
  "Sound when a translation arrives",
- "A soft tone before each translation of what they say, so you notice it with the phone on the table or in your pocket."
+ "A soft tone before each translation of what they say, so you notice it with the phone on the table or in your pocket.",
+ "Amount",
+ "Call summary · {name}",
+ "Conversation",
+ "Copied — paste it into your notes.",
+ "Could not share. Use Copy instead.",
+ "Day",
+ "Email",
+ "Me",
+ "Phone",
+ "Place",
+ "Time"
 ]

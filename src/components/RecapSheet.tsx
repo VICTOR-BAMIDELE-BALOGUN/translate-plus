@@ -28,7 +28,7 @@ export default function RecapSheet(props: { visible: boolean; title: string; ent
                 {details.map((d, i) => (
                   <View key={i} style={{ marginBottom: 10 }}>
                     <Text style={{ color: p.text, fontSize: 16, fontWeight: '700' }}>
-                      {KIND_LABELS[d.kind]}: {d.value}
+                      {t(KIND_LABELS[d.kind])}: {d.value}
                     </Text>
                     <Text numberOfLines={2} style={{ color: p.sub, fontSize: 12, marginTop: 2 }}>{d.line}</Text>
                   </View>
@@ -64,7 +64,7 @@ export default function RecapSheet(props: { visible: boolean; title: string; ent
               label={t('Copy')}
               onPress={async () => {
                 await Clipboard.setStringAsync(text);
-                setDone('Copied — paste it into your notes.');
+                setDone(t('Copied — paste it into your notes.'));
               }}
             />
             <Btn
@@ -76,10 +76,10 @@ export default function RecapSheet(props: { visible: boolean; title: string; ent
                   if (nav?.share) await nav.share({ text });
                   else if (Platform.OS === 'web') {
                     await Clipboard.setStringAsync(text);
-                    setDone('Copied — paste it into your notes.');
+                    setDone(t('Copied — paste it into your notes.'));
                   } else await Share.share({ message: text });
                 } catch {
-                  setDone('Could not share. Use Copy instead.');
+                  setDone(t('Could not share. Use Copy instead.'));
                 }
               }}
             />

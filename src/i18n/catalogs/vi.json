@@ -610,5 +610,10 @@
 "608":"{lang} không có sẵn để dịch trực tiếp trên điện thoại này. Tải xuống trong Cài đặt Android → Lời nói → Nhận dạng trên thiết bị.",
 "609":"• Lần đầu tiên, hãy cho phép \"Hiển thị trên các ứng dụng khác\", sau đó \"Bắt đầu ghi hoặc truyền?\" - đó là cách Android cho phép một ứng dụng nghe thấy những ứng dụng khác đang phát. Chỉ bản dịch được giữ lại nếu bạn chọn giữ nó.\n• Các ứng dụng được bảo vệ kiểu Netflix và cuộc gọi điện thoại hoặc WhatsApp chặn điều này; sử dụng Microphone cho những điều đó.\n• Tính năng nhận dạng chạy trên điện thoại: nếu thiếu ngôn ngữ, hãy tải xuống ngôn ngữ đó trong Cài đặt Android → Giọng nói → Nhận dạng trên thiết bị.",
 "610":"Hiển thị thông tin mới nhất",
-"611":"Người nói {n}"
+"611":"Người nói {n}",
+"612":"Cũng dùng cho Trực tiếp, thẻ Dịch và trò chuyện.",
+"613":"Tên của bạn, người bạn gọi sẽ thấy",
+"614":"Gửi ở mỗi lần tạm dừng",
+"615":"Sử dụng giọng nói của điện thoại",
+"616":"Nút, menu và thông báo hiển thị bằng ngôn ngữ này. Ngôn ngữ dịch được đặt ở phần Cuộc gọi phía trên."
 }

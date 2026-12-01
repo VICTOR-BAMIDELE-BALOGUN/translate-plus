@@ -610,5 +610,10 @@
 "608":"{lang} nu este disponibil pentru traducere live pe acest telefon. Descărcați-l în Setări Android → Vorbire → Recunoaștere pe dispozitiv.",
 "609":"• Prima dată, permiteți „Afișare peste alte aplicații”, apoi „Începeți înregistrarea sau proiectarea?” — astfel Android permite unei aplicații să audă ce joacă alte aplicații. Se păstrează doar traducerea, dacă alegeți să o păstrați.\n• Aplicațiile protejate în stil Netflix și apelurile telefonice sau WhatsApp blochează acest lucru; folosiți microfonul pentru acestea.\n• Recunoașterea rulează pe telefon: dacă lipsește o limbă, descărcați-o din Setări Android → Vorbire → Recunoaștere pe dispozitiv.",
 "610":"Afișează cele mai recente",
-"611":"Vorbitor {n}"
+"611":"Vorbitor {n}",
+"612":"Folosite și în Față în față, fila Traducere și conversații.",
+"613":"Numele tău, văzut de persoana pe care o suni",
+"614":"Trimite la fiecare pauză",
+"615":"Utilizați vocea telefonului",
+"616":"Butoanele, meniurile și mesajele apar în această limbă. Limbile de traducere se setează mai sus, la Apeluri."
 }

@@ -610,5 +610,10 @@
 "608":"{lang} bu telefonda canlı çeviri için mevcut değil. Android Ayarlar → Konuşma → Cihazda tanıma bölümünden indirin.",
 "609":"• İlk seferde \"Diğer uygulamaların üzerinde görüntüle\"ye izin verin, ardından \"Kaydet veya yayınlama başlatılsın mı?\" — Android bu şekilde bir uygulamanın diğer uygulamaların oynattıklarını duymasını sağlar. Saklamayı seçerseniz yalnızca çeviri tutulur.\n• Netflix tarzı korumalı uygulamalar ve telefon veya WhatsApp aramaları bunu engeller; bunlar için Mikrofon kullanın.\n• Tanıma telefonda çalışır: Bir dil eksikse Android Ayarlar → Konuşma → Cihazda tanıma bölümünden indirin.",
 "610":"En son gelişmeleri göster",
-"611":"Konuşmacı {n}"
+"611":"Konuşmacı {n}",
+"612":"Yüz yüze, Çeviri sekmesi ve sohbetlerde de kullanılır.",
+"613":"Adın, aradığın kişiye gösterilir",
+"614":"Her duraklamada gönder",
+"615":"Telefonun sesini kullanın",
+"616":"Düğmeler, menüler ve mesajlar bu dilde gösterilir. Çeviri dillerin yukarıda, Aramalar bölümünde ayarlanır."
 }

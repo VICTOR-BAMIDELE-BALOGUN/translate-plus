@@ -610,5 +610,10 @@
 "608":"{lang} não está disponível para tradução ao vivo neste telefone. Baixe-o em Configurações do Android → Fala → Reconhecimento no dispositivo.",
 "609":"• Na primeira vez, permita \"Exibir sobre outros aplicativos\" e depois \"Iniciar gravação ou transmissão?\" – é assim que o Android permite que um aplicativo ouça o que outros aplicativos reproduzem. Apenas a tradução é mantida, caso você opte por mantê-la.\n• Aplicativos protegidos estilo Netflix e chamadas telefônicas ou WhatsApp bloqueiam isso; use microfone para eles.\n• O reconhecimento é executado no telefone: se um idioma estiver faltando, baixe-o em Configurações do Android → Fala → Reconhecimento no dispositivo.",
 "610":"Mostrar as últimas",
-"611":"Orador {n}"
+"611":"Orador {n}",
+"612":"Também usados em Cara a cara, na aba Traduzir e nos chats.",
+"613":"Seu nome, visto por quem você liga",
+"614":"Enviar em cada pausa",
+"615":"Use a voz do telefone",
+"616":"Botões, menus e mensagens aparecem neste idioma. Seus idiomas de tradução são definidos acima, em Chamadas."
 }

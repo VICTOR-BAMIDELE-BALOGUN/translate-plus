@@ -340,7 +340,7 @@ function AppLanguageCard() {
       </View>
       <Text style={{ color: p.sub, fontSize: 12, marginTop: 8, lineHeight: 18 }}>
         {isBuiltIn(current)
-          ? t('Buttons, menus and messages are shown in this language. Your translation languages are set separately below.')
+          ? t('Buttons, menus and messages are shown in this language. Your translation languages are set in Calls, above.')
           : t('{lang} is machine-translated the first time it is chosen, then kept on this phone, so some wording may be clumsy.', { lang: langName(current) })}
       </Text>
       {!isBuiltIn(current) ? (
@@ -373,24 +373,78 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
       <LanguageCheck />
-      <AppLanguageCard />
+
+      {/* calls are what Translate+ is for, so everything that changes a call comes first */}
       <Card>
-        <Label>{t('Profile')}</Label>
+        <Label>{t('Calls')}</Label>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <LangButton caption={t('I speak')} code={s.myLang} onChange={(c) => updateSettings({ myLang: c })} />
+          <LangButton caption={t('They speak')} code={s.targetLang} onChange={(c) => updateSettings({ targetLang: c })} />
+        </View>
+        <Text style={{ color: p.sub, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
+          {t('Also used by Face to face, the Translate tab and chats.')}
+        </Text>
+        <View style={{ height: 12 }} />
+        <Label>{t('Your name, shown to the person you call')}</Label>
         <TextInput
           value={s.displayName}
           onChangeText={(v) => updateSettings({ displayName: v.slice(0, 30) })}
-          placeholder={t('Your name in chats')}
+          placeholder={t('Your name, shown to the person you call')}
           placeholderTextColor={p.sub}
           style={[styles.input, { color: p.text, borderColor: p.line, backgroundColor: p.bg }]}
         />
+        <ToggleRow title={t('Send at every pause')} hint={t('What you say goes as soon as you pause, instead of after the whole sentence. Much quicker replies; long sentences arrive in pieces.')} value={s.quickSend} onChange={(v) => updateSettings({ quickSend: v })} />
+        <ToggleRow title={t('Use the phone\'s voice')} hint={t('Off: the other person hears a native speaker, with correct pronunciation. On: the phone\'s own voice, a moment quicker, but it can sound foreign if the language is not fully installed.')} value={s.callPhoneVoice} onChange={(v) => updateSettings({ callPhoneVoice: v })} />
+        <View style={{ height: 8 }} />
+        <Label>{t('Pause before translating')}</Label>
+        <Choice
+          value={s.sentencePause <= 900 ? 'quick' : s.sentencePause >= 2200 ? 'patient' : 'normal'}
+          onChange={(v) => updateSettings({ sentencePause: v === 'quick' ? 800 : v === 'patient' ? 2500 : 1500 })}
+          options={[
+            { value: 'quick', label: t('Quick') },
+            { value: 'normal', label: t('Normal') },
+            { value: 'patient', label: t('Patient') },
+          ]}
+        />
+        <Text style={{ color: p.sub, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
+          {t('How long a silence counts as the end of a sentence. Quick translates sooner but can cut you off mid-sentence; Patient waits through your pauses.')}
+        </Text>
+
+        <View style={{ height: 14 }} />
+        <Label>{t('Call links')}</Label>
+        <TextInput
+          value={link}
+          onChangeText={setLink}
+          autoCapitalize="none"
+          autoCorrect={false}
+          placeholder="https://yourname.github.io/translate-plus"
+          placeholderTextColor={p.sub}
+          style={[styles.input, { color: p.text, borderColor: p.line, backgroundColor: p.bg, fontSize: 13 }]}
+        />
+        <Text style={{ color: p.sub, fontSize: 12, marginVertical: 6, lineHeight: 18 }}>
+          {t('Where your copy of the web app is published. Invite then shares a link the other person opens in their browser — no app to install. Leave it empty to use the published copy at {address}; the web version uses its own address.', { address: 'victor-bamidele-balogun.github.io/translate-plus' })}
+        </Text>
+        {s.linkBase || defaultLinkBase() ? (
+          <Text selectable style={{ color: p.sub, fontSize: 11, marginBottom: 6 }} numberOfLines={2}>
+            {t('Links look like:')}{' '}
+            {buildInviteLink(s.linkBase || defaultLinkBase(), 'ABCD-EFGH-IJKL-MNOP', s.displayName || 'A friend', s.targetLang)}
+          </Text>
+        ) : null}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Btn
+            small
+            label={t('Save')}
+            disabled={link.trim() === s.linkBase || (!!link.trim() && !/^https?:\/\/.+/.test(link.trim()))}
+            onPress={() => updateSettings({ linkBase: link.trim() })}
+          />
+          <Btn small kind="ghost" label={t('Clear')} onPress={() => { setLink(''); updateSettings({ linkBase: '' }); }} />
+        </View>
       </Card>
+
+      <AppLanguageCard />
 
       <Card>
         <Label>{t('AI translate')}</Label>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <LangButton caption={t('My language')} code={s.myLang} onChange={(c) => updateSettings({ myLang: c })} />
-          <LangButton caption={t('Translate to')} code={s.targetLang} onChange={(c) => updateSettings({ targetLang: c })} />
-        </View>
         <ToggleRow title={t('Translate all incoming messages')} hint={t('Chats arrive in your language automatically')} value={s.autoTranslateChats} onChange={(v) => updateSettings({ autoTranslateChats: v })} />
         <ToggleRow title={t('Show original text')} hint={t('Keep the untranslated text under each translation')} value={s.showOriginal} onChange={(v) => updateSettings({ showOriginal: v })} />
         <View style={{ height: 8 }} />
@@ -446,23 +500,6 @@ export default function SettingsScreen() {
             <ToggleRow title={t('Noise reduction')} hint={t('The phone\'s noise suppression and echo cancelling, for busy or crowded places (Android 13+). Turn off if words get clipped in a quiet room.')} value={s.noiseReduction} onChange={(v) => updateSettings({ noiseReduction: v })} />
           </>
         ) : null}
-        <ToggleRow title={t('Calls: send at every pause')} hint={t('What you say goes as soon as you pause, instead of after the whole sentence. Much quicker replies; long sentences arrive in pieces.')} value={s.quickSend} onChange={(v) => updateSettings({ quickSend: v })} />
-        <ToggleRow title={t('Calls: use the phone\'s voice')} hint={t('Off: the other person hears a native speaker, with correct pronunciation. On: the phone\'s own voice, a moment quicker, but it can sound foreign if the language is not fully installed.')} value={s.callPhoneVoice} onChange={(v) => updateSettings({ callPhoneVoice: v })} />
-        <View style={{ height: 8 }} />
-        <Label>{t('Pause before translating')}</Label>
-        <Choice
-          value={s.sentencePause <= 900 ? 'quick' : s.sentencePause >= 2200 ? 'patient' : 'normal'}
-          onChange={(v) => updateSettings({ sentencePause: v === 'quick' ? 800 : v === 'patient' ? 2500 : 1500 })}
-          options={[
-            { value: 'quick', label: t('Quick') },
-            { value: 'normal', label: t('Normal') },
-            { value: 'patient', label: t('Patient') },
-          ]}
-        />
-        <Text style={{ color: p.sub, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
-          {t('How long a silence counts as the end of a sentence. Quick translates sooner but can cut you off mid-sentence; Patient waits through your pauses.')}
-        </Text>
-
         <Stepper title={t('Speaking speed')} value={s.speechRate.toFixed(1) + '×'} onMinus={() => rate(-0.1)} onPlus={() => rate(0.1)} />
       </Card>
 
@@ -554,37 +591,6 @@ export default function SettingsScreen() {
       </Card>
 
       <InstallCard />
-
-      <Card>
-        <Label>{t('Call links')}</Label>
-        <TextInput
-          value={link}
-          onChangeText={setLink}
-          autoCapitalize="none"
-          autoCorrect={false}
-          placeholder="https://yourname.github.io/translate-plus"
-          placeholderTextColor={p.sub}
-          style={[styles.input, { color: p.text, borderColor: p.line, backgroundColor: p.bg, fontSize: 13 }]}
-        />
-        <Text style={{ color: p.sub, fontSize: 12, marginVertical: 6, lineHeight: 18 }}>
-          {t('Where your copy of the web app is published. Invite then shares a link the other person opens in their browser — no app to install. Leave it empty to use the published copy at {address}; the web version uses its own address.', { address: 'victor-bamidele-balogun.github.io/translate-plus' })}
-        </Text>
-        {s.linkBase || defaultLinkBase() ? (
-          <Text selectable style={{ color: p.sub, fontSize: 11, marginBottom: 6 }} numberOfLines={2}>
-            {t('Links look like:')}{' '}
-            {buildInviteLink(s.linkBase || defaultLinkBase(), 'ABCD-EFGH-IJKL-MNOP', s.displayName || 'A friend', s.targetLang)}
-          </Text>
-        ) : null}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Btn
-            small
-            label={t('Save')}
-            disabled={link.trim() === s.linkBase || (!!link.trim() && !/^https?:\/\/.+/.test(link.trim()))}
-            onPress={() => updateSettings({ linkBase: link.trim() })}
-          />
-          <Btn small kind="ghost" label={t('Clear')} onPress={() => { setLink(''); updateSettings({ linkBase: '' }); }} />
-        </View>
-      </Card>
 
       <Card>
         <Label>{t('Chat relay (advanced)')}</Label>

@@ -610,5 +610,10 @@
 "608":"{lang} är inte tillgängligt för liveöversättning på den här telefonen. Ladda ner den i Android-inställningar → Tal → Identifiering på enheten.",
 "609":"• Första gången, tillåt \"Visa över andra appar\", sedan \"Börja spela in eller casta?\" — det är så Android låter en app höra vad andra appar spelar. Endast översättningen behålls, om du väljer att behålla den.\n• Skyddade appar i Netflix-stil och telefon- eller WhatsApp-samtal blockerar detta; använd mikrofon för dessa.\n• Igenkänning körs på telefonen: om ett språk saknas, ladda ner det i Android-inställningar → Tal → Identifiering på enheten.",
 "610":"Visa det senaste",
-"611":"Talare {n}"
+"611":"Talare {n}",
+"612":"Används också av Ansikte mot ansikte, fliken Översätt och chattar.",
+"613":"Ditt namn, som den du ringer ser",
+"614":"Skicka vid varje paus",
+"615":"Använd telefonens röst",
+"616":"Knappar, menyer och meddelanden visas på det här språket. Dina översättningsspråk ställs in ovan, under Samtal."
 }

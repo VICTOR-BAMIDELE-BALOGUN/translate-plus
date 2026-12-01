@@ -610,5 +610,10 @@
 "608":"{lang} is niet beschikbaar voor live vertaling op deze telefoon. Download het in Android Instellingen → Spraak → Herkenning op apparaat.",
 "609":"• Sta de eerste keer 'Weergeven via andere apps' toe en vervolgens 'Opnemen of casten starten?' - zo laat Android een app horen wat andere apps spelen. Alleen de vertaling wordt bewaard, als u ervoor kiest deze te behouden.\n• Beschermde apps in Netflix-stijl en telefoon- of WhatsApp-oproepen blokkeren dit; gebruik hiervoor de microfoon.\n• Herkenning werkt op de telefoon: als een taal ontbreekt, download deze dan in Android Instellingen → Spraak → Herkenning op apparaat.",
 "610":"Toon de nieuwste",
-"611":"Spreker {n}"
+"611":"Spreker {n}",
+"612":"Ook gebruikt door Face to face, het tabblad Vertalen en chats.",
+"613":"Je naam, zichtbaar voor wie je belt",
+"614":"Bij elke pauze versturen",
+"615":"Gebruik de stem van de telefoon",
+"616":"Knoppen, menu's en berichten worden in deze taal getoond. Je vertaaltalen stel je hierboven in, bij Oproepen."
 }

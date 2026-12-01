@@ -610,5 +610,10 @@
  "{lang} is not available for live translation on this phone. Download it in Android Settings → Speech → On-device recognition.",
  "• The first time, allow \"Display over other apps\", then \"Start recording or casting?\" — that is how Android lets an app hear what other apps play. Only the translation is kept, if you choose to keep it.\n• Netflix-style protected apps and phone or WhatsApp calls block this; use Microphone for those.\n• Recognition runs on the phone: if a language is missing, download it in Android Settings → Speech → On-device recognition.",
  "Show the latest",
- "Speaker {n}"
+ "Speaker {n}",
+ "Also used by Face to face, the Translate tab and chats.",
+ "Your name, shown to the person you call",
+ "Send at every pause",
+ "Use the phone's voice",
+ "Buttons, menus and messages are shown in this language. Your translation languages are set in Calls, above."
 ]

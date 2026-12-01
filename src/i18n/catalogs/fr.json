@@ -610,5 +610,10 @@
 "608":"{lang} n'est pas disponible pour la traduction en direct sur ce téléphone. Téléchargez-le dans Paramètres Android → Parole → Reconnaissance sur l'appareil.",
 "609":"• La première fois, autorisez « Afficher sur d'autres applications », puis « Démarrer l'enregistrement ou la diffusion ? » - c'est ainsi qu'Android permet à une application d'entendre ce que jouent les autres applications. Seule la traduction est conservée, si vous choisissez de la conserver.\n• Les applications protégées de type Netflix et les appels téléphoniques ou WhatsApp bloquent cela ; utilisez un microphone pour ceux-là.\n• La reconnaissance s'exécute sur le téléphone : si une langue est manquante, téléchargez-la dans Paramètres Android → Parole → Reconnaissance sur l'appareil.",
 "610":"Afficher la dernière",
-"611":"Intervenant {n}"
+"611":"Intervenant {n}",
+"612":"Aussi utilisées par Face à face, l'onglet Traduire et les discussions.",
+"613":"Votre nom, affiché à la personne que vous appelez",
+"614":"Envoyer à chaque pause",
+"615":"Utilisez la voix du téléphone",
+"616":"Les boutons, menus et messages s'affichent dans cette langue. Vos langues de traduction se règlent plus haut, dans Appels."
 }

@@ -17,6 +17,9 @@ import { detectRegister, steerSource, correctItalian, hasRegister, canCorrect, s
 import { THEMES, normalizeThemeId, resolveTheme, themeById } from '../src/themes.ts';
 import { partialSender, lookahead, looksUntranslated } from '../src/services/lookahead.ts';
 import { coverageFor, newlyPrivate } from '../src/services/privacyCore.ts';
+import { parseGtx, needsTranslit } from '../src/learn/gtx.ts';
+import { templateSentences, collect } from '../src/learn/explore.ts';
+import { COURSE } from '../src/learn/course.ts';
 import { qualityFrom, enqueue, drain, retryDelay, OUTBOX_MAX, LATE_MS } from '../src/services/connection.ts';
 import { LANGUAGES, WIDELY_SPOKEN, langByCode } from '../src/languages.ts';
 import { ocrSupported as webOcrSupported } from '../src/services/ocr.web.ts';
@@ -713,6 +716,42 @@ test('crash reports: error text is scrubbed of anything that could be what someo
   assert.equal(scrub('failed for mario.rossi@example.com'), 'failed for <email>');
   assert.equal(scrub('call +39 333 123 4567 failed'), 'call <number> failed');
   assert.ok(scrub('x'.repeat(1000)).length <= 300);
+});
+
+test('learn: course, pronunciation guides, related words and example sentences', () => {
+  // the general course: every topic has phrases, all complete sentences or set phrases
+  assert.ok(COURSE.length >= 12);
+  assert.ok(COURSE.some((c) => c.id === 'calls'), 'calls have their own topic');
+  assert.ok(COURSE.reduce((n, c) => n + c.phrases.length, 0) >= 150);
+  // a pronunciation guide only for scripts that are not Latin
+  assert.ok(needsTranslit('स्टेशन कहाँ है?'));
+  assert.ok(needsTranslit('駅はどこですか'));
+  assert.ok(!needsTranslit('Dov’è la stazione?'));
+  assert.ok(!needsTranslit('Ga ina tasha take?'));
+  // reading a response with dictionary data and examples
+  const r = parseGtx({
+    sentences: [{ trans: 'appuntamento', orig: 'appointment' }, { translit: 'ignored for Latin' }],
+    dict: [{ pos: 'noun', entry: [
+      { word: 'appuntamento', reverse_translation: ['appointment', 'date', 'meeting'] },
+      { word: 'nomina', reverse_translation: ['appointment', 'nomination'] },
+    ] }],
+    examples: { example: [{ text: 'she made an <b>appointment</b> with my receptionist' }] },
+    synsets: [{ pos: 'noun', entry: [{ synonym: ['meeting', 'engagement'] }] }],
+  });
+  assert.equal(r.text, 'appuntamento');
+  assert.equal(r.translit, undefined);
+  assert.deepEqual(r.entries.map((e) => e.word), ['appuntamento', 'nomina']);
+  assert.deepEqual(r.examples, ['she made an appointment with my receptionist']);
+  assert.deepEqual(r.synonyms, ['meeting', 'engagement']);
+  assert.equal(parseGtx({ sentences: [{ trans: 'स्टेशन' }, { translit: 'steshan' }] }).translit, 'steshan');
+  // sentence patterns follow the word type, and are not forced on long phrases
+  assert.deepEqual(templateSentences('station', 'noun')[0], 'Where is the station?');
+  assert.deepEqual(templateSentences('to run', 'verb')[0], 'I want to run.');
+  assert.deepEqual(templateSentences('please call me back tomorrow', 'noun'), []);
+  // the main translation first, then other words, then sentences, with no repeats
+  const items = collect('appointment', r, [{ back: 'Ha preso un appuntamento.', front: 'She made an appointment.' }]);
+  assert.deepEqual(items.map((i) => i.kind), ['main', 'word', 'sentence']);
+  assert.equal(items[1].back, 'nomina');
 });
 
 test('connection: quality from round trips, nothing lost while down, late lines marked', () => {

@@ -2,19 +2,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Btn, Card, Choice, Label, styles } from '../components/ui';
+import { Btn, Card, Choice, ErrorText, Label, LangButton, styles } from '../components/ui';
 import { usePalette } from '../theme';
-import { deleteCard, gradeCard, toggleCard, useStore } from '../store';
+import { deleteCard, gradeCard, toggleCard, updateSettings, useStore } from '../store';
 import { speak, stopSpeaking } from '../services/tts';
 import { useListener } from '../services/listen';
-import { availablePacks, packFor, searchPack, type Phrase } from '../learn';
+import { packFor, searchPack, type Phrase } from '../learn';
 import { useLocalizedPack } from '../learn/localize';
+import { useGeneratedPack } from '../learn/generate';
+import { practise as lookUp, type PracticeItem } from '../learn/explore';
 import { dueCards, isSaved, type Card as SavedCard } from '../learn/review';
 import { scorePronunciation, verdict, type Score } from '../learn/score';
 import { langName } from '../languages';
 import { t } from '../i18n/t';
 
-type Section = 'phrases' | 'review' | 'sounds' | 'notes' | 'resources';
+type Section = 'phrases' | 'practice' | 'review' | 'sounds' | 'notes' | 'resources';
 
 function when(ms: number): string {
   const mins = Math.round((ms - Date.now()) / 60000);
@@ -28,11 +30,35 @@ function when(ms: number): string {
 export default function LearnScreen() {
   const p = usePalette();
   const { settings: s, cards } = useStore();
-  const packs = availablePacks();
-  // the language being learnt is normally the one being translated into
-  const [lang, setLang] = useState(() => (packFor(s.targetLang) ? s.targetLang : packs[0]?.lang) ?? 'it');
+  // the language being learnt: chosen here, else the one I translate into
+  const lang = s.learnLang || (s.targetLang !== s.myLang ? s.targetLang : 'it');
+  // a hand-written course where there is one (Italian), otherwise the general course translated
+  const written = packFor(lang);
+  const generated = useGeneratedPack(written ? null : lang);
   // explanations in the app's language; the phrases themselves stay as they are
-  const { pack, translating } = useLocalizedPack(packFor(lang) ?? packs[0]);
+  const { pack, translating } = useLocalizedPack(written ?? generated.pack);
+
+  // ---- practise a word ----
+  const [word, setWord] = useState('');
+  const [looking, setLooking] = useState(false);
+  const [found, setFound] = useState<PracticeItem[] | null>(null);
+  const [lookError, setLookError] = useState<string | null>(null);
+  const runLookUp = async () => {
+    const q = word.trim();
+    if (!q) return;
+    setLooking(true);
+    setLookError(null);
+    setFound(null);
+    try {
+      const items = await lookUp(q, s.myLang, lang);
+      setFound(items);
+      if (!items.length) setLookError(t('Nothing found for that. Check the spelling, or try a shorter word.'));
+    } catch {
+      setLookError(t('Could not look that up. Check your connection and try again.'));
+    } finally {
+      setLooking(false);
+    }
+  };
   const [section, setSection] = useState<Section>('phrases');
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -102,11 +128,39 @@ export default function LearnScreen() {
   const current: SavedCard | undefined = due[0];
   const nextDue = mine.length ? Math.min(...mine.map((c) => c.due)) : 0;
 
+  const picker = (
+    <View style={{ flexDirection: 'row', marginBottom: 12 }}>
+      <LangButton caption={t('Language to learn')} code={lang} onChange={(c) => { updateSettings({ learnLang: c }); setFound(null); setOpen(null); }} />
+    </View>
+  );
+
   if (!pack) {
     return (
-      <View style={{ flex: 1, padding: 16 }}>
-        <Text style={{ color: p.sub }}>{t('No course material is bundled yet.')}</Text>
-      </View>
+      <ScrollView contentContainerStyle={{ padding: 16 }}>
+        {picker}
+        <Card>
+          <Label>{t('Learn {name}', { name: langName(lang) })}</Label>
+          {generated.progress !== null ? (
+            <Text style={{ color: p.text, fontSize: 15, lineHeight: 22 }}>
+              {t('Preparing your {name} course… {percent}%', { name: langName(lang), percent: Math.round(generated.progress * 100) })}
+            </Text>
+          ) : generated.error ? (
+            <>
+              <Text style={{ color: p.text, fontSize: 15, lineHeight: 22 }}>
+                {s.privateMode
+                  ? t('The course is made once with the internet, then works offline. Private mode is on, so it cannot be made now.')
+                  : t('Could not prepare the course. It needs the internet once; after that it works offline.')}
+              </Text>
+              {!s.privateMode ? <Btn small style={{ alignSelf: 'flex-start', marginTop: 10 }} label={t('Try again')} onPress={generated.retry} /> : null}
+            </>
+          ) : (
+            <Text style={{ color: p.sub, fontSize: 14 }}>{t('Loading…')}</Text>
+          )}
+          <Text style={{ color: p.sub, fontSize: 12, marginTop: 10, lineHeight: 18 }}>
+            {t('The first time, about 160 everyday phrases are translated into this language and kept on your phone.')}
+          </Text>
+        </Card>
+      </ScrollView>
     );
   }
 
@@ -179,7 +233,7 @@ export default function LearnScreen() {
             {covered ? t('Tap to show') : phrase.it}
           </Text>
           {phrase.formal ? (
-            <Text style={{ color: p.warm, fontSize: 10, fontWeight: '800' }}>{t('LEI')}</Text>
+            <Text style={{ color: p.warm, fontSize: 10, fontWeight: '800' }}>{pack.lang === 'it' ? t('LEI') : t('POLITE')}</Text>
           ) : null}
           <Pressable
             accessibilityRole="button"
@@ -200,7 +254,7 @@ export default function LearnScreen() {
           <Text style={{ color: p.accent, fontSize: 15 }}>▶</Text>
         </View>
         <Text style={{ color: p.sub, fontSize: 14, marginTop: 2 }}>{phrase.en}</Text>
-        {!covered ? <Text style={{ color: p.sub, fontSize: 12, marginTop: 1, fontStyle: 'italic' }}>{phrase.say}</Text> : null}
+        {!covered && phrase.say ? <Text style={{ color: p.sub, fontSize: 12, marginTop: 1, fontStyle: 'italic' }}>{phrase.say}</Text> : null}
         {copied === phrase.it ? <Text style={{ color: p.ok, fontSize: 11, marginTop: 2 }}>{t('Copied')}</Text> : null}
         {!covered && expanded ? sayIt(key, phrase.it, pack.lang) : null}
       </Pressable>
@@ -209,11 +263,7 @@ export default function LearnScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-      {packs.length > 1 ? (
-        <View style={{ marginBottom: 10 }}>
-          <Choice value={lang} onChange={setLang} options={packs.map((x) => ({ value: x.lang, label: x.name }))} />
-        </View>
-      ) : null}
+      {picker}
 
       <Text style={{ color: p.text, fontSize: 20, fontWeight: '800' }}>{t('Learn {name}', { name: langName(pack.lang) })}</Text>
       <Text style={{ color: p.sub, fontSize: 13, lineHeight: 20, marginTop: 4, marginBottom: 12 }}>{pack.intro}</Text>
@@ -224,8 +274,9 @@ export default function LearnScreen() {
         onChange={(v) => setSection(v)}
         options={[
           { value: 'phrases', label: t('Phrases') },
+          { value: 'practice', label: t('Practise a word') },
           { value: 'review', label: due.length ? t('Review · {length}', { length: due.length }) : t('Review') },
-          { value: 'sounds', label: t('Sounds') },
+          ...(pack.sounds.length ? [{ value: 'sounds' as const, label: t('Sounds') }] : []),
           { value: 'notes', label: t('Notes') },
           { value: 'resources', label: t('Free courses') },
         ]}
@@ -287,6 +338,61 @@ export default function LearnScreen() {
               );
             })
           )}
+        </>
+      ) : null}
+
+      {section === 'practice' ? (
+        <>
+          <Card>
+            <Label>{t('Practise a word')}</Label>
+            <Text style={{ color: p.sub, fontSize: 13, lineHeight: 19, marginBottom: 8 }}>
+              {t('Type a word or phrase in {mine}. You get it in {theirs}, other words for it, and sentences that use it. Save any of them to your list with ☆.', { mine: langName(s.myLang), theirs: langName(lang) })}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TextInput
+                value={word}
+                onChangeText={setWord}
+                onSubmitEditing={runLookUp}
+                returnKeyType="search"
+                placeholder={t('A word or phrase')}
+                placeholderTextColor={p.sub}
+                style={[styles.input, { flex: 1, color: p.text, borderColor: p.line, backgroundColor: p.card }]}
+              />
+              <Btn label={looking ? t('Looking…') : t('Look up')} disabled={looking || !word.trim()} onPress={runLookUp} />
+            </View>
+            <ErrorText>{lookError}</ErrorText>
+          </Card>
+          {found && found.length ? (
+            <Card>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                <Label>{t('{length} to practise', { length: found.length })}</Label>
+                <View style={{ flex: 1 }} />
+                <Btn
+                  small
+                  kind="ghost"
+                  label={t('Save all')}
+                  onPress={() => found.forEach((it) => !isSaved(cards, it.back, lang) && toggleCard(it.front, it.back, lang))}
+                />
+              </View>
+              {(['main', 'word', 'sentence'] as const).map((kind) => {
+                const group = found.filter((it) => it.kind === kind);
+                if (!group.length) return null;
+                return (
+                  <View key={kind} style={{ marginTop: 6 }}>
+                    <Text style={{ color: p.sub, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 }}>
+                      {kind === 'main' ? t('IN {name}', { name: langName(lang).toUpperCase() }) : kind === 'word' ? t('OTHER WORDS FOR IT') : t('SENTENCES')}
+                    </Text>
+                    {group.map((it, i) =>
+                      renderPhrase({ it: it.back, en: it.front, say: it.say ?? '' }, `p-${kind}-${i}`)
+                    )}
+                  </View>
+                );
+              })}
+              <Text style={{ color: p.sub, fontSize: 11, marginTop: 8, lineHeight: 16 }}>
+                {t('From a free online dictionary and translation, so check anything important. Saved items come back in Review.')}
+              </Text>
+            </Card>
+          ) : null}
         </>
       ) : null}
 

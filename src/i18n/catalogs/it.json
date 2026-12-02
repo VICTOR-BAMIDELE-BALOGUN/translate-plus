@@ -705,5 +705,12 @@
 "703":"In attesa della connessione…",
 "704":"Connessione debole",
 "705":"in chiamata",
-"706":"online"
+"706":"online",
+"707":"Traduzione con IA (premium)",
+"708":"Le chiamate sono tradotte da Claude, che aggiunge la punteggiatura che il parlato tralascia e legge le ultime righe come contesto, così anche le risposte brevi escono giuste. Ne beneficia anche la persona che chiami. Non usata in modalità privata.",
+"709":"Informativa sulla privacy",
+"710":"Invia rapporti sugli arresti anomali",
+"711":"Condizioni d’uso",
+"712":"Per cancellare i tuoi dati usa Reimposta app: tutto è su questo telefono. Translate+ non conserva copie delle tue conversazioni su alcun server.",
+"713":"Quando l’app si blocca, viene inviato cosa è andato storto nel codice (nessun testo della conversazione, nessun nome) per poterlo correggere. Conservato 30 giorni."
 }

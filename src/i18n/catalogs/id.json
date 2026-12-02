@@ -705,5 +705,12 @@
 "703":"Menunggu koneksi…",
 "704":"Koneksi lemah",
 "705":"dalam panggilan",
-"706":"online"
+"706":"online",
+"707":"Terjemahan AI (premium)",
+"708":"Panggilan diterjemahkan oleh Claude, yang menambahkan tanda baca yang terlewat dalam ucapan dan membaca beberapa baris terakhir sebagai konteks, sehingga jawaban singkat pun tepat. Orang yang Anda telepon juga mendapatkannya. Tidak dipakai di mode privat.",
+"709":"Kebijakan privasi",
+"710":"Kirim laporan crash",
+"711":"Ketentuan penggunaan",
+"712":"Untuk menghapus data Anda, gunakan Reset aplikasi: semuanya ada di ponsel ini. Translate+ tidak menyimpan salinan percakapan Anda di server mana pun.",
+"713":"Saat aplikasi gagal, kirim apa yang salah di kode (tanpa teks percakapan, tanpa nama) agar bisa diperbaiki. Disimpan 30 hari."
 }

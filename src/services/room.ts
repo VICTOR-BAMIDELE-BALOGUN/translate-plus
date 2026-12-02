@@ -8,6 +8,7 @@ import Paho from 'paho-mqtt';
 import { deriveRoom, open, seal, type RoomKeys } from './codec';
 import { getSettings, getState, newId } from '../store';
 import { drain, enqueue, qualityFrom, retryDelay, type Quality, type Queued } from './connection';
+import { aiAvailable } from './translator';
 
 export type Wire = {
   id: string;
@@ -23,6 +24,8 @@ export type Wire = {
   fix?: string;
   /** sent late, after the line came back: show it, but do not read it aloud as news */
   late?: boolean;
+  /** the sender pays for premium translation: translate their words with it, with context */
+  ai?: boolean;
   ts: number;
 };
 
@@ -175,6 +178,7 @@ export class RoomConnection {
       lang,
       ...(text && register !== 'auto' ? { reg: register } : {}),
       ...(fix ? { fix } : {}),
+      ...(text && (kind === 'call' || kind === 'chat') && getSettings().aiTranslate && aiAvailable() ? { ai: true } : {}),
       ts: Date.now(),
     };
     if (this.publish(wire)) return wire;

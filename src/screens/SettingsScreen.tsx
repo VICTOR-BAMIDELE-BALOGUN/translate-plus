@@ -17,6 +17,11 @@ import PrivateCard from '../components/PrivateCard';
 import LanguageCheck from '../components/LanguageCheck';
 import { interfaceCode, isBuiltIn, phoneLocale, forgetMachineTranslation, uiLang } from '../i18n';
 import { t, tk } from '../i18n/t';
+import { SERVER_URL } from '../config';
+import { PUBLISHED_LINK_BASE } from '../invite';
+
+// the privacy policy and terms are published with the web app
+const LEGAL_BASE = PUBLISHED_LINK_BASE + '/';
 
 const SAMPLE_TEXT = tk(
   'Hello, this is my voice. I am recording a short sample so that my translations can sound like me. I speak clearly, at my normal speed, in a quiet room, and I keep going for about fifteen seconds.'
@@ -395,6 +400,14 @@ export default function SettingsScreen() {
           style={[styles.input, { color: p.text, borderColor: p.line, backgroundColor: p.bg }]}
         />
         <ToggleRow title={t('Send at every pause')} hint={t('What you say goes as soon as you pause, instead of after the whole sentence. Much quicker replies; long sentences arrive in pieces.')} value={s.quickSend} onChange={(v) => updateSettings({ quickSend: v })} />
+        {SERVER_URL ? (
+          <ToggleRow
+            title={t('AI translation (premium)')}
+            hint={t('Calls are translated by Claude, which adds the punctuation speech leaves out and reads the last few lines for context, so short replies come out right. The person you call gets it too. Not used in Private mode.')}
+            value={s.aiTranslate}
+            onChange={(v) => updateSettings({ aiTranslate: v })}
+          />
+        ) : null}
         <ToggleRow title={t('Sound when a translation arrives')} hint={t('A soft tone before each translation of what they say, so you notice it with the phone on the table or in your pocket.')} value={s.arrivalSound} onChange={(v) => updateSettings({ arrivalSound: v })} />
         <ToggleRow title={t('Show what they hear')} hint={t('Under everything you say: the translation they get, and what it means back in your language, so you can catch a mistake before it confuses them.')} value={s.showHeard} onChange={(v) => updateSettings({ showHeard: v })} />
         <ToggleRow title={t('Use the phone\'s voice')} hint={t('Off: the other person hears a native speaker, with correct pronunciation. On: the phone\'s own voice, a moment quicker, but it can sound foreign if the language is not fully installed.')} value={s.callPhoneVoice} onChange={(v) => updateSettings({ callPhoneVoice: v })} />
@@ -632,6 +645,21 @@ export default function SettingsScreen() {
           />
         </View>
         <Text style={{ color: p.sub, fontSize: 12, marginTop: 10 }}>{t('Translate+ 1.0 · chats, history and settings are stored only on this phone.')}</Text>
+        <Text style={{ color: p.sub, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
+          {t('To delete your data, use Reset app: everything is on this phone. Translate+ keeps no copy of your conversations on any server.')}
+        </Text>
+        {SERVER_URL ? (
+          <ToggleRow
+            title={t('Send crash reports')}
+            hint={t('When the app fails, send what went wrong in the code (no conversation text, no names) so it can be fixed. Kept for 30 days.')}
+            value={s.crashReports}
+            onChange={(v) => updateSettings({ crashReports: v })}
+          />
+        ) : null}
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          <Btn small kind="ghost" label={t('Privacy policy')} onPress={() => Linking.openURL(LEGAL_BASE + 'privacy.html')} />
+          <Btn small kind="ghost" label={t('Terms of use')} onPress={() => Linking.openURL(LEGAL_BASE + 'terms.html')} />
+        </View>
       </Card>
     </ScrollView>
   );

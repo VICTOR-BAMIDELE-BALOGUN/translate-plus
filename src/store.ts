@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PUBLIC_RELAY, RELAY_URL } from './config';
 import { useSyncExternalStore } from 'react';
 import { archiveSession, MAX_SESSION_LINES, type CaptionLine, type CaptionSession, type QuickPhrase } from './services/phonecall';
 import { addCard, cardSides, grade, isSaved, newCard, type Card } from './learn/review';
@@ -15,6 +16,8 @@ export type Settings = {
   showHeard: boolean; // calls and chats: under what I say, what they get and what it means back in my language
   arrivalSound: boolean; // calls and chats: a soft tone when a translation of what they said arrives
   privateMode: boolean; // hear, translate and speak on the phone only; nothing goes to an online service
+  aiTranslate: boolean; // premium: calls translated by Claude through the app's server, with context
+  crashReports: boolean; // send crash details (no conversation text) to the app's server; opt-in
   privateReady: string[] | null; // languages fully private at the last check (null: never checked)
   autoSpeak: boolean;
   speechRate: number;
@@ -58,7 +61,8 @@ export type Settings = {
   linkBase: string;
 };
 
-export const DEFAULT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
+// the app's own relay once it has a server (src/config.ts), else the free public one
+export const DEFAULT_BROKER = RELAY_URL;
 
 export const DEFAULT_SETTINGS: Settings = {
   displayName: 'Me',
@@ -70,6 +74,8 @@ export const DEFAULT_SETTINGS: Settings = {
   showHeard: true,
   arrivalSound: true,
   privateMode: false,
+  aiTranslate: false,
+  crashReports: false,
   privateReady: null,
   autoSpeak: true,
   speechRate: 1.0,
@@ -178,6 +184,11 @@ export async function loadStore(): Promise<void> {
     }
   } catch {
     // corrupted storage: start clean rather than crash
+  }
+  // the app now has its own relay: anyone still on the old public default moves with everyone
+  // else, or they could not reach people who joined through the new one
+  if (state.settings.brokerUrl === PUBLIC_RELAY && RELAY_URL !== PUBLIC_RELAY) {
+    state = { ...state, settings: { ...state.settings, brokerUrl: RELAY_URL } };
   }
   // 'system' was the only default before the native-speaker voice existed: move those users over
   if (state.settings.voiceMode === 'system' && !state.settings.voicePicked) {

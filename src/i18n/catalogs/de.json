@@ -705,5 +705,12 @@
 "703":"Warte auf die Verbindung …",
 "704":"Schwache Verbindung",
 "705":"im Anruf",
-"706":"online"
+"706":"online",
+"707":"KI-Übersetzung (Premium)",
+"708":"Anrufe werden von Claude übersetzt: Es ergänzt die Satzzeichen, die beim Sprechen fehlen, und liest die letzten Zeilen als Kontext, damit auch kurze Antworten richtig herauskommen. Die angerufene Person profitiert ebenfalls. Nicht im Privatmodus.",
+"709":"Datenschutzerklärung",
+"710":"Absturzberichte senden",
+"711":"Nutzungsbedingungen",
+"712":"Um deine Daten zu löschen, nutze „App zurücksetzen“: Alles liegt auf diesem Telefon. Translate+ speichert auf keinem Server eine Kopie deiner Gespräche.",
+"713":"Wenn die App abstürzt, wird gesendet, was im Code schiefging (kein Gesprächstext, keine Namen), damit es behoben werden kann. 30 Tage aufbewahrt."
 }

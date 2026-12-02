@@ -705,5 +705,12 @@
 "703":"Bağlantı bekleniyor…",
 "704":"Zayıf bağlantı",
 "705":"aramada",
-"706":"çevrimiçi"
+"706":"çevrimiçi",
+"707":"Yapay zekâ çevirisi (premium)",
+"708":"Aramalar Claude tarafından çevrilir; konuşmada eksik kalan noktalama işaretlerini ekler ve bağlam için son birkaç satırı okur, böylece kısa yanıtlar da doğru çıkar. Aradığınız kişi de bundan yararlanır. Gizli modda kullanılmaz.",
+"709":"Gizlilik politikası",
+"710":"Çökme raporları gönder",
+"711":"Kullanım koşulları",
+"712":"Verilerinizi silmek için Uygulamayı sıfırla’yı kullanın: her şey bu telefonda. Translate+ konuşmalarınızın kopyasını hiçbir sunucuda tutmaz.",
+"713":"Uygulama çöktüğünde, düzeltilebilmesi için kodda neyin ters gittiği gönderilir (konuşma metni ve isim yok). 30 gün saklanır."
 }

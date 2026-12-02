@@ -7,7 +7,7 @@ import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { newId, updateSettings, useSettings } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
-import { translateHeard } from '../services/translator';
+import { translateHeard, type ContextLine } from '../services/translator';
 import { warmUp } from '../services/translate';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
 import { arrivalTone } from '../services/chime';
@@ -81,7 +81,12 @@ export default function GuestScreen(props: { invite: Invite }) {
     push({ id, mine: false, original: wire.text, shown: '…', fixes });
     if (fixes) setLines((prev) => prev.map((l) => (l.id === fixes ? { ...l, fixedBy: id } : l)));
     try {
-      const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
+      // the app user pays for premium translation: their words go through Claude, with context
+      const context: ContextLine[] = lines
+        .filter((l) => !l.fixedBy)
+        .slice(-6)
+        .map((l) => ({ who: l.mine ? 'them' : 'me', text: l.original }));
+      const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg, false, wire.ai ? { context } : undefined);
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
       await arrivalTone();
       // a line that waited for their connection to come back is shown, not read aloud as news

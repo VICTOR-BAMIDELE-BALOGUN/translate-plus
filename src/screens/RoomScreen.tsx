@@ -11,7 +11,7 @@ import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
 import { addMessage, getSettings, getState, patchMessage, useStore, type ChatMessage, type Room } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
-import { translateHeard, whatTheyHear } from '../services/translator';
+import { aiAvailable, translateHeard, whatTheyHear, type ContextLine } from '../services/translator';
 import { warmUp } from '../services/translator';
 import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
 import { arrivalTone } from '../services/chime';
@@ -118,7 +118,13 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     if (!needs) return;
     try {
       // same source as the lookahead used, so a phrase it already translated comes from the cache
-      const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
+      // premium (theirs or mine): Claude, with the last lines of this conversation as context
+      const premium = wire.ai || (s.aiTranslate && aiAvailable());
+      const context: ContextLine[] = list
+        .filter((m) => !m.fixedBy)
+        .slice(-6)
+        .map((m) => ({ who: m.from === wire.from ? 'me' : 'them', text: m.text }));
+      const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg, false, premium ? { context } : undefined);
       patchMessage(room.code, wire.id, { translated: out.text });
       // a soft tone first, so it is noticed with the phone on the table (Settings > Calls)
       await arrivalTone();

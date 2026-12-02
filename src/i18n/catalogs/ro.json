@@ -705,5 +705,12 @@
 "703":"Se așteaptă conexiunea…",
 "704":"Conexiune slabă",
 "705":"în apel",
-"706":"online"
+"706":"online",
+"707":"Traducere cu AI (premium)",
+"708":"Apelurile sunt traduse de Claude, care adaugă punctuația pe care vorbirea o omite și citește ultimele rânduri pentru context, ca și răspunsurile scurte să iasă corect. Persoana pe care o suni beneficiază și ea. Nu se folosește în modul privat.",
+"709":"Politica de confidențialitate",
+"710":"Trimite rapoarte de erori",
+"711":"Termeni de utilizare",
+"712":"Ca să-ți ștergi datele, folosește Resetează aplicația: totul este pe acest telefon. Translate+ nu păstrează copii ale conversațiilor tale pe niciun server.",
+"713":"Când aplicația se blochează, se trimite ce a mers prost în cod (fără textul conversației, fără nume) ca să fie reparat. Păstrat 30 de zile."
 }

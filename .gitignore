@@ -46,3 +46,6 @@ ios/
 
 # Android Studio / IntelliJ settings for this computer
 .idea/
+
+# server runtime data (crash reports)
+server/data/

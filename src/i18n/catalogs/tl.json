@@ -705,5 +705,12 @@
 "703":"Hinihintay ang koneksyon…",
 "704":"Mahinang koneksyon",
 "705":"nasa tawag",
-"706":"online"
+"706":"online",
+"707":"AI na pagsasalin (premium)",
+"708":"Isinasalin ni Claude ang mga tawag; idinadagdag nito ang bantas na nawawala sa pananalita at binabasa ang huling ilang linya para sa konteksto, kaya tama pati ang maiikling sagot. Nakukuha rin ito ng tinatawagan mo. Hindi ginagamit sa Private mode.",
+"709":"Patakaran sa privacy",
+"710":"Magpadala ng mga crash report",
+"711":"Mga tuntunin ng paggamit",
+"712":"Para burahin ang data mo, gamitin ang I-reset ang app: nasa teleponong ito ang lahat. Walang itinatagong kopya ng mga usapan mo ang Translate+ sa anumang server.",
+"713":"Kapag pumalya ang app, ipinapadala kung ano ang nagkamali sa code (walang teksto ng usapan, walang pangalan) para maayos. Itinatago nang 30 araw."
 }

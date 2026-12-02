@@ -705,5 +705,12 @@
 "703":"Aguardando a conexão…",
 "704":"Conexão fraca",
 "705":"em chamada",
-"706":"online"
+"706":"online",
+"707":"Tradução com IA (premium)",
+"708":"As chamadas são traduzidas pelo Claude, que acrescenta a pontuação que a fala omite e lê as últimas linhas como contexto, para que até respostas curtas saiam certas. A pessoa para quem você liga também recebe isso. Não é usado no modo privado.",
+"709":"Política de privacidade",
+"710":"Enviar relatórios de falhas",
+"711":"Termos de uso",
+"712":"Para apagar seus dados, use Redefinir app: tudo está neste telefone. O Translate+ não guarda cópia das suas conversas em nenhum servidor.",
+"713":"Quando o app falha, é enviado o que deu errado no código (sem texto de conversa, sem nomes) para ser corrigido. Guardado por 30 dias."
 }

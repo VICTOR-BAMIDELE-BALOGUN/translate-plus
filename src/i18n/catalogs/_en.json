@@ -705,5 +705,12 @@
  "Waiting for the connection…",
  "Weak connection",
  "in call",
- "online"
+ "online",
+ "AI translation (premium)",
+ "Calls are translated by Claude, which adds the punctuation speech leaves out and reads the last few lines for context, so short replies come out right. The person you call gets it too. Not used in Private mode.",
+ "Privacy policy",
+ "Send crash reports",
+ "Terms of use",
+ "To delete your data, use Reset app: everything is on this phone. Translate+ keeps no copy of your conversations on any server.",
+ "When the app fails, send what went wrong in the code (no conversation text, no names) so it can be fixed. Kept for 30 days."
 ]

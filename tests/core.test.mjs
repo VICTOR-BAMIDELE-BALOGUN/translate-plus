@@ -705,6 +705,16 @@ test('quick send: only what has not been sent yet goes, and fillers wait', () =>
   assert.ok(!worthSending('sì'));
 });
 
+test('crash reports: error text is scrubbed of anything that could be what someone said', async () => {
+  const { scrub } = await import('../src/services/crash-scrub.ts');
+  assert.equal(scrub('SyntaxError: Unexpected token in "my bank PIN is 1234"'), 'SyntaxError: Unexpected token in "…"');
+  // an apostrophe inside a word is not a quote
+  assert.equal(scrub("TypeError: can't read 'name' of undefined"), "TypeError: can't read \"…\" of undefined");
+  assert.equal(scrub('failed for mario.rossi@example.com'), 'failed for <email>');
+  assert.equal(scrub('call +39 333 123 4567 failed'), 'call <number> failed');
+  assert.ok(scrub('x'.repeat(1000)).length <= 300);
+});
+
 test('connection: quality from round trips, nothing lost while down, late lines marked', () => {
   // quality: the median of recent round trips, so one slow sample does not flip it
   assert.equal(qualityFrom([], null), 'good');

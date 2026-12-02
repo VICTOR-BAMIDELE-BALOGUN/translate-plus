@@ -705,5 +705,12 @@
 "703":"Wachten op verbinding…",
 "704":"Zwakke verbinding",
 "705":"in gesprek",
-"706":"online"
+"706":"online",
+"707":"AI-vertaling (premium)",
+"708":"Gesprekken worden vertaald door Claude, dat de leestekens toevoegt die spraak weglaat en de laatste regels als context leest, zodat ook korte antwoorden goed uitkomen. Wie je belt profiteert ook. Niet gebruikt in privémodus.",
+"709":"Privacybeleid",
+"710":"Crashrapporten sturen",
+"711":"Gebruiksvoorwaarden",
+"712":"Gebruik App resetten om je gegevens te wissen: alles staat op deze telefoon. Translate+ bewaart geen kopie van je gesprekken op een server.",
+"713":"Als de app vastloopt, wordt verstuurd wat er in de code misging (geen gesprekstekst, geen namen) zodat het opgelost kan worden. 30 dagen bewaard."
 }

@@ -21,6 +21,7 @@ import GuestScreen from './src/screens/GuestScreen';
 import { currentInvite, type Invite } from './src/invite';
 import { InstallBanner } from './src/components/InstallPrompt';
 import PrivateNotice from './src/components/PrivateNotice';
+import { installCrashReporting } from './src/services/crash';
 import { parseShareLink } from './src/share';
 import { t, tk } from './src/i18n/t';
 import { useUiLanguage } from './src/i18n';
@@ -66,7 +67,8 @@ function Shell() {
   const ui = useUiLanguage();
 
   useEffect(() => {
-    loadStore();
+    // crash reporting reads the user's consent, so it starts once the settings are loaded
+    loadStore().then(installCrashReporting);
   }, []);
 
   useEffect(() => {

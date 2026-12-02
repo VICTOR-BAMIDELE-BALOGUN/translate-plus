@@ -705,5 +705,12 @@
 "703":"Czekam na połączenie…",
 "704":"Słabe połączenie",
 "705":"w rozmowie",
-"706":"online"
+"706":"online",
+"707":"Tłumaczenie AI (premium)",
+"708":"Rozmowy tłumaczy Claude, który dodaje interpunkcję pomijaną w mowie i czyta ostatnie linie jako kontekst, dzięki czemu nawet krótkie odpowiedzi wychodzą poprawnie. Osoba, do której dzwonisz, też z tego korzysta. Nie działa w trybie prywatnym.",
+"709":"Polityka prywatności",
+"710":"Wysyłaj raporty o awariach",
+"711":"Warunki korzystania",
+"712":"Aby usunąć dane, użyj Zresetuj aplikację: wszystko jest na tym telefonie. Translate+ nie przechowuje kopii twoich rozmów na żadnym serwerze.",
+"713":"Gdy aplikacja ulegnie awarii, wysyłane jest, co poszło nie tak w kodzie (bez treści rozmów i nazwisk), aby to naprawić. Przechowywane 30 dni."
 }

@@ -2,7 +2,7 @@
 // Primary: Google's public web endpoint (unofficial, no key). Fallback: MyMemory (official free tier).
 import { t } from '../i18n/t';
 
-export type TranslateResult = { text: string; detected?: string; provider: 'google' | 'mymemory' | 'none' };
+export type TranslateResult = { text: string; detected?: string; provider: 'google' | 'mymemory' | 'claude' | 'none' };
 export type Provider = 'google' | 'mymemory';
 
 const cache = new Map<string, TranslateResult>();

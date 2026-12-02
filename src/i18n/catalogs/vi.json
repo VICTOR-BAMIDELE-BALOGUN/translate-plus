@@ -705,5 +705,12 @@
 "703":"Đang chờ kết nối…",
 "704":"Kết nối yếu",
 "705":"đang gọi",
-"706":"trực tuyến"
+"706":"trực tuyến",
+"707":"Dịch bằng AI (cao cấp)",
+"708":"Cuộc gọi được Claude dịch: nó thêm dấu câu mà lời nói bỏ sót và đọc vài dòng gần nhất làm ngữ cảnh, để cả câu trả lời ngắn cũng dịch đúng. Người bạn gọi cũng được hưởng. Không dùng trong chế độ riêng tư.",
+"709":"Chính sách quyền riêng tư",
+"710":"Gửi báo cáo sự cố",
+"711":"Điều khoản sử dụng",
+"712":"Để xóa dữ liệu, hãy dùng Đặt lại ứng dụng: mọi thứ đều ở trên điện thoại này. Translate+ không lưu bản sao cuộc trò chuyện của bạn trên bất kỳ máy chủ nào.",
+"713":"Khi ứng dụng gặp lỗi, thông tin về lỗi trong mã (không có nội dung trò chuyện, không có tên) được gửi để sửa. Lưu trong 30 ngày."
 }

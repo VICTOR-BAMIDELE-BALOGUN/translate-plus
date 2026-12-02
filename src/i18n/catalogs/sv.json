@@ -705,5 +705,12 @@
 "703":"Väntar på anslutningen…",
 "704":"Svag anslutning",
 "705":"i samtal",
-"706":"online"
+"706":"online",
+"707":"AI-översättning (premium)",
+"708":"Samtal översätts av Claude, som lägger till skiljetecknen som tal saknar och läser de senaste raderna som sammanhang, så att även korta svar blir rätt. Den du ringer får det också. Används inte i privat läge.",
+"709":"Integritetspolicy",
+"710":"Skicka kraschrapporter",
+"711":"Användarvillkor",
+"712":"Använd Återställ appen för att radera dina data: allt finns på den här telefonen. Translate+ sparar ingen kopia av dina samtal på någon server.",
+"713":"När appen kraschar skickas vad som gick fel i koden (ingen samtalstext, inga namn) så att det kan rättas. Sparas i 30 dagar."
 }

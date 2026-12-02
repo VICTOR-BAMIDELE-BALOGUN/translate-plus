@@ -6,6 +6,7 @@ import { addressesGroup, canCorrect, correctItalian, detectRegister, hasRegister
 import { looksUntranslated } from './lookahead';
 import { segmentByLanguage } from './detect';
 import { t } from '../i18n/t';
+import { APP_TOKEN, SERVER_URL } from '../config';
 
 export type SmartResult = TranslateResult & {
   offline?: boolean;
@@ -156,7 +157,55 @@ export async function translate(text: string, from: string, to: string, opts: Tr
  * - If their language setting does not match what they actually spoke, the engine hands the
  *   words back untranslated; then the language is detected instead.
  */
-export async function translateHeard(text: string, from: string, to: string, register: Register = 'auto', asDefault = false): Promise<SmartResult> {
+/** A recent line of the call, for context: said by the same person as the new line, or the other. */
+export type ContextLine = { who: 'me' | 'them'; text: string };
+
+/** Premium translation can be used: the app has a server, and Private mode is off. */
+export function aiAvailable(): boolean {
+  return !!SERVER_URL && !getSettings().privateMode;
+}
+
+/**
+ * Premium translation through the app's server (Claude, with the call's recent lines as context).
+ * Null when it is not available or fails, so the free engine takes over at once.
+ */
+async function aiTranslate(text: string, from: string, to: string, register: Register, context: ContextLine[]): Promise<SmartResult | null> {
+  if (!aiAvailable()) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch(SERVER_URL.replace(/\/$/, '') + '/translate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-app-token': APP_TOKEN },
+      body: JSON.stringify({ text, from, to, register: register === 'auto' ? undefined : register, context: context.slice(-6) }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data?.text === 'string' && data.text.trim() ? { text: data.text, provider: 'claude' } : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * `ai`: the sender pays for premium translation (or I do), so their words go through Claude
+ * with `context`; anything that fails falls back to the free engine below.
+ */
+export async function translateHeard(
+  text: string,
+  from: string,
+  to: string,
+  register: Register = 'auto',
+  asDefault = false,
+  ai?: { context: ContextLine[] }
+): Promise<SmartResult> {
+  if (ai) {
+    const premium = await aiTranslate(text, from, to, register, ai.context);
+    if (premium) return premium;
+  }
   const out = await translate(text, from, to, { register, asDefault });
   if (from === 'auto' || from.split('-')[0] === to.split('-')[0] || !looksUntranslated(text, out.text)) return out;
   try {

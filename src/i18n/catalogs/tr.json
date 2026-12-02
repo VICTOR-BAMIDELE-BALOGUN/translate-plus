@@ -696,5 +696,14 @@
 "694":"{length} başka dil için aksanlar",
 "695":"Yalnızca kullandığım diller",
 "696":"Bu telefon {accent} aksanını henüz tanıyamıyor, bu yüzden standart aksan kullanılıyor. Ayarlar → Aksan bölümünden başka birini seçebilirsiniz.",
-"697":"Aksan seçiminiz yalnızca bu telefonda tutulur. Yalnızca konuşma tanıma ve sesten o çeşidi istemek için kullanılır, başka bir şey için değil."
+"697":"Aksan seçiminiz yalnızca bu telefonda tutulur. Yalnızca konuşma tanıma ve sesten o çeşidi istemek için kullanılır, başka bir şey için değil.",
+"698":"Bağlandı · diğer kişi bekleniyor",
+"699":"İyi bağlantı",
+"700":"Yeniden bağlanıyor… söyledikleriniz bekler ve bağlantı dönünce gönderilir",
+"701":"Yavaş bağlantı",
+"702":"Karşı tarafın bağlantısı kopmuş olabilir",
+"703":"Bağlantı bekleniyor…",
+"704":"Zayıf bağlantı",
+"705":"aramada",
+"706":"çevrimiçi"
 }

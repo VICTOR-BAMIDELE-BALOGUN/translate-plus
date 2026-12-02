@@ -696,5 +696,14 @@
 "694":"Accenter för {length} andra språk",
 "695":"Bara språken jag använder",
 "696":"Den här telefonen känner inte igen accenten {accent} än, så standardaccenten används. Du kan välja en annan under Inställningar → Accent.",
-"697":"Ditt accentval sparas bara på den här telefonen. Det används bara för att be taligenkänningen och rösten om den varianten, inget annat."
+"697":"Ditt accentval sparas bara på den här telefonen. Det används bara för att be taligenkänningen och rösten om den varianten, inget annat.",
+"698":"Ansluten · väntar på den andra",
+"699":"Bra anslutning",
+"700":"Ansluter igen… det du säger väntar och skickas när den är tillbaka",
+"701":"Långsam anslutning",
+"702":"De kan ha tappat anslutningen",
+"703":"Väntar på anslutningen…",
+"704":"Svag anslutning",
+"705":"i samtal",
+"706":"online"
 }

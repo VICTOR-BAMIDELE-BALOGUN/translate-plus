@@ -119,6 +119,8 @@ export type ChatMessage = {
   fixes?: string;
   /** a later message corrected this one */
   fixedBy?: string;
+  /** mine only: said while the connection was down, waiting to go out */
+  pending?: boolean;
 };
 
 type State = {

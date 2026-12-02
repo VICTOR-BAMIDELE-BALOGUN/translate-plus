@@ -17,6 +17,7 @@ import { detectRegister, steerSource, correctItalian, hasRegister, canCorrect, s
 import { THEMES, normalizeThemeId, resolveTheme, themeById } from '../src/themes.ts';
 import { partialSender, lookahead, looksUntranslated } from '../src/services/lookahead.ts';
 import { coverageFor, newlyPrivate } from '../src/services/privacyCore.ts';
+import { qualityFrom, enqueue, drain, retryDelay, OUTBOX_MAX, LATE_MS } from '../src/services/connection.ts';
 import { LANGUAGES, WIDELY_SPOKEN, langByCode } from '../src/languages.ts';
 import { ocrSupported as webOcrSupported } from '../src/services/ocr.web.ts';
 import { translate, parseGoogle, parseMyMemory, clearTranslateCache, chooseRoute, splitForLength } from '../src/services/translate.ts';
@@ -702,6 +703,32 @@ test('quick send: only what has not been sent yet goes, and fillers wait', () =>
   assert.ok(!worthSending(''));
   assert.ok(worthSending('Perfetto'));
   assert.ok(!worthSending('sì'));
+});
+
+test('connection: quality from round trips, nothing lost while down, late lines marked', () => {
+  // quality: the median of recent round trips, so one slow sample does not flip it
+  assert.equal(qualityFrom([], null), 'good');
+  assert.equal(qualityFrom([200, 250, 3000, 180, 220], null), 'good');
+  assert.equal(qualityFrom([900, 1200, 1100], null), 'slow');
+  assert.equal(qualityFrom([2500, 3000, 2800], null), 'weak');
+  // a message that never came back means a weak line, whatever came before
+  assert.equal(qualityFrom([200, 210], 7000), 'weak');
+  assert.equal(qualityFrom([200, 210], 1000), 'good');
+
+  // the outbox keeps order, caps its size, and marks what waited too long
+  let box = [];
+  box = enqueue(box, 'hello', 1000);
+  box = enqueue(box, 'how are you', 1000 + LATE_MS + 5000);
+  const out = drain(box, 1000 + LATE_MS + 6000);
+  assert.deepEqual(out.map((o) => o.item), ['hello', 'how are you']);
+  assert.deepEqual(out.map((o) => o.late), [true, false]);
+  for (let i = 0; i < OUTBOX_MAX + 10; i++) box = enqueue(box, String(i), 0);
+  assert.equal(box.length, OUTBOX_MAX);
+
+  // reconnecting is quicker in a call
+  assert.equal(retryDelay(0, true), 1000);
+  assert.equal(retryDelay(5, true), 3000);
+  assert.equal(retryDelay(5, false), 15000);
 });
 
 test('private mode: a language is private only when speech, translation and voice are all on the phone', () => {

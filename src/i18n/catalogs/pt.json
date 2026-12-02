@@ -696,5 +696,14 @@
 "694":"Sotaques de outros {length} idiomas",
 "695":"Só os idiomas que eu uso",
 "696":"Este telefone ainda não reconhece o sotaque de {accent}, então o padrão é usado. Você pode escolher outro em Configurações → Sotaque.",
-"697":"Sua escolha de sotaque fica só neste telefone. Ela serve apenas para pedir essa variedade ao reconhecimento de fala e à voz, nada mais."
+"697":"Sua escolha de sotaque fica só neste telefone. Ela serve apenas para pedir essa variedade ao reconhecimento de fala e à voz, nada mais.",
+"698":"Conectado · aguardando a outra pessoa",
+"699":"Boa conexão",
+"700":"Reconectando… o que você diz espera e é enviado quando a conexão voltar",
+"701":"Conexão lenta",
+"702":"Talvez a outra pessoa tenha perdido a conexão",
+"703":"Aguardando a conexão…",
+"704":"Conexão fraca",
+"705":"em chamada",
+"706":"online"
 }

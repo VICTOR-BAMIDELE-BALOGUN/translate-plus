@@ -696,5 +696,14 @@
  "Accents for {length} other languages",
  "Only the languages I use",
  "This phone cannot recognise the {accent} accent yet, so the standard one is used. You can pick another in Settings → Accent.",
- "Your accent choice is kept on this phone only. It is used to ask the speech recogniser and the voice for that variety, nothing else."
+ "Your accent choice is kept on this phone only. It is used to ask the speech recogniser and the voice for that variety, nothing else.",
+ "Connected · waiting for the other person",
+ "Good connection",
+ "Reconnecting… what you say waits and is sent when it is back",
+ "Slow connection",
+ "They may have lost their connection",
+ "Waiting for the connection…",
+ "Weak connection",
+ "in call",
+ "online"
 ]

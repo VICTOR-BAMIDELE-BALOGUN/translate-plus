@@ -696,5 +696,14 @@
 "694":"Akzente für {length} weitere Sprachen",
 "695":"Nur die Sprachen, die ich nutze",
 "696":"Dieses Telefon erkennt den Akzent {accent} noch nicht, daher wird der Standard verwendet. Du kannst unter Einstellungen → Akzent einen anderen wählen.",
-"697":"Deine Akzentwahl wird nur auf diesem Telefon gespeichert. Sie dient nur dazu, Spracherkennung und Stimme um diese Variante zu bitten, sonst nichts."
+"697":"Deine Akzentwahl wird nur auf diesem Telefon gespeichert. Sie dient nur dazu, Spracherkennung und Stimme um diese Variante zu bitten, sonst nichts.",
+"698":"Verbunden · warte auf die andere Person",
+"699":"Gute Verbindung",
+"700":"Neue Verbindung wird aufgebaut … was du sagst, wartet und wird gesendet, sobald sie steht",
+"701":"Langsame Verbindung",
+"702":"Die Verbindung der anderen Person ist vielleicht abgebrochen",
+"703":"Warte auf die Verbindung …",
+"704":"Schwache Verbindung",
+"705":"im Anruf",
+"706":"online"
 }

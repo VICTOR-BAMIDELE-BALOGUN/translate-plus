@@ -696,5 +696,14 @@
 "694":"Akcenty dla {length} innych języków",
 "695":"Tylko języki, których używam",
 "696":"Ten telefon nie rozpoznaje jeszcze akcentu {accent}, więc używany jest standardowy. Możesz wybrać inny w Ustawienia → Akcent.",
-"697":"Twój wybór akcentu jest przechowywany tylko na tym telefonie. Służy wyłącznie do poproszenia rozpoznawania mowy i głosu o tę odmianę."
+"697":"Twój wybór akcentu jest przechowywany tylko na tym telefonie. Służy wyłącznie do poproszenia rozpoznawania mowy i głosu o tę odmianę.",
+"698":"Połączono · czekam na drugą osobę",
+"699":"Dobre połączenie",
+"700":"Ponowne łączenie… to, co mówisz, czeka i zostanie wysłane po powrocie",
+"701":"Wolne połączenie",
+"702":"Rozmówca mógł stracić połączenie",
+"703":"Czekam na połączenie…",
+"704":"Słabe połączenie",
+"705":"w rozmowie",
+"706":"online"
 }

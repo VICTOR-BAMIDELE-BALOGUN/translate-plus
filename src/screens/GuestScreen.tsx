@@ -24,7 +24,8 @@ const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', '
 );
 
 // fixes: this line corrects an earlier one; fixedBy: a later line corrected this one
-type Line = { id: string; mine: boolean; original: string; shown: string; lang?: string; fixes?: string; fixedBy?: string };
+// pending: said while the connection was down, waiting to go out
+type Line = { id: string; mine: boolean; original: string; shown: string; lang?: string; fixes?: string; fixedBy?: string; pending?: boolean };
 
 export default function GuestScreen(props: { invite: Invite }) {
   const { invite } = props;
@@ -83,7 +84,8 @@ export default function GuestScreen(props: { invite: Invite }) {
       const out = await translateHeard(wire.text, sourceOf(wire.lang), s.myLang, wire.reg);
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
       await arrivalTone();
-      speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
+      // a line that waited for their connection to come back is shown, not read aloud as news
+      if (!wire.late) speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
       setError(null);
     } catch (e) {
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: wire.text as string } : l)));
@@ -95,7 +97,12 @@ export default function GuestScreen(props: { invite: Invite }) {
 
   useEffect(() => {
     if (!joined) return;
-    const c = new RoomConnection(invite.code, { onStatus: setStatus, onMessage: (m) => receiveRef.current(m) });
+    const c = new RoomConnection(invite.code, {
+      onStatus: setStatus,
+      onMessage: (m) => receiveRef.current(m),
+      onSent: (id) => setLines((prev) => prev.map((l) => (l.id === id ? { ...l, pending: false } : l))),
+    });
+    c.setInCall(true);
     conn.current = c;
     return () => {
       c.send('call-leave');
@@ -115,7 +122,7 @@ export default function GuestScreen(props: { invite: Invite }) {
       return false;
     }
     setError(null);
-    push({ id: wire.id, mine: true, original: clean, shown: clean, lang, fixes });
+    push({ id: wire.id, mine: true, original: clean, shown: clean, lang, fixes, pending: !!conn.current?.isQueued(wire.id) });
     if (fixes) setLines((prev) => prev.map((l) => (l.id === fixes ? { ...l, fixedBy: wire.id } : l)));
     return true;
   };
@@ -173,7 +180,7 @@ export default function GuestScreen(props: { invite: Invite }) {
         <View style={{ flex: 1 }}>
           <Text style={{ color: p.text, fontSize: 17, fontWeight: '800' }}>{invite.name}</Text>
           <Text style={{ color: status === 'online' ? p.ok : p.warm, fontSize: 12 }}>
-            {status === 'online' ? (hostHere ? t('Connected') : t('Connected · waiting for them')) : status === 'connecting' ? t('Connecting…') : t('Offline · retrying')}
+            {status === 'online' ? (hostHere ? t('Connected') : t('Connected · waiting for them')) : status === 'connecting' ? t('Reconnecting… what you say waits and is sent when it is back') : t('Offline · retrying')}
           </Text>
         </View>
         {mic.listening ? <VoiceWave active size={22} style={{ marginVertical: -16, marginHorizontal: -10 }} /> : null}
@@ -208,6 +215,7 @@ export default function GuestScreen(props: { invite: Invite }) {
               style={{ marginBottom: 16, alignItems: item.mine ? 'flex-end' : 'flex-start', opacity: replaced ? 0.5 : 1 }}
             >
               {item.fixes ? <Text style={{ color: p.warm, fontSize: 12, fontWeight: '800' }}>{t('Correction')}</Text> : null}
+              {item.pending ? <Text style={{ color: p.sub, fontSize: 12 }}>⏳ {t('Waiting for the connection…')}</Text> : null}
               <Text style={{ color: item.mine ? p.accent : p.text, fontSize: 22, lineHeight: 30, fontWeight: '600', textDecorationLine: replaced ? 'line-through' : 'none', borderBottomWidth: fixing?.id === item.id ? 2 : 0, borderColor: p.warm }}>{item.shown}</Text>
               {replaced ? <Text style={{ color: p.sub, fontSize: 12 }}>{t('Replaced by a correction')}</Text> : null}
               {!item.mine && s.showOriginal && item.shown !== item.original ? (

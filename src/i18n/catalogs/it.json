@@ -696,5 +696,14 @@
 "694":"Accenti per altre {length} lingue",
 "695":"Solo le lingue che uso",
 "696":"Questo telefono non riconosce ancora l’accento {accent}, quindi si usa quello standard. Puoi sceglierne un altro in Impostazioni → Accento.",
-"697":"La scelta dell’accento resta solo su questo telefono. Serve soltanto a chiedere quella varietà al riconoscimento vocale e alla voce, nient’altro."
+"697":"La scelta dell’accento resta solo su questo telefono. Serve soltanto a chiedere quella varietà al riconoscimento vocale e alla voce, nient’altro.",
+"698":"Connesso · in attesa dell’altra persona",
+"699":"Connessione buona",
+"700":"Riconnessione… quello che dici aspetta e parte appena torna",
+"701":"Connessione lenta",
+"702":"Forse ha perso la connessione",
+"703":"In attesa della connessione…",
+"704":"Connessione debole",
+"705":"in chiamata",
+"706":"online"
 }

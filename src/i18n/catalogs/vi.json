@@ -696,5 +696,14 @@
 "694":"Giọng của {length} ngôn ngữ khác",
 "695":"Chỉ các ngôn ngữ tôi dùng",
 "696":"Điện thoại này chưa nhận dạng được giọng {accent}, nên giọng chuẩn được dùng. Bạn có thể chọn giọng khác trong Cài đặt → Giọng.",
-"697":"Lựa chọn giọng của bạn chỉ được lưu trên điện thoại này. Nó chỉ dùng để yêu cầu bộ nhận dạng giọng nói và giọng đọc dùng biến thể đó, không gì khác."
+"697":"Lựa chọn giọng của bạn chỉ được lưu trên điện thoại này. Nó chỉ dùng để yêu cầu bộ nhận dạng giọng nói và giọng đọc dùng biến thể đó, không gì khác.",
+"698":"Đã kết nối · đang chờ người kia",
+"699":"Kết nối tốt",
+"700":"Đang kết nối lại… những gì bạn nói sẽ chờ và được gửi khi có kết nối",
+"701":"Kết nối chậm",
+"702":"Có thể họ đã mất kết nối",
+"703":"Đang chờ kết nối…",
+"704":"Kết nối yếu",
+"705":"đang gọi",
+"706":"trực tuyến"
 }

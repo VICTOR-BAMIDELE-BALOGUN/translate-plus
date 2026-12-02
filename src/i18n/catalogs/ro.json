@@ -696,5 +696,14 @@
 "694":"Accente pentru alte {length} limbi",
 "695":"Doar limbile pe care le folosesc",
 "696":"Acest telefon nu recunoaște încă accentul {accent}, așa că se folosește cel standard. Poți alege altul în Setări → Accent.",
-"697":"Alegerea accentului rămâne doar pe acest telefon. Este folosită doar pentru a cere acea variantă recunoașterii vocale și vocii, nimic altceva."
+"697":"Alegerea accentului rămâne doar pe acest telefon. Este folosită doar pentru a cere acea variantă recunoașterii vocale și vocii, nimic altceva.",
+"698":"Conectat · se așteaptă cealaltă persoană",
+"699":"Conexiune bună",
+"700":"Reconectare… ce spui așteaptă și se trimite când revine",
+"701":"Conexiune lentă",
+"702":"Poate și-a pierdut conexiunea",
+"703":"Se așteaptă conexiunea…",
+"704":"Conexiune slabă",
+"705":"în apel",
+"706":"online"
 }

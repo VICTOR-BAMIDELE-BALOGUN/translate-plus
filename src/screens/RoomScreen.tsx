@@ -2,7 +2,8 @@
 // In a call each phone turns speech into text, sends the text (tiny, so it is fast even
 // on weak data) and the other phone translates it and speaks it aloud.
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, FlatList, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { PEER_SILENT_MS, type Quality } from '../services/connection';
 import * as Clipboard from 'expo-clipboard';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Btn, ErrorText, styles } from '../components/ui';
@@ -44,6 +45,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const { messages, settings } = useStore();
   const list = messages[room.code] ?? [];
   const [status, setStatus] = useState<RoomStatus>('connecting');
+  const [quality, setQuality] = useState<Quality>('good');
+  // re-renders the connection line every few seconds during a call, so a silent peer shows
+  const [, setTick] = useState(0);
   const [peers, setPeers] = useState<Record<string, { name: string; seen: number; inCall: boolean }>>({});
   const [text, setText] = useState('');
   const [inCall, setInCall] = useState(false);
@@ -120,7 +124,8 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       await arrivalTone();
       // speak calls only while I am in the call myself, and only if translating it was quick
       // enough that the phrase is still relevant; a correction says so first
-      if (wire.kind === 'call' && inCallRef.current && Date.now() - arrived < 20000) speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
+      // a line that waited for their connection to come back is shown, not read aloud as news
+      if (wire.kind === 'call' && !wire.late && inCallRef.current && Date.now() - arrived < 20000) speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : t('Translation failed'));
       if (wire.kind === 'call' && inCallRef.current) setError(t('Could not translate what they said. Check your connection.'));
@@ -130,9 +135,18 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   receiveRef.current = receive;
 
   useEffect(() => {
-    const c = new RoomConnection(room.code, { onStatus: setStatus, onMessage: (m) => receiveRef.current(m) });
+    const c = new RoomConnection(room.code, {
+      onStatus: setStatus,
+      onMessage: (m) => receiveRef.current(m),
+      onQuality: setQuality,
+      // something said while the line was down has now gone out
+      onSent: (id) => patchMessage(room.code, id, { pending: false }),
+    });
     conn.current = c;
+    // back in the app after the network changed: reconnect now rather than at the next retry
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && c.retryNow());
     return () => {
+      sub.remove();
       if (inCallRef.current) c.send('call-leave');
       c.close();
       conn.current = null;
@@ -151,7 +165,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       return false;
     }
     setError(null);
-    addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind, text: clean, lang: wire.lang ?? '', ts: wire.ts, mine: true, fixes });
+    // while the connection is down it waits, and goes out by itself when it is back
+    const pending = !!conn.current?.isQueued(wire.id);
+    addMessage(room.code, { id: wire.id, from: wire.from, name: wire.name, kind, text: clean, lang: wire.lang ?? '', ts: wire.ts, mine: true, fixes, pending });
     if (fixes) patchMessage(room.code, fixes, { fixedBy: wire.id });
     // what they get, and what it means back in my language, under my bubble
     const s = getSettings();
@@ -237,6 +253,14 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     activateKeepAwakeAsync('tplus-call').catch(() => {});
   };
 
+  // in a call: quicker reconnection, more frequent signs of life, and a connection line that stays current
+  useEffect(() => {
+    conn.current?.setInCall(inCall);
+    if (!inCall) return;
+    const timer = setInterval(() => setTick((n) => n + 1), 3000);
+    return () => clearInterval(timer);
+  }, [inCall]);
+
   // a call started before the connection was up: tell the other side once it is
   useEffect(() => {
     if (status === 'online' && inCallRef.current) conn.current?.send('call-join');
@@ -264,14 +288,20 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const now = Date.now();
   const online = Object.values(peers).filter((x) => now - x.seen < 70000);
   const peerInCall = online.some((x) => x.inCall);
+  // in a call they say they are there every few seconds: this long without a sign, they dropped
+  const peerSilent = inCall && peerInCall && online.every((x) => !x.inCall || now - x.seen > PEER_SILENT_MS);
+  const qualityText = quality === 'good' ? t('Good connection') : quality === 'slow' ? t('Slow connection') : t('Weak connection');
   const statusText =
     status === 'online'
-      ? online.length
-        ? `${online.map((x) => x.name).join(', ')} online${peerInCall ? ' · in call' : ''}`
-        : 'Connected · waiting for the other person'
+      ? peerSilent
+        ? t('They may have lost their connection')
+        : online.length
+        ? `${online.map((x) => x.name).join(', ')} · ${peerInCall ? t('in call') : t('online')} · ${qualityText}`
+        : `${t('Connected · waiting for the other person')} · ${qualityText}`
       : status === 'connecting'
-      ? 'Connecting…'
-      : 'Offline · retrying';
+      ? t('Reconnecting… what you say waits and is sent when it is back')
+      : t('Offline · retrying');
+  const statusColor = status !== 'online' || peerSilent || quality === 'weak' ? p.warm : quality === 'slow' ? p.sub : p.ok;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
@@ -292,7 +322,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
         <Btn small kind="ghost" label={t('‹ Back')} onPress={props.onBack} />
         <View style={{ flex: 1 }}>
           <Text numberOfLines={1} style={{ color: p.text, fontSize: 17, fontWeight: '800' }}>{room.name}</Text>
-          <Text numberOfLines={1} style={{ color: status === 'online' ? p.ok : p.warm, fontSize: 12 }}>{statusText}</Text>
+          <Text numberOfLines={2} style={{ color: statusColor, fontSize: 12 }}>{statusText}</Text>
         </View>
         {list.length ? <Btn small kind="ghost" label={t('Recap')} onPress={() => setRecapOpen(true)} /> : null}
         <Btn small kind="ghost" label={t('Invite')} onPress={() => setInviting(true)} />
@@ -386,6 +416,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
                 <Text selectable={!canFix} style={{ color: item.mine ? p.accentText : p.text, fontSize: 16, lineHeight: 22, textDecorationLine: replaced ? 'line-through' : 'none' }}>{main}</Text>
                 {replaced ? (
                   <Text style={{ color: item.mine ? p.accentText : p.sub, fontSize: 11, marginTop: 2 }}>{t('Replaced by a correction')}</Text>
+                ) : null}
+                {item.mine && item.pending ? (
+                  <Text style={{ color: p.accentText, fontSize: 11, marginTop: 2, opacity: 0.85 }}>⏳ {t('Waiting for the connection…')}</Text>
                 ) : null}
                 {showOrig ? <Text selectable style={{ color: p.sub, fontSize: 13, marginTop: 4 }}>{item.text}</Text> : null}
                 {item.mine && settings.showHeard && item.heard ? (

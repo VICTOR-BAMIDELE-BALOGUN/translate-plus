@@ -1,0 +1,101 @@
+# Plan: translated video chat (subtitles, translated audio, cloned voice)
+
+Goal: two people see and hear each other on video, each in their own language, with a choice of
+**translated subtitles**, **translated audio**, or both, and the option of hearing the translation
+in **the speaker's own (cloned) voice**. Works app-to-app and app-to-browser (call link), like today's calls.
+
+## How it fits what exists
+
+Today a call is **text over an encrypted relay**: each phone recognises its own user's speech, sends
+the words (end-to-end encrypted) through the MQTT relay, and the other side translates, shows and
+speaks them. Video adds a **media connection** next to that; translation keeps working the same way.
+
+```
+ Phone A                                                        Phone B / browser
+ camera + mic ──── WebRTC (peer to peer, DTLS-SRTP encrypted) ──── video + original voice
+ mic ─▶ speech recognition ─▶ words ─▶ encrypted relay (today's) ─▶ translate ─▶ subtitles
+                                                                          └─▶ translated voice
+ (cloned voice: A translates + synthesises in A's voice, sends the clip) ─▶ play, original ducked
+```
+
+- **WebRTC** for video and audio: peer to peer, encrypted, free when phones can reach each other.
+- **Signalling** (offer/answer/ICE) goes over the existing encrypted room channel: no new server for it.
+- **STUN** to find the route; **TURN** relay for the ~15–20% of networks where peer to peer fails
+  (mobile carriers, offices). TURN carries encrypted media it cannot read.
+- **Subtitles and translated voice** reuse the call pipeline already built: lookahead, "They hear /
+  Means", corrections, the arrival tone, summaries, AI translation with context.
+
+## The hard parts (do these first)
+
+1. **One microphone, two users of it.** WebRTC sends the microphone to the other person while speech
+   recognition also needs it; on Android two captures at once often leaves one with silence. Options,
+   in order of preference:
+   - feed the recogniser from WebRTC's own audio (the app already feeds the recogniser itself in
+     "Never pause" mode, through the patched speech module; extend that to take WebRTC's frames);
+   - on-device recognition from an audio stream (Android 13+ `EXTRA_AUDIO_SOURCE`);
+   - recognition on the server from the audio (cost, and audio leaves the phone: privacy impact).
+2. **Echo and ducking.** When the translated voice plays, the other side's original voice must drop
+   to ~20% and the translated voice must not leak back into the microphone. WebRTC's echo
+   cancellation handles audio it plays itself, so the translated voice should be played *through*
+   WebRTC's audio path (a local audio track), not a separate player.
+3. **Latency of the cloned voice.** Speech end → translation → synthesis → playback is about
+   1.5–3 s. Subtitles appear first (≈0.5–1 s, already translated ahead), the voice follows.
+
+## Phases
+
+| Phase | What ships | Effort |
+|---|---|---|
+| **0. Spikes** | Dev build with `react-native-webrtc`; a 1:1 video call between two phones and phone↔browser; prove recognition works while WebRTC uses the mic (option 1 above); measure CPU, heat, battery | 1 week |
+| **1. Video call** | Start video from a call or the Calls tab; guest page gets video; camera on/off, front/back switch, mute; picture-in-picture of yourself; reconnect after network changes (re-ICE); audio-only fallback on weak connections (reuses the connection indicator) | 2 weeks |
+| **2. Translated subtitles** | Subtitles over the video in your language, live (translated ahead) then final; optional original text below; size and position settings; works in landscape | 1 week |
+| **3. Translated audio** | Choice per person: *Subtitles*, *Translated voice*, or *Both*; original voice ducked while the translation plays; native-speaker or phone voice | 1–2 weeks |
+| **4. Cloned voice** | "Speak in my voice": the speaker's phone translates into the listener's language and synthesises with the speaker's cloned voice, sending the clip; the listener can turn it off; falls back to the native voice when it is slow or fails | 2 weeks |
+| **5. Compliance, polish, tests** | Privacy policy, Play Data safety (camera, video), DPIA, consent screens; tests on 3–4 low-end Android phones; battery and data-saving modes | 1 week |
+
+About 8–9 weeks for one developer. Group video (3+ people) is a later phase: it needs a media server
+(SFU, e.g. LiveKit or mediasoup), and its own pricing.
+
+## Voice cloning: the decision to make
+
+Who owns the cloned voice and pays for its speech?
+- **A. The user's own Fish Audio key (as today).** No cost to you; fiddly for users; only the speaker's
+  phone can synthesise, so synthesis must happen on the speaker's side (as in the diagram).
+- **B. Global Gain Digital's account, through your server (recommended for the paid tier).** One tap for
+  users, included in Pro; you pay per character; the voice model belongs to your account, so consent,
+  deletion and the DPIA matter more. The server endpoint is small (like `/translate`).
+
+Either way: only the user's **own** voice, explicit consent before recording (already in the app),
+deletion removes the model, and the listener always sees a "cloned voice" label.
+
+## Privacy (GDPR / NDPA)
+
+- Video and voice are personal data; media stays **peer to peer and encrypted** (TURN cannot read it).
+  No recording, no storage of video or audio anywhere.
+- Speech is recognised as today (on the phone in Private mode, where Private mode then also uses the
+  phone voice only and no cloning).
+- A cloned voice is sensitive: explicit consent, a visible label to the listener, deletion at any time,
+  and a **DPIA** before launch. Under the NDPA, treat it as sensitive processing and record the consent.
+- Update the privacy policy (camera, video, TURN provider, voice synthesis provider), the Data safety
+  form, and the checklist before release.
+
+## Costs per call hour (estimates, to check against real prices)
+
+| Item | When | Estimate |
+|---|---|---|
+| WebRTC peer to peer | most calls | $0 |
+| TURN relay | ~15–20% of calls, ~0.5–1 GB/hour of video | ~$0.05–0.10 per relayed hour (e.g. Cloudflare TURN), or a small self-hosted coturn server |
+| Translation | as today | free engine, or ~$0.09 with Haiku |
+| Native-speaker voice | translated audio on | official Google TTS ~$0.14–0.58 |
+| Cloned voice | option B | depends on Fish Audio's per-character price; budget ~$0.50–1.50 per hour of speech |
+
+Suggested packaging: video with subtitles in **Plus**; translated audio and cloned voice in **Pro**.
+
+## Decisions needed from you
+1. Cloned voice: option A (user's own key) or B (your account, included in Pro)?
+2. TURN: managed (Cloudflare / Twilio) or a self-hosted coturn on your server?
+3. Group video in the first release, or 1:1 only (recommended)?
+4. Should the guest web page also offer translated voice and cloned voice, or subtitles only at first?
+
+## First step
+Phase 0, one week: a development build with WebRTC and a proof that speech recognition keeps working
+while the camera call uses the microphone. Everything else depends on that answer.

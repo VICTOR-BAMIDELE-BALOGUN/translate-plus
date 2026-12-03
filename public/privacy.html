@@ -13,99 +13,143 @@
   p, li { color: var(--text); } .sub { color: var(--sub); font-size: 14px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
   th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
-  a { color: var(--accent); } .fill { background: #fff3c4; color: #5c4400; padding: 0 4px; border-radius: 4px; }
+  a { color: var(--accent); }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
 </style>
 </head>
 <body>
 <main>
 <h1>Privacy policy</h1>
-<p class="sub">Translate+ · last updated 2 December 2026</p>
+<p class="sub">Translate+ · last updated 3 December 2026</p>
 
-<p>Translate+ translates calls, conversations, text and photos. It is built so that your conversations
-stay with you: there are no accounts, no advertising and no tracking, and your chats, history and
-settings are stored only on your phone.</p>
+<div class="box">
+<p><b>In short.</b> Translate+ has no accounts, no advertising, no analytics and no tracking. Your chats,
+history and settings stay on your phone. To recognise, translate and speak what is said, words pass
+through the services named below, under their own privacy policies; Translate+ keeps no copy. Call messages are
+end-to-end encrypted. You can delete everything yourself with <b>Settings &gt; Data &gt; Reset app</b>,
+and export it with <b>Export my data</b>.</p>
+</div>
 
-<h2>Who is responsible</h2>
-<p>The data controller is <span class="fill">[your full name or company name]</span>,
-<span class="fill">[postal address]</span>. Contact for anything about your data:
-<span class="fill">[contact email]</span>.</p>
+<p>This policy explains how Translate+ handles personal data under the EU General Data Protection
+Regulation (GDPR), the Italian Personal Data Protection Code, the Nigeria Data Protection Act 2023
+(NDPA) and the Nigeria Data Protection Regulation (NDPR) as far as it still applies, and the
+Nigeria Data Protection Commission's implementation directive.</p>
 
-<h2>What is processed, why, and by whom</h2>
+<h2>1. Who is responsible</h2>
+<p>The data controller is <b>Global Gain Digital</b>, operating in Italy and Nigeria.
+Contact for anything about your data, including exercising your rights:
+<a href="mailto:hello@globalgaindigital.com">hello@globalgaindigital.com</a>.</p>
+<p>Global Gain Digital has not appointed a data protection officer, as the processing described here
+does not currently require one; all privacy questions go to the address above and are answered by
+the person responsible for data protection.</p>
+
+<h2>2. What is processed, why, and on what legal basis</h2>
 <table>
-  <tr><th>Data</th><th>Purpose</th><th>Where it goes</th><th>Legal basis (GDPR)</th></tr>
+  <tr><th>Data</th><th>Purpose</th><th>Where it goes</th><th>Legal basis (GDPR Art. 6 / NDPA s. 25)</th></tr>
   <tr><td>Your speech (audio)</td><td>Turning speech into text</td>
       <td>Your phone's speech recogniser (on Android, provided by Google). In <b>Private mode</b> it is recognised on the phone and does not leave it (Android 13 or newer).</td>
-      <td>Performing the service you ask for (Art. 6(1)(b))</td></tr>
+      <td>Performing the service you ask for (contract)</td></tr>
   <tr><td>Text you say, type or photograph</td><td>Translating it</td>
-      <td>Google Translate or MyMemory (free engine); with premium translation, Anthropic (Claude) through the Translate+ server; with offline languages or Private mode, the phone only (Google ML Kit, on the device).</td>
-      <td>Art. 6(1)(b)</td></tr>
+      <td>Google Translate or MyMemory (free engine); with AI translation, Anthropic (Claude) through the Translate+ server; with offline languages or Private mode, the phone only.</td>
+      <td>Contract</td></tr>
   <tr><td>Translations to be read aloud</td><td>Speaking them</td>
-      <td>Your phone's own voice; or Google's online voice ("native speaker"); or Fish Audio if you choose a cloned voice. In Private mode, only the phone's voice.</td>
-      <td>Art. 6(1)(b)</td></tr>
-  <tr><td>Call and chat messages</td><td>Delivering them to the person you talk to</td>
+      <td>Your phone's own voice; Google's online voice ("native speaker"); or Fish Audio if you choose a cloned voice. In Private mode, only the phone's voice.</td>
+      <td>Contract</td></tr>
+  <tr><td>Call and chat messages, and the display name you set</td><td>Delivering them to the person you talk to</td>
       <td>A relay server passes them on. They are end-to-end encrypted with the code in your call link: the relay cannot read them and stores nothing.</td>
-      <td>Art. 6(1)(b)</td></tr>
+      <td>Contract</td></tr>
   <tr><td>A recording of your own voice</td><td>Making a cloned voice, only if you choose to</td>
-      <td>Fish Audio, using your own Fish Audio account and key. You can delete the voice in Settings, which also deletes it from Fish Audio.</td>
-      <td>Your consent (Art. 6(1)(a)); you can withdraw it at any time by deleting the voice</td></tr>
+      <td>Fish Audio, through your own Fish Audio account and key. Delete the voice in Settings to delete it there too.</td>
+      <td>Your explicit consent, given in the app before recording; withdraw it any time by deleting the voice</td></tr>
   <tr><td>Crash reports (error, place in the code, app version, platform)</td><td>Fixing faults</td>
-      <td>The Translate+ server, only if you turn on "Send crash reports". No conversation text, no names; quoted text, emails and numbers are removed from error messages. Deleted after 30 days.</td>
-      <td>Your consent (Art. 6(1)(a)); turn it off in Settings &gt; Data</td></tr>
+      <td>The Translate+ server, only if you turn on "Send crash reports". No conversation text or names; quoted text, emails and numbers are removed. Deleted after 30 days.</td>
+      <td>Your consent; turn it off any time in Settings &gt; Data</td></tr>
   <tr><td>Your accent and other settings</td><td>Recognising your speech in the right variety and remembering your choices</td>
-      <td>Stored on your phone only. The accent is only passed to the speech recogniser and voice as a language code (such as en-NG).</td>
-      <td>Art. 6(1)(b)</td></tr>
-  <tr><td>Your IP address</td><td>Connecting you, and preventing abuse (rate limits)</td>
-      <td>The services above see it when they connect; the Translate+ server keeps it in memory for one minute and does not log it with any content.</td>
-      <td>Legitimate interest in a secure service (Art. 6(1)(f))</td></tr>
+      <td>On your phone only. The accent is passed to the recogniser and voice only as a language code (such as en-NG).</td>
+      <td>Contract</td></tr>
+  <tr><td>Your IP address</td><td>Connecting you, and protecting the service from abuse (rate limits)</td>
+      <td>Seen by the services above when they connect; the Translate+ server holds it in memory for one minute and does not log it with any content.</td>
+      <td>Legitimate interest in a secure, working service, which does not override your rights because nothing is kept</td></tr>
 </table>
+<p>Giving this data is not required by law. Speech recognition needs the microphone; you can type
+instead. Without a network connection, only offline languages and Private mode work.</p>
 
-<h2>What is not done</h2>
+<h2>3. What is not done</h2>
 <ul>
-  <li>No accounts, no advertising, no analytics, no selling or sharing of data for marketing.</li>
-  <li>Translate+ keeps no copy of your conversations on any server.</li>
-  <li>No automated decisions with legal or similar effects about you.</li>
+  <li>No accounts, advertising, analytics, profiling, or selling or sharing of data for marketing.</li>
+  <li>No copy of your conversations is kept on any Translate+ server.</li>
+  <li>No decisions are made about you by automated means that have legal or similarly significant effects.</li>
+  <li>Your voice is never used to identify you. A cloned voice is made only from a recording you choose to give, and only to speak for you.</li>
 </ul>
 
-<h2>Services that process data for Translate+</h2>
-<ul>
-  <li><b>Google</b> (speech recognition, translation, voices, offline translation models): <a href="https://policies.google.com/privacy">policies.google.com/privacy</a></li>
-  <li><b>Anthropic</b> (premium translation, Claude): processes the text of a call line and recent lines for context, as a processor, under its data processing agreement; it does not use API data to train its models by default. <a href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</a></li>
-  <li><b>MyMemory / Translated</b> (backup translation engine): <a href="https://mymemory.translated.net">mymemory.translated.net</a></li>
-  <li><b>Fish Audio</b> (cloned voice, only if you use it): <a href="https://fish.audio">fish.audio</a></li>
-  <li><b>Hosting</b> of the Translate+ server and web app: <span class="fill">[hosting provider, e.g. Fly.io]</span> and GitHub Pages.</li>
-</ul>
-<p>Some of these providers are outside the European Economic Area (mainly the United States).
-Transfers rely on the EU Commission's adequacy decision for the EU–US Data Privacy Framework where
-the provider is certified, or on Standard Contractual Clauses.</p>
+<h2>4. Storage on your device</h2>
+<p>The app keeps your chats, history, saved phrases, courses and settings in its own storage on your
+phone. The web page the person you call opens stores its language choice and settings in the browser's
+local storage, and caches its own files so it loads quickly. These are strictly necessary for the
+service you asked for; there are no tracking cookies.</p>
 
-<h2>How long data is kept</h2>
+<h2>5. Services that process data for Translate+</h2>
 <ul>
-  <li>On your phone: until you delete it (Clear translation history, delete a conversation, or Reset app).</li>
-  <li>On the Translate+ server: call messages are not kept at all; translation text is discarded as soon as the translation is returned; crash reports for 30 days.</li>
-  <li>At the providers above: according to their own policies; Translate+ asks for the shortest retention available.</li>
+  <li><b>Google</b> (speech recognition, translation, voices, offline translation models) — <a href="https://policies.google.com/privacy">policies.google.com/privacy</a></li>
+  <li><b>Anthropic</b> (AI translation, Claude): processes a call line and the last few lines for context, as a processor under its data processing agreement, and does not train its models on this data by default — <a href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</a></li>
+  <li><b>MyMemory / Translated</b> (backup translation engine) — <a href="https://mymemory.translated.net">mymemory.translated.net</a></li>
+  <li><b>Fish Audio</b> (cloned voice, only if you use it) — <a href="https://fish.audio">fish.audio</a></li>
+  <li><b>EMQX public relay</b> (call relay until the Translate+ server runs): sees only encrypted messages and a random room code.</li>
+  <li><b>Hosting</b>: the web app is published on GitHub Pages (GitHub, Inc.). The Translate+ server is not running yet; its hosting provider will be named here before it is.</li>
 </ul>
 
-<h2>Your rights</h2>
-<p>You can ask for access to your data, correction, deletion, restriction, portability, and object
-to processing based on legitimate interest; where processing is based on consent you can withdraw it
-at any time. Because Translate+ stores your data only on your phone, you can delete all of it yourself
-with <b>Settings &gt; Data &gt; Reset app</b>. For anything else, write to
-<span class="fill">[contact email]</span>; we answer within one month.</p>
-<p>You also have the right to complain to a data protection authority, in particular in the EU country
-where you live or work, or <span class="fill">[the authority for the controller's country]</span>.</p>
+<h2>6. Transfers outside Italy, the EU and Nigeria</h2>
+<p>Some of these providers process data outside the European Economic Area and Nigeria, mainly in the
+United States. For the EU, transfers rely on the EU–US Data Privacy Framework where the provider is
+certified, or on the European Commission's Standard Contractual Clauses. For Nigeria, transfers rely
+on the safeguards the NDPA allows for cross-border transfers (Part VIII): contractual clauses and the
+provider's own protection measures, and, where you choose a service that needs it, your consent after
+being told the risks. Ask us for a copy of the safeguards at the address above.</p>
 
-<h2>The person you call</h2>
-<p>When you share a call link, the other person uses the Translate+ web page in their browser. The
-same rules apply to them: their speech is recognised by their browser, their messages are end-to-end
-encrypted through the relay, and translation works as described above. Please tell them you are using
-a translation app; the built-in "Introduce me" reply does this for you.</p>
+<h2>7. How long data is kept</h2>
+<ul>
+  <li>On your phone: until you delete it (delete a conversation, Clear translation history, or Reset app).</li>
+  <li>On the Translate+ server: call messages are not kept at all; translation text is discarded as soon as the translation is returned; crash reports for 30 days; IP addresses for one minute, in memory only.</li>
+  <li>At the providers above: according to their own policies; we choose the shortest retention they offer.</li>
+</ul>
 
-<h2>Children</h2>
-<p>Translate+ is not intended for children under 16 without a parent's consent.</p>
+<h2>8. Security</h2>
+<p>Connections are encrypted (HTTPS / WSS) and call messages are also end-to-end encrypted with a key
+that never leaves the two phones (the code in the call link). Data is minimised: servers receive only
+what each feature needs and keep nothing they do not have to. If a personal data breach ever affects you,
+we will notify the authorities within 72 hours where the law requires it, and tell you without undue
+delay when it is likely to put you at high risk.</p>
 
-<h2>Changes</h2>
+<h2>9. Your rights</h2>
+<p>Under the GDPR and the NDPA you can ask for <b>access</b> to your data, <b>correction</b>,
+<b>deletion</b>, <b>restriction</b> of processing, <b>portability</b>, and <b>object</b> to processing
+based on legitimate interest. Where processing is based on consent you can <b>withdraw</b> it at any
+time, without affecting what was done before.</p>
+<ul>
+  <li>Because your data stays on your phone, you can do most of this yourself: <b>Settings &gt; Data &gt; Export my data</b> gives you a copy of everything, and <b>Reset app</b> deletes everything.</li>
+  <li>For anything else, write to <a href="mailto:hello@globalgaindigital.com">hello@globalgaindigital.com</a>. We answer within one month (GDPR) and within the time the NDPA sets; we may ask you to confirm who you are.</li>
+</ul>
+<p>You also have the right to complain to a data protection authority:</p>
+<ul>
+  <li>in the EU: the authority where you live or work, or the Italian <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>;</li>
+  <li>in Nigeria: the <a href="https://ndpc.gov.ng">Nigeria Data Protection Commission (NDPC)</a>.</li>
+</ul>
+
+<h2>10. The person you call</h2>
+<p>When you share a call link, the other person uses the Translate+ web page in their browser. The page
+tells them, before they join, that it is a translated call and links to this policy. Their speech is
+recognised by their browser, messages are end-to-end encrypted through the relay, and translation works
+as described above. Please tell people you are using a translation app; the built-in "Introduce me"
+reply does this for you.</p>
+
+<h2>11. Children</h2>
+<p>Translate+ is not intended for children. In Italy, children under 14 may use it only with a parent's
+consent; in Nigeria, where the law treats everyone under 18 as a child, only with a parent's or
+guardian's consent.</p>
+
+<h2>12. Changes</h2>
 <p>If this policy changes, the new version is published here with a new date, and important changes
-are shown in the app.</p>
+are shown in the app before they apply.</p>
 </main>
 </body>
 </html>

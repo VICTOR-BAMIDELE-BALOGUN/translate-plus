@@ -733,5 +733,11 @@
 "731":"Na primeira vez, cerca de 160 frases do dia a dia são traduzidas para este idioma e guardadas no seu telefone.",
 "732":"Tentar de novo",
 "733":"Digite uma palavra ou frase em {mine}. Você a vê em {theirs}, com outras palavras para isso e frases que a usam. Salve qualquer uma na sua lista com ☆.",
-"734":"{length} para praticar"
+"734":"{length} para praticar",
+"735":"Exportar meus dados",
+"736":"Concordo em criar uma voz a partir da minha gravação",
+"737":"Esta é a minha própria voz. Concordo que a gravação seja enviada à Fish Audio, pela minha conta Fish Audio, para criar uma voz que fale por mim. Posso retirar o consentimento a qualquer momento apagando a voz.",
+"738":"O Translate+ é operado pela Global Gain Digital. Suas conversas e configurações ficam neste telefone. Para reconhecer, traduzir e falar, o que é dito passa pelo Google e outros serviços, conforme as políticas de privacidade deles; o Translate+ não guarda cópia, e as mensagens das chamadas são criptografadas de ponta a ponta. O modo privado mantém tudo no telefone. Você pode exportar ou apagar seus dados em Configurações > Dados.",
+"739":"O que você diz é reconhecido pelo seu navegador e traduzido por serviços online conforme as políticas de privacidade deles; o Translate+ não guarda cópia. O Translate+ é operado pela Global Gain Digital.",
+"740":"Sua privacidade"
 }

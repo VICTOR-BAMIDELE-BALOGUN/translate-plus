@@ -733,5 +733,11 @@
 "731":"Za pierwszym razem około 160 codziennych zwrotów jest tłumaczonych na ten język i zapisywanych na telefonie.",
 "732":"Spróbuj ponownie",
 "733":"Wpisz słowo lub wyrażenie: {mine}. Dostaniesz je w języku: {theirs}, inne słowa na to i zdania, które go używają. Zapisz dowolne na liście przez ☆.",
-"734":"{length} do ćwiczenia"
+"734":"{length} do ćwiczenia",
+"735":"Eksportuj moje dane",
+"736":"Zgadzam się na stworzenie głosu z mojego nagrania",
+"737":"To mój własny głos. Zgadzam się, aby nagranie zostało wysłane do Fish Audio przez moje konto Fish Audio w celu stworzenia głosu, który mówi za mnie. Mogę w każdej chwili wycofać zgodę, usuwając głos.",
+"738":"Translate+ prowadzi Global Gain Digital. Twoje czaty i ustawienia zostają na tym telefonie. Do rozpoznawania, tłumaczenia i odczytywania to, co zostało powiedziane, przechodzi przez Google i inne usługi zgodnie z ich własnymi politykami prywatności; Translate+ nie przechowuje kopii, a wiadomości z rozmów są szyfrowane end-to-end. Tryb prywatny zatrzymuje wszystko na telefonie. Dane możesz wyeksportować lub usunąć w Ustawienia > Dane.",
+"739":"To, co mówisz, rozpoznaje twoja przeglądarka, a tłumaczą usługi online zgodnie z własnymi politykami prywatności; Translate+ nie przechowuje kopii. Translate+ prowadzi Global Gain Digital.",
+"740":"Twoja prywatność"
 }

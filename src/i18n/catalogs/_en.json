@@ -733,5 +733,11 @@
  "The first time, about 160 everyday phrases are translated into this language and kept on your phone.",
  "Try again",
  "Type a word or phrase in {mine}. You get it in {theirs}, other words for it, and sentences that use it. Save any of them to your list with ☆.",
- "{length} to practise"
+ "{length} to practise",
+ "Export my data",
+ "I agree to make a voice from my recording",
+ "This is my own voice. I agree that the recording is sent to Fish Audio, through my Fish Audio account, to make a voice that speaks for me. I can withdraw at any time by deleting the voice.",
+ "Translate+ is run by Global Gain Digital. Your chats and settings stay on this phone. To recognise, translate and speak, what is said passes through Google and other services under their own privacy policies; Translate+ keeps no copy, and call messages are end-to-end encrypted. Private mode keeps everything on the phone. You can export or delete your data in Settings > Data.",
+ "What you say is recognised by your browser and translated by online services under their own privacy policies; Translate+ keeps no copy. Translate+ is run by Global Gain Digital.",
+ "Your privacy"
 ]

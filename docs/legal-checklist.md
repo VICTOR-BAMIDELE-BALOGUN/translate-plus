@@ -1,47 +1,60 @@
-# Legal and GDPR checklist before charging money
+# Privacy and legal checklist (GDPR, Italy, NDPA / NDPR Nigeria)
 
-The privacy policy and terms are published with the web app:
-`https://victor-bamidele-balogun.github.io/translate-plus/privacy.html` and `…/terms.html`
-(source: `public/privacy.html`, `public/terms.html`). The app links to both from Settings > Data.
+Controller: **Global Gain Digital** (Italy and Nigeria) · contact: hello@globalgaindigital.com
 
-## Fill in before publishing (yellow boxes in both pages)
-- Controller: your full legal name or company name, and postal address.
-- Contact email for data requests.
-- The data protection authority for your country.
-- Hosting provider of the server (e.g. Fly.io), once chosen.
-- Governing law (country) in the terms.
+Published with the web app (source in `public/`):
+- Privacy policy: https://victor-bamidele-balogun.github.io/translate-plus/privacy.html
+- Terms of use: https://victor-bamidele-balogun.github.io/translate-plus/terms.html
 
-## Contracts to sign
-- **Anthropic data processing agreement (DPA)** before premium translation goes live
-  (Console > settings / legal). It covers processing on your behalf and transfers outside the EU.
-- **Hosting provider DPA** (Fly.io and most hosts offer one to accept online).
-- Google Cloud terms + DPA if you move to the official Google Translation / Text-to-Speech APIs.
+## What the app already does
+| Requirement | GDPR | NDPA 2023 | In the app |
+|---|---|---|---|
+| Information at collection | Art. 13 | s. 27 | One-time "Your privacy" notice on first open; notice and policy link on the guest join page; policy and terms in Settings > Data |
+| Lawful basis | Art. 6 | s. 25 | Contract for the service itself; consent for crash reports and voice cloning; legitimate interest only for short-lived abuse protection |
+| Consent: freely given, specific, withdrawable | Art. 7 | s. 26 | Crash reports off by default; voice cloning needs an explicit "I agree" switch before recording; both can be turned off any time |
+| Data minimisation, storage limitation | Art. 5 | s. 24 | No accounts or analytics; data on the phone; server keeps no messages or translation text; crash reports 30 days, scrubbed |
+| Access and portability | Art. 15, 20 | s. 34, 38 | Settings > Data > Export my data (all app data as JSON) |
+| Erasure | Art. 17 | s. 34 | Reset app deletes everything; deleting a cloned voice deletes it at Fish Audio |
+| Privacy by design and default | Art. 25 | s. 24 | Private mode (everything on the phone); end-to-end encrypted calls; optional features off by default |
+| Security | Art. 32 | s. 39 | TLS everywhere, end-to-end encryption, no message storage |
+| Children | Art. 8 (Italy: 14) | s. 31 (under 18) | Stated in the policy; the app is not aimed at children |
+
+## Still to do before charging money
+1. **Sign data processing agreements**: Anthropic (Console, before AI translation goes live); the server host
+   (Fly.io or other); Google Cloud if moving to the official APIs.
+2. **Nigeria — NDPC registration and audits.** Under the NDPA and the NDPC's General Application and
+   Implementation Directive (GAID), a "data controller of major importance" must register with the NDPC,
+   designate a data protection officer, and file annual compliance audit returns through a licensed
+   Data Protection Compliance Organisation (DPCO). Whether Global Gain Digital qualifies depends on the
+   number of Nigerian data subjects processed; check the current thresholds with the NDPC or a DPCO as
+   Nigerian users grow.
+3. **Records of processing** (GDPR Art. 30): keep a short internal document listing the processing
+   in the policy's table, the processors, and retention. (Small organisations are often exempt, but
+   it is cheap to keep and helps with NDPC audits.)
+4. **DPIA for voice cloning** (GDPR Art. 35 / NDPA s. 28): voice cloning is new technology using voice
+   recordings; a short data protection impact assessment is good practice before promoting it.
+5. **Breach procedure**: who decides, how the Garante (72 h) and the NDPC (72 h) are notified, how users
+   are told.
+6. **Name the server host** in the policy (section 5) once the server runs, and add the address of
+   Global Gain Digital if you register one.
+7. **Before future features**: accounts, analytics, ads, video chat or recordings each need the policy,
+   the Play Data safety form and this checklist updated first.
 
 ## Google Play Console > App content
-- **Privacy policy URL**: the privacy.html address above.
-- **Data safety** answers (matching what the app does today):
+- Privacy policy URL: the privacy.html address above.
+- Data safety:
 
 | Question | Answer |
 |---|---|
 | Does the app collect or share user data? | Yes |
-| Is all data encrypted in transit? | Yes (HTTPS / WSS; call messages also end-to-end encrypted) |
-| Can users request deletion? | Yes: Reset app deletes everything on the phone; contact email for anything else |
-| Audio: Voice or sound recordings | Collected (processed ephemerally for speech recognition, not stored); purpose: App functionality; not shared for other purposes; optional (typing works too) |
-| Messages: Other in-app messages | Collected (processed ephemerally to translate and to deliver, end-to-end encrypted, not stored by the app's servers); purpose: App functionality |
-| App info and performance: Crash logs | Collected only if the user opts in; purpose: App functionality / diagnostics; deleted after 30 days |
-| Personal info (name, email, phone…) | Not collected (the display name stays on the phone and travels only inside encrypted call messages) |
-| Location, contacts, photos, financial info, device IDs | Not collected (photos are translated on demand and not kept) |
+| Encrypted in transit? | Yes (HTTPS / WSS; call messages also end-to-end encrypted) |
+| Can users request deletion? | Yes: Reset app deletes everything on the phone; email for anything else |
+| Audio: voice or sound recordings | Collected, processed ephemerally for speech recognition and (optional) voice cloning; App functionality |
+| Messages: other in-app messages | Collected, processed ephemerally to translate and deliver; end-to-end encrypted; App functionality |
+| App info and performance: crash logs | Optional (opt-in); diagnostics; deleted after 30 days |
+| Personal info, location, contacts, financial info, device IDs | Not collected |
 | Advertising / analytics | None |
 
-"Processed ephemerally" means handled in memory only to provide the feature and not kept, which
-Play allows you to declare.
-
-- **Permissions**: microphone (speech), camera / photos (photo translation), display over other apps
-  and screen capture (floating live translator), notifications (foreground service). Each is asked
-  for only when the feature is first used.
-- **Target audience**: 16+ (or 13+ with parental consent where allowed); not designed for children.
-
-## Ongoing
-- Keep server logs free of message text (the server already logs errors without content).
-- If you add accounts, analytics or ads later, update the policy and the Data safety form first.
-- Answer data requests within one month.
+- Permissions: microphone, camera / photos, display over other apps, screen capture, notifications; each
+  asked for when its feature is first used.
+- Target audience: 18+ is the simplest for Nigeria (NDPA treats under-18s as children); otherwise 16+.

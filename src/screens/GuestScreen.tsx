@@ -1,7 +1,7 @@
 // What the other person sees when they open a shared call link in their browser.
 // No install, no account: the link carries the room code, which is also the key.
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Btn, Card, ErrorText, Label, LangButton, styles } from '../components/ui';
 import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
@@ -14,7 +14,7 @@ import { arrivalTone } from '../services/chime';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
 import { langName } from '../languages';
-import type { Invite } from '../invite';
+import { defaultLinkBase, type Invite } from '../invite';
 import { BUILTIN_PHRASES, spokenCorrection } from '../services/phonecall';
 import { activeLang, t } from '../i18n/t';
 
@@ -172,8 +172,12 @@ export default function GuestScreen(props: { invite: Invite }) {
             setJoined(true);
           }}
         />
-        <Text style={{ color: p.sub, fontSize: 11, marginTop: 16, textAlign: 'center' }}>
-          {t('Messages are encrypted with the code in this link.')}
+        <Text style={{ color: p.sub, fontSize: 11, marginTop: 16, textAlign: 'center', lineHeight: 17 }}>
+          {t('Messages are encrypted with the code in this link.')}{' '}
+          {t('What you say is recognised by your browser and translated by online services under their own privacy policies; Translate+ keeps no copy. Translate+ is run by Global Gain Digital.')}{' '}
+          <Text style={{ color: p.accent, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(defaultLinkBase() + '/privacy.html')}>
+            {t('Privacy policy')}
+          </Text>
         </Text>
       </ScrollView>
     );

@@ -19,6 +19,8 @@ export type Settings = {
   aiTranslate: boolean; // premium: calls translated by Claude through the app's server, with context
   crashReports: boolean; // send crash details (no conversation text) to the app's server; opt-in
   learnLang: string; // the language being learnt in Learn; '' follows the language I translate into
+  voiceConsentAt: number; // when the user consented to their voice being sent to Fish Audio for cloning (0: never)
+  privacyNoticeSeen: boolean; // the one-time privacy notice was shown and acknowledged
   privateReady: string[] | null; // languages fully private at the last check (null: never checked)
   autoSpeak: boolean;
   speechRate: number;
@@ -78,6 +80,8 @@ export const DEFAULT_SETTINGS: Settings = {
   aiTranslate: false,
   crashReports: false,
   learnLang: '',
+  voiceConsentAt: 0,
+  privacyNoticeSeen: false,
   privateReady: null,
   autoSpeak: true,
   speechRate: 1.0,
@@ -261,6 +265,19 @@ export function addMessage(code: string, msg: ChatMessage) {
 export function patchMessage(code: string, id: string, patch: Partial<ChatMessage>) {
   const list = state.messages[code] ?? [];
   set({ messages: { ...state.messages, [code]: list.map((m) => (m.id === id ? { ...m, ...patch } : m)) } });
+}
+
+/**
+ * Everything the app keeps on this phone, as readable JSON: the right to a copy of your data
+ * (GDPR Art. 15 and 20, NDPA s. 34 and 38). Secrets live in the phone's keystore, not here.
+ */
+export function exportData(): string {
+  const { ready, captionLive, ...kept } = state;
+  return JSON.stringify(
+    { exportedAt: new Date().toISOString(), app: 'Translate+', note: 'Everything Translate+ keeps on this phone.', ...kept, captionLive },
+    null,
+    2
+  );
 }
 
 export function resetAll() {

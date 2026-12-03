@@ -21,6 +21,7 @@ import GuestScreen from './src/screens/GuestScreen';
 import { currentInvite, type Invite } from './src/invite';
 import { InstallBanner } from './src/components/InstallPrompt';
 import PrivateNotice from './src/components/PrivateNotice';
+import PrivacyNotice from './src/components/PrivacyNotice';
 import { installCrashReporting } from './src/services/crash';
 import { parseShareLink } from './src/share';
 import { t, tk } from './src/i18n/t';
@@ -175,6 +176,8 @@ function Shell() {
       <StatusBar style={lightBar ? 'dark' : 'light'} />
       {/* a language just became fully private: shown on any screen */}
       <PrivateNotice />
+      {/* once, the first time: who is responsible and what happens to what is said */}
+      <PrivacyNotice />
       {tab === 'call' && room ? (
         <RoomScreen key={room.code} room={room} autoCall={autoCall} onBack={() => setRoom(null)} />
       ) : tab === 'call' && face ? (

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { Btn, Card, Choice, ErrorText, Label, LangButton, Stepper, ToggleRow, styles } from '../components/ui';
 import { THEMES, usePalette } from '../theme';
-import { DEFAULT_BROKER, clearHistory, resetAll, updateSettings, useSettings } from '../store';
+import { DEFAULT_BROKER, clearHistory, exportData, resetAll, updateSettings, useSettings } from '../store';
 import { createVoice, deleteVoice, getFishKey, setFishKey } from '../services/fish';
 import { secretsAreProtected } from '../services/keystore';
 import { lastVoiceError, speak, stopSpeaking } from '../services/tts';
@@ -22,6 +22,21 @@ import { PUBLISHED_LINK_BASE } from '../invite';
 
 // the privacy policy and terms are published with the web app
 const LEGAL_BASE = PUBLISHED_LINK_BASE + '/';
+
+/** A copy of everything the app keeps, to save or send (the right to access and portability). */
+async function exportMyData() {
+  const json = exportData();
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'translate-plus-data.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return;
+  }
+  await Share.share({ title: 'Translate+ data', message: json }).catch(() => {});
+}
 
 const SAMPLE_TEXT = tk(
   'Hello, this is my voice. I am recording a short sample so that my translations can sound like me. I speak clearly, at my normal speed, in a quiet room, and I keep going for about fifteen seconds.'
@@ -187,7 +202,14 @@ function VoiceClone() {
       {s.voices.length < 3 ? (
         <>
           <Text style={{ color: p.sub, fontSize: 13, marginVertical: 8, lineHeight: 19 }}>{t('Tap record and read this aloud:\n"{sample}"', { sample: t(SAMPLE_TEXT) })}</Text>
-          <Btn kind={recording ? 'warm' : 'ghost'} label={recording ? t('Stop recording') : sampleUri ? t('Record again') : t('Record sample')} onPress={toggleRecord} disabled={busy} />
+          {/* a voice recording is personal data: explicit consent before anything is recorded */}
+          <ToggleRow
+            title={t('I agree to make a voice from my recording')}
+            hint={t('This is my own voice. I agree that the recording is sent to Fish Audio, through my Fish Audio account, to make a voice that speaks for me. I can withdraw at any time by deleting the voice.')}
+            value={s.voiceConsentAt > 0}
+            onChange={(v) => updateSettings({ voiceConsentAt: v ? Date.now() : 0 })}
+          />
+          <Btn kind={recording ? 'warm' : 'ghost'} label={recording ? t('Stop recording') : sampleUri ? t('Record again') : t('Record sample')} onPress={toggleRecord} disabled={busy || (!recording && s.voiceConsentAt === 0)} />
           {sampleUri ? (
             <>
               <TextInput
@@ -657,6 +679,7 @@ export default function SettingsScreen() {
           />
         ) : null}
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          <Btn small kind="ghost" label={t('Export my data')} onPress={exportMyData} />
           <Btn small kind="ghost" label={t('Privacy policy')} onPress={() => Linking.openURL(LEGAL_BASE + 'privacy.html')} />
           <Btn small kind="ghost" label={t('Terms of use')} onPress={() => Linking.openURL(LEGAL_BASE + 'terms.html')} />
         </View>

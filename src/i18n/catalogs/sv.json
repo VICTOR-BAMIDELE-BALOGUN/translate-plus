@@ -733,5 +733,11 @@
 "731":"Första gången översätts cirka 160 vardagsfraser till det här språket och sparas på telefonen.",
 "732":"Försök igen",
 "733":"Skriv ett ord eller en fras på {mine}. Du får det på {theirs}, andra ord för det och meningar som använder det. Spara vad du vill i din lista med ☆.",
-"734":"{length} att öva på"
+"734":"{length} att öva på",
+"735":"Exportera mina data",
+"736":"Jag godkänner att en röst skapas av min inspelning",
+"737":"Det här är min egen röst. Jag godkänner att inspelningen skickas till Fish Audio via mitt Fish Audio-konto för att skapa en röst som talar för mig. Jag kan när som helst återkalla genom att radera rösten.",
+"738":"Translate+ drivs av Global Gain Digital. Dina chattar och inställningar stannar på den här telefonen. För att känna igen, översätta och läsa upp går det som sägs via Google och andra tjänster enligt deras egna integritetspolicyer; Translate+ sparar ingen kopia, och samtalsmeddelanden är end-to-end-krypterade. Privat läge håller allt på telefonen. Du kan exportera eller radera dina data under Inställningar > Data.",
+"739":"Det du säger känns igen av din webbläsare och översätts av onlinetjänster enligt deras egna integritetspolicyer; Translate+ sparar ingen kopia. Translate+ drivs av Global Gain Digital.",
+"740":"Din integritet"
 }

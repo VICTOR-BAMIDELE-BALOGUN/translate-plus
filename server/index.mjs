@@ -5,14 +5,23 @@
 //               context. Text is translated in memory and never stored or logged.
 //   /crash      crash reports from users who allowed them: error message and stack only, no
 //               conversation text, deleted after 30 days.
+//   /turn       short-lived Cloudflare TURN credentials, so video calls get through networks that
+//               block peer to peer. The video itself stays encrypted end to end.
+//   /voice      cloned voices on Global Gain Digital's Fish Audio account: create (with the
+//               user's recorded consent), delete, and speak a translated line in the speaker's
+//               voice. A spoken clip is kept in memory for at most a minute, for the listener to
+//               fetch once, and is never written to disk.
 //   /health     for the hosting platform.
 //
 // Environment: PORT (default 8080), ANTHROPIC_API_KEY (translation off without it),
 // APP_TOKEN (shared with the app; requests without it are refused), ADMIN_TOKEN (to read crash
-// reports), DATA_DIR (where crash reports are kept; default ./data).
+// reports), DATA_DIR (crash reports and the voice consent record; default ./data),
+// CF_TURN_KEY_ID and CF_TURN_KEY_TOKEN (TURN off without them), FISH_API_KEY (cloned voices off
+// without it), FISH_MODEL (default s2.1-pro-free, as the app).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { WebSocketServer, createWebSocketStream } from 'ws';
 
@@ -25,6 +34,13 @@ const APP_TOKEN = process.env.APP_TOKEN || '';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const DATA_DIR = process.env.DATA_DIR || path.resolve('data');
 const MODEL = 'claude-haiku-5-5';
+const FISH_BASE = process.env.FISH_BASE || 'https://api.fish.audio';
+// the same model the app uses with a personal key; set FISH_MODEL to change it for everyone
+const FISH_MODEL = process.env.FISH_MODEL || 's2.1-pro-free';
+const CF_TURN_BASE = process.env.CF_TURN_BASE || 'https://rtc.live.cloudflare.com';
+// TURN credentials last as long as the longest call we expect
+const TURN_TTL_S = 4 * 3600;
+const CLIP_MS = 60000;
 const CRASH_DAYS = 30;
 
 // ---------------- relay ----------------
@@ -45,6 +61,7 @@ function send(res, status, body, headers = {}) {
     'content-type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json',
     'access-control-allow-origin': '*',
     'access-control-allow-headers': 'content-type, x-app-token',
+    'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
     'cache-control': 'no-store',
     ...headers,
   });
@@ -69,6 +86,23 @@ function readJson(req, max = 64 * 1024) {
         reject(new Error('bad json'));
       }
     });
+    req.on('error', reject);
+  });
+}
+
+/** The raw body (a voice recording), up to max bytes. */
+function readBody(req, max) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > max) {
+        reject(new Error('too large'));
+        req.destroy();
+      } else chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
 }
@@ -183,6 +217,108 @@ function pruneCrashes() {
 pruneCrashes();
 setInterval(pruneCrashes, 6 * 3600000).unref();
 
+// ---------------- TURN (Cloudflare) ----------------
+async function turnServers() {
+  const id = process.env.CF_TURN_KEY_ID, token = process.env.CF_TURN_KEY_TOKEN;
+  if (!id || !token) return { status: 503, body: { error: 'turn not configured' } };
+  const r = await fetch(`${CF_TURN_BASE}/v1/turn/keys/${encodeURIComponent(id)}/credentials/generate-ice-servers`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ttl: TURN_TTL_S }),
+  });
+  if (!r.ok) {
+    console.error('turn failed:', r.status);
+    return { status: 502, body: { error: 'turn failed' } };
+  }
+  const { iceServers } = await r.json();
+  if (!Array.isArray(iceServers)) return { status: 502, body: { error: 'turn failed' } };
+  return { status: 200, body: { iceServers, ttl: TURN_TTL_S } };
+}
+
+// ---------------- cloned voices (Fish Audio) ----------------
+// The consent record: which voice models exist on the company account, and when their owner
+// consented. Required under GDPR art. 7(1) and the NDPA to show consent was given; deleted with the voice.
+const voicesFile = path.join(DATA_DIR, 'voices.json');
+const loadVoices = () => {
+  try {
+    return JSON.parse(fs.readFileSync(voicesFile, 'utf8'));
+  } catch {
+    return {};
+  }
+};
+const saveVoices = (v) => fs.writeFileSync(voicesFile, JSON.stringify(v, null, 1));
+
+const fishHeaders = () => ({ Authorization: `Bearer ${process.env.FISH_API_KEY}` });
+
+async function createVoice(audio, contentType, consentAt, consentText) {
+  if (!process.env.FISH_API_KEY) return { status: 503, body: { error: 'voices not configured' } };
+  const at = Number(consentAt);
+  // no consent, no voice: the app sends when the user agreed, and to what
+  if (!at || at > Date.now() + 60000 || !consentText) return { status: 400, body: { error: 'consent required' } };
+  if (audio.length < 8000) return { status: 400, body: { error: 'recording too short' } };
+  const form = new FormData();
+  form.append('type', 'tts');
+  form.append('title', 'Translate+ voice');
+  form.append('train_mode', 'fast');
+  form.append('visibility', 'private');
+  const ext = (contentType.split('/')[1] || 'm4a').split(';')[0];
+  form.append('voices', new Blob([audio], { type: contentType }), `sample.${ext}`);
+  const r = await fetch(`${FISH_BASE}/model`, { method: 'POST', headers: fishHeaders(), body: form });
+  if (!r.ok) {
+    console.error('voice create failed:', r.status);
+    return { status: 502, body: { error: 'voice creation failed' } };
+  }
+  const id = String((await r.json())?._id || '');
+  if (!id) return { status: 502, body: { error: 'voice creation failed' } };
+  const voices = loadVoices();
+  voices[id] = { consentAt: new Date(at).toISOString(), consent: consentText.slice(0, 500), createdAt: new Date().toISOString() };
+  saveVoices(voices);
+  return { status: 200, body: { id } };
+}
+
+async function deleteVoice(id) {
+  const voices = loadVoices();
+  if (!voices[id]) return { status: 404, body: { error: 'no such voice' } };
+  if (process.env.FISH_API_KEY) {
+    const r = await fetch(`${FISH_BASE}/model/${encodeURIComponent(id)}`, { method: 'DELETE', headers: fishHeaders() });
+    if (!r.ok && r.status !== 404) return { status: 502, body: { error: 'delete failed, try again' } };
+  }
+  delete voices[id];
+  saveVoices(voices);
+  return { status: 204, body: '' };
+}
+
+// spoken clips waiting for the listener: id -> { audio, expires }. Memory only.
+const clips = new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, c] of clips) if (c.expires < now) clips.delete(k);
+}, 10000).unref();
+
+async function speakAs(body) {
+  if (!process.env.FISH_API_KEY) return { status: 503, body: { error: 'voices not configured' } };
+  const voice = String(body.voice || '');
+  const text = String(body.text || '').slice(0, 600);
+  // only voices made here, with consent on record
+  if (!loadVoices()[voice]) return { status: 403, body: { error: 'unknown voice' } };
+  if (!text.trim()) return { status: 400, body: { error: 'text required' } };
+  const speed = Math.min(1.5, Math.max(0.6, Number(body.speed) || 1));
+  const r = await fetch(`${FISH_BASE}/v1/tts`, {
+    method: 'POST',
+    headers: { ...fishHeaders(), 'Content-Type': 'application/json', model: FISH_MODEL },
+    body: JSON.stringify({ text, reference_id: voice, format: 'mp3', mp3_bitrate: 64, latency: 'balanced', prosody: { speed } }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!r.ok) {
+    console.error('voice speak failed:', r.status);
+    return { status: 502, body: { error: 'speech failed' } };
+  }
+  const audio = Buffer.from(await r.arrayBuffer());
+  const id = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+  clips.set(id, { audio, expires: Date.now() + CLIP_MS });
+  return { status: 200, body: { clip: id, bytes: audio.length } };
+}
+
 // ---------------- HTTP ----------------
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://x');
@@ -213,6 +349,61 @@ const server = http.createServer(async (req, res) => {
     } catch {
       return send(res, 400, { error: 'bad report' });
     }
+  }
+
+  if (url.pathname === '/turn' && req.method === 'POST') {
+    if (!appOk) return send(res, 401, { error: 'unauthorised' });
+    if (!allowed('r:' + clientIp(req), 30)) return send(res, 429, { error: 'slow down' });
+    try {
+      const out = await turnServers();
+      return send(res, out.status, out.body);
+    } catch (e) {
+      console.error('turn failed:', e?.message || e);
+      return send(res, 502, { error: 'turn failed' });
+    }
+  }
+
+  if (url.pathname === '/voice' && req.method === 'POST') {
+    if (!appOk) return send(res, 401, { error: 'unauthorised' });
+    if (!allowed('v:' + clientIp(req), 5)) return send(res, 429, { error: 'slow down' });
+    try {
+      const audio = await readBody(req, 10 * 1024 * 1024);
+      const out = await createVoice(audio, String(req.headers['content-type'] || 'audio/mp4'), url.searchParams.get('consentAt'), url.searchParams.get('consent') || '');
+      return send(res, out.status, out.body);
+    } catch (e) {
+      console.error('voice create failed:', e?.message || e);
+      return send(res, 400, { error: 'bad recording' });
+    }
+  }
+
+  const voiceDel = url.pathname.match(/^\/voice\/([A-Za-z0-9_-]{1,80})$/);
+  if (voiceDel && req.method === 'DELETE') {
+    if (!appOk) return send(res, 401, { error: 'unauthorised' });
+    const out = await deleteVoice(voiceDel[1]).catch(() => ({ status: 502, body: { error: 'delete failed, try again' } }));
+    return send(res, out.status, out.body);
+  }
+
+  if (url.pathname === '/voice/speak' && req.method === 'POST') {
+    if (!appOk) return send(res, 401, { error: 'unauthorised' });
+    if (!allowed('s:' + clientIp(req), 60)) return send(res, 429, { error: 'slow down' });
+    try {
+      const out = await speakAs(await readJson(req, 8 * 1024));
+      return send(res, out.status, out.body);
+    } catch (e) {
+      // the error only, never the text
+      console.error('voice speak failed:', e?.message || e);
+      return send(res, 502, { error: 'speech failed' });
+    }
+  }
+
+  // the listener fetches the clip; the unguessable id is the permission, as it only travels
+  // through the call's encrypted channel
+  const clip = url.pathname.match(/^\/voice\/clip\/([a-f0-9]{64})$/);
+  if (clip && req.method === 'GET') {
+    const c = clips.get(clip[1]);
+    if (!c || c.expires < Date.now()) return send(res, 404, { error: 'gone' });
+    res.writeHead(200, { 'content-type': 'audio/mpeg', 'access-control-allow-origin': '*', 'cache-control': 'no-store', 'content-length': c.audio.length });
+    return res.end(c.audio);
   }
 
   if (url.pathname === '/crash' && req.method === 'GET') {

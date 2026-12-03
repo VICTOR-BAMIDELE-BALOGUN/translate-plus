@@ -20,6 +20,8 @@ export type Settings = {
   subtitleSize: 's' | 'm' | 'l';
   subtitleTop: boolean; // subtitles at the top of the video instead of the bottom
   subtitleOriginal: boolean; // their own words, smaller, under the translated subtitle
+  callInMyVoice: boolean; // calls: the other person hears my translated words in my cloned voice (myvoice.ts)
+  hearClonedVoices: boolean; // calls: play the other person's cloned voice when they send one
   privateMode: boolean; // hear, translate and speak on the phone only; nothing goes to an online service
   aiTranslate: boolean; // premium: calls translated by Claude through the app's server, with context
   crashReports: boolean; // send crash details (no conversation text) to the app's server; opt-in
@@ -85,6 +87,8 @@ export const DEFAULT_SETTINGS: Settings = {
   subtitleSize: 'm',
   subtitleTop: false,
   subtitleOriginal: false,
+  callInMyVoice: false,
+  hearClonedVoices: true,
   privateMode: false,
   aiTranslate: false,
   crashReports: false,
@@ -133,6 +137,7 @@ export type Room = { code: string; name: string; createdAt: number };
 export type ChatMessage = {
   id: string; from: string; name: string; kind: 'chat' | 'call';
   text: string; lang: string; translated?: string; ts: number; mine: boolean;
+  clonedVoice?: boolean; // their line was played in their own cloned voice
   /** mine only: the translation the other person gets, and what it means back in my language */
   heard?: string;
   heardMeans?: string;

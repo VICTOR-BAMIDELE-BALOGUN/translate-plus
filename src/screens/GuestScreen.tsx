@@ -9,7 +9,8 @@ import { getState, newId, updateSettings, useSettings } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translateHeard, type ContextLine } from '../services/translator';
 import { warmUp } from '../services/translate';
-import { prefetchSpeech, speak, stopSpeaking } from '../services/tts';
+import { playAudio, prefetchSpeech, speak, stopSpeaking } from '../services/tts';
+import { ClonedClips, clonedAudio } from '../services/myvoice';
 import { arrivalTone } from '../services/chime';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
 import { useListener } from '../services/listen';
@@ -27,7 +28,8 @@ const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', '
 
 // fixes: this line corrects an earlier one; fixedBy: a later line corrected this one
 // pending: said while the connection was down, waiting to go out
-type Line = { id: string; mine: boolean; original: string; shown: string; lang?: string; fixes?: string; fixedBy?: string; pending?: boolean };
+// cloned: played in the speaker's own cloned voice
+type Line = { id: string; mine: boolean; original: string; shown: string; lang?: string; fixes?: string; fixedBy?: string; pending?: boolean; cloned?: boolean };
 
 export default function GuestScreen(props: { invite: Invite }) {
   const { invite } = props;
@@ -49,6 +51,8 @@ export default function GuestScreen(props: { invite: Invite }) {
   // video next to the translated call; the browser asks for the camera when it opens
   const [, setVideoTick] = useState(0);
   const video = useRef<VideoCall | null>(null);
+  // clips of their lines in their cloned voice (myvoice.ts)
+  const clips = useRef(new ClonedClips()).current;
   if (!video.current) {
     video.current = new VideoCall(
       getState().deviceId,
@@ -86,6 +90,10 @@ export default function GuestScreen(props: { invite: Invite }) {
       } catch {}
       return;
     }
+    if (wire.kind === 'voice') {
+      if (wire.ref) clips.arrive(wire.ref, wire.text ?? '', wire.lang ?? '');
+      return;
+    }
     if (wire.text) registerOf.current[wire.from] = wire.reg;
     if (wire.kind === 'call-partial') {
       if (wire.text) ahead.partial(wire.from, wire.text, sourceOf(wire.lang), s.myLang);
@@ -108,7 +116,12 @@ export default function GuestScreen(props: { invite: Invite }) {
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
       await arrivalTone();
       // a line that waited for their connection to come back is shown, not read aloud as news
-      if (!wire.late) speakOverVideo(video.current, () => speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true }));
+      if (!wire.late) {
+        // in their own cloned voice when they sent one (not for corrections, which say so first)
+        const audio = wire.cv && !fixes ? await clonedAudio(clips, wire.id, s.myLang) : null;
+        if (audio) setLines((prev) => prev.map((l) => (l.id === id ? { ...l, cloned: true } : l)));
+        speakOverVideo(video.current, () => (audio ? playAudio(audio) : speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true })));
+      }
       setError(null);
     } catch (e) {
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: wire.text as string } : l)));
@@ -267,6 +280,16 @@ export default function GuestScreen(props: { invite: Invite }) {
               {item.pending ? <Text style={{ color: p.sub, fontSize: 12 }}>⏳ {t('Waiting for the connection…')}</Text> : null}
               <Text style={{ color: item.mine ? p.accent : p.text, fontSize: 22, lineHeight: 30, fontWeight: '600', textDecorationLine: replaced ? 'line-through' : 'none', borderBottomWidth: fixing?.id === item.id ? 2 : 0, borderColor: p.warm }}>{item.shown}</Text>
               {replaced ? <Text style={{ color: p.sub, fontSize: 12 }}>{t('Replaced by a correction')}</Text> : null}
+              {item.cloned ? (
+                <Text style={{ color: p.sub, fontSize: 12 }}>
+                  🔊 {t('In their own voice (cloned)')}{s.hearClonedVoices ? ' · ' : ''}
+                  {s.hearClonedVoices ? (
+                    <Text style={{ color: p.accent, textDecorationLine: 'underline' }} onPress={() => updateSettings({ hearClonedVoices: false })}>
+                      {t('Turn off')}
+                    </Text>
+                  ) : null}
+                </Text>
+              ) : null}
               {!item.mine && s.showOriginal && item.shown !== item.original ? (
                 <Text style={{ color: p.sub, fontSize: 13, marginTop: 2 }}>{item.original}</Text>
               ) : null}

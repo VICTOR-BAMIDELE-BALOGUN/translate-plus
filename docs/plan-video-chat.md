@@ -75,6 +75,29 @@ noise suppression active.
 - Still to do: a TURN server (decision 2), audio-only fallback on weak connections, landscape,
   testing on two real phones on different networks.
 
+## Phase 4 status (3 December 2026): cloned voice (option B) and Cloudflare TURN
+
+Decisions: cloned voices on **Global Gain Digital's Fish Audio account** through the server
+(option B); **Cloudflare** TURN.
+
+- Server: `POST /turn` (Cloudflare credentials, 4 h, key secret stays on the server);
+  `POST /voice` (create, only with consent: when, and the exact words, recorded in `voices.json`);
+  `DELETE /voice/:id` (deletes the voice and the consent record); `POST /voice/speak` (only voices
+  with a consent record; the clip is held in memory ≤ 60 s); `GET /voice/clip/:id`.
+- App: with `SERVER_URL` set, no Fish Audio key for users; consent wording names Global Gain
+  Digital and Fish Audio. **Speak in my voice** (Settings > Calls, off by default, not in Private
+  mode): the line goes out marked `cv`, the speaker's phone sends the clip id through the
+  encrypted relay (clips are too big for the relay's 16 KB limit), the listener waits up to 4 s,
+  plays it labelled "In their own voice (cloned)", else the usual voice. **Hear cloned voices**
+  (on by default) and a **Turn off** link on the call page.
+- Video gets TURN routes from the server, falling back to STUN.
+- Tests: server 14/14 (fake Fish Audio and Cloudflare); app 63/63; end to end in Chrome with the
+  real server: 9/9 (cloned voice heard and labelled, turned off, video over server routes, no clip
+  on disk).
+- Privacy policy updated (cloned voice as processor, consent record, clips, video, Cloudflare).
+- Before launch: sign Fish Audio's and Cloudflare's data processing terms, DPIA for cloned voices,
+  set `FISH_MODEL` to a paid model, deploy the server and set `SERVER_URL`/`APP_TOKEN`.
+
 ## Phases 2–3 status (3 December 2026): subtitles and translated voice
 
 - **Their words**, chosen during video and remembered: *Subtitles*, *Voice* or *Both* (default).
@@ -139,9 +162,9 @@ deletion removes the model, and the listener always sees a "cloned voice" label.
 
 Suggested packaging: video with subtitles in **Plus**; translated audio and cloned voice in **Pro**.
 
-## Decisions needed from you
-1. Cloned voice: option A (user's own key) or B (your account, included in Pro)?
-2. TURN: managed (Cloudflare / Twilio) or a self-hosted coturn on your server?
+## Decisions
+1. Cloned voice: **B**, the company account (decided 3 December 2026).
+2. TURN: **Cloudflare** (decided 3 December 2026).
 3. Group video in the first release, or 1:1 only (recommended)?
 4. Should the guest web page also offer translated voice and cloned voice, or subtitles only at first?
 

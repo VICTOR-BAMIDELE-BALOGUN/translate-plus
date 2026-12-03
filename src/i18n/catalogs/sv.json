@@ -764,5 +764,20 @@
 "762":"Nederst",
 "763":"Överst",
 "764":"Även deras egna ord",
-"765":"Placering"
+"765":"Placering",
+"766":"Godkänn först att en röst skapas från din inspelning.",
+"767":"Radera den här klonade rösten? Den tas bort från Translate+ och hos vår röstleverantör, tillsammans med beviset på ditt samtycke.",
+"768":"Hör klonade röster",
+"769":"Med sin egen röst (klonad)",
+"770":"Med sin egen röst (klonad) · tryck för att lyssna",
+"771":"Skapa först din klonade röst under Röst nedan.",
+"772":"Inte i privat läge: en klonad röst skapas online.",
+"773":"Tala med min röst",
+"774":"Inspelningen kunde inte användas. Spela in minst 10 sekunder på en lugn plats.",
+"775":"Rösttjänsten är inte tillgänglig just nu. Försök igen senare.",
+"776":"De hör dina översatta ord med din egen klonade röst, en stund efter den skrivna översättningen. De får veta att det är en klonad röst och kan stänga av den.",
+"777":"Det här är min egen röst. Jag samtycker till att Global Gain Digital skickar min inspelning till sin röstleverantör, Fish Audio, för att skapa en röst som säger mina översatta ord i samtal. De jag pratar med får veta att det är en klonad röst. Jag kan när som helst återkalla samtycket genom att radera rösten.",
+"778":"För många förfrågningar, försök igen strax.",
+"779":"Stäng av",
+"780":"När någon pratar med dig med sin egen klonade röst, hör den. Av: deras ord läses upp med den vanliga rösten."
 }

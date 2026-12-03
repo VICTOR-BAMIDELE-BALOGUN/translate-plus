@@ -1,6 +1,6 @@
 # Translate+ server
 
-One small Node process with three jobs:
+One small Node process with these jobs:
 
 | Path | What it does | What it keeps |
 |---|---|---|
@@ -8,6 +8,11 @@ One small Node process with three jobs:
 | `POST /translate` | Premium translation with Claude Haiku, using the last few lines of the call as context. | Nothing. Text is translated in memory and never stored or logged. |
 | `POST /crash` | Crash reports, only from users who turned them on. | Error message, stack, app version, platform. No conversation text. Deleted after 30 days. |
 | `GET /crash?key=…` | Read the last week's crash reports. | — |
+| `POST /turn` | Short-lived Cloudflare TURN credentials for video calls on networks that block peer to peer. | Nothing. |
+| `POST /voice` | Make a cloned voice on the company's Fish Audio account from a recording, with the user's consent. | The voice id, and when and to what the user consented, until the voice is deleted. The recording is not kept. |
+| `DELETE /voice/:id` | Delete a cloned voice and its consent record. | — |
+| `POST /voice/speak` | Speak a translated call line in the speaker's cloned voice. | The clip, in memory, for at most one minute. |
+| `GET /voice/clip/:id` | The listener's phone fetches that clip. | — |
 | `GET /health` | For the hosting platform. | — |
 
 It runs on the standard HTTPS port behind the host's TLS, so it also works on office, school and
@@ -21,7 +26,10 @@ hotel networks that block the public relay's port 8084.
 | `APP_TOKEN` | yes | Any long random string. The same value goes in the app's `src/config.ts`. Requests without it are refused. |
 | `ADMIN_TOKEN` | yes | Another long random string, for reading crash reports. Keep it private. |
 | `PORT` | no | Default 8080. |
-| `DATA_DIR` | no | Where crash reports are kept. Default `./data`. |
+| `DATA_DIR` | no | Where crash reports and the voice consent record are kept. Default `./data`. |
+| `CF_TURN_KEY_ID`, `CF_TURN_KEY_TOKEN` | for video on strict networks | A Cloudflare TURN key (see below). Without them `/turn` answers 503 and video uses free STUN only. |
+| `FISH_API_KEY` | for cloned voices | The company's Fish Audio API key (fish.audio → API keys). Without it the voice endpoints answer 503. |
+| `FISH_MODEL` | no | Fish Audio model. Default `s2.1-pro-free`, as the app; set a paid model for production. |
 
 ## Run and test locally
 
@@ -39,11 +47,27 @@ npm start
 4. Secrets:
    ```
    fly secrets set APP_TOKEN=<random> ADMIN_TOKEN=<random> ANTHROPIC_API_KEY=<your key>
+   fly secrets set CF_TURN_KEY_ID=<key id> CF_TURN_KEY_TOKEN=<key secret> FISH_API_KEY=<company key>
    ```
 5. `fly deploy`
 6. Put the address in the app's `src/config.ts`:
    `SERVER_URL = 'https://<your-app>.fly.dev'` and `APP_TOKEN = '<the same random string>'`,
    then build and publish the app. The relay address becomes `wss://<your-app>.fly.dev/mqtt`.
+
+### Cloudflare TURN key (once)
+
+1. Cloudflare dashboard → Realtime → TURN Server → Create (or with an API token that has
+   "Realtime Admin": `POST https://api.cloudflare.com/client/v4/accounts/<account id>/calls/turn_keys`).
+2. It shows a **key id** (`uid`) and a **secret**. The secret is shown only once: put them in
+   `CF_TURN_KEY_ID` and `CF_TURN_KEY_TOKEN`.
+3. The server asks Cloudflare for credentials valid 4 hours each time a video call starts; the key
+   secret never leaves the server.
+
+### Fish Audio (company account, once)
+
+1. Make the company account at fish.audio, add a payment method, create an API key → `FISH_API_KEY`.
+2. Sign Fish Audio's data processing terms before going live: it processes users' voice recordings
+   for Global Gain Digital. Voices are created as **private** models.
 
 Any host that runs a Docker container and allows WebSockets works the same way (Railway, Render,
 a small VPS with Caddy in front for HTTPS).
@@ -55,6 +79,10 @@ a small VPS with Caddy in front for HTTPS).
   logged (errors are logged without the text). Anthropic processes it as a processor under its
   data processing agreement: sign Anthropic's DPA before going live, and list Anthropic in the
   privacy policy (see `docs/privacy-policy.md`).
+- Cloned voices: made only after the user consents in the app; the server records when and the
+  exact words agreed to (`voices.json` in `DATA_DIR`), and deletes the record with the voice. Only
+  voices with a consent record can speak. Spoken clips stay in memory for a minute at most.
+- TURN relays encrypted video it cannot decrypt; the key secret stays on the server.
 - Crash reports are opt-in in the app, carry no conversation text or names, and are deleted after
   30 days.
 - Server logs hold no message text. Keep the host's request logs short (Fly keeps them briefly by

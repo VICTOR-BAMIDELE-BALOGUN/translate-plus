@@ -8,7 +8,7 @@ export type Stream = { getTracks(): any[]; getAudioTracks(): any[]; getVideoTrac
 
 export type RtcDeps = {
   getUserMedia: (constraints: any) => Promise<Stream>;
-  createPeer: () => any;
+  createPeer: () => any | Promise<any>;
   /** Turns the camera around; returns a new track when it has to be sent instead of the old one. */
   flipCamera: (stream: Stream) => Promise<any | null>;
 };
@@ -50,6 +50,7 @@ export class VideoCallCore {
   private pc: any = null;
   private iceQueue: any[] = [];
   private offerer = false;
+  private opening: Promise<void> | null = null;
 
   /** `me`: this device's id, which settles who starts when both ask at the same moment. */
   private me: string;
@@ -88,6 +89,8 @@ export class VideoCallCore {
       this.close();
       throw e;
     }
+    // ended while the camera was opening (hangUp can run during the await above)
+    if ((this.state as VideoState) === 'idle') return;
     this.send({ t: 'accept' });
   }
 
@@ -157,16 +160,30 @@ export class VideoCallCore {
     }
   }
 
-  /** Opens the camera and microphone and the connection, once. */
-  private async open() {
-    if (this.pc) return;
+  /** Opens the camera and microphone and the connection, once, even when asked twice at once. */
+  private open(): Promise<void> {
+    if (this.pc) return Promise.resolve();
+    if (!this.opening) this.opening = this.doOpen().finally(() => (this.opening = null));
+    return this.opening;
+  }
+
+  private async doOpen() {
     if (!this.local) {
       this.local = (await this.deps.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         video: { facingMode: 'user', width: 640, height: 480, frameRate: 24 },
       })) as Stream;
     }
-    const pc: any = this.deps.createPeer();
+    const pc: any = await this.deps.createPeer();
+    // ended while the camera or the route was being set up: let go of everything
+    if (this.state === 'idle') {
+      for (const t of this.local?.getTracks() ?? []) t.stop();
+      this.local = null;
+      try {
+        pc.close();
+      } catch {}
+      return;
+    }
     this.pc = pc;
     for (const track of this.local.getTracks()) pc.addTrack(track, this.local as any);
     pc.addEventListener('icecandidate', (e: any) => {

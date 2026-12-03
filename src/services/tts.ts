@@ -128,7 +128,7 @@ function playFile(uri: string, rate = 1): Promise<void> {
 }
 
 /** Plays MP3 bytes; on the phone they go through a cache file, kept when `keep` names it. */
-async function playAudio(audio: ArrayBuffer, keep?: File): Promise<void> {
+export async function playAudio(audio: ArrayBuffer, keep?: File): Promise<void> {
   if (Platform.OS === 'web') {
     const url = URL.createObjectURL(new Blob([audio], { type: 'audio/mpeg' }));
     try {

@@ -764,5 +764,20 @@
 "762":"Embaixo",
 "763":"Em cima",
 "764":"Também as palavras originais",
-"765":"Posição"
+"765":"Posição",
+"766":"Primeiro concorde em criar uma voz a partir da sua gravação.",
+"767":"Excluir esta voz clonada? Ela é removida do Translate+ e do nosso fornecedor de voz, junto com o registro do seu consentimento.",
+"768":"Ouvir vozes clonadas",
+"769":"Com a própria voz (clonada)",
+"770":"Com a própria voz (clonada) · toque para ouvir",
+"771":"Primeiro crie sua voz clonada, em Voz abaixo.",
+"772":"Não no modo privado: a voz clonada é gerada on-line.",
+"773":"Falar com a minha voz",
+"774":"Não foi possível usar a gravação. Grave pelo menos 10 segundos em um lugar silencioso.",
+"775":"O serviço de voz não está disponível agora. Tente mais tarde.",
+"776":"Eles ouvem suas palavras traduzidas na sua própria voz clonada, um instante depois da tradução escrita. Eles são avisados de que é uma voz clonada e podem desativá-la.",
+"777":"Esta é a minha própria voz. Concordo que a Global Gain Digital envie minha gravação ao seu fornecedor de voz, Fish Audio, para criar uma voz que fale minhas palavras traduzidas nas chamadas. As pessoas com quem falo são avisadas de que é uma voz clonada. Posso retirar meu consentimento a qualquer momento excluindo a voz.",
+"778":"Muitas solicitações, tente em instantes.",
+"779":"Desativar",
+"780":"Quando alguém falar com você na própria voz clonada, ouça-a. Desativado: as palavras são lidas pela voz habitual."
 }

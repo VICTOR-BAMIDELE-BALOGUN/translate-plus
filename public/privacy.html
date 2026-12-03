@@ -59,8 +59,14 @@ the person responsible for data protection.</p>
       <td>A relay server passes them on. They are end-to-end encrypted with the code in your call link: the relay cannot read them and stores nothing.</td>
       <td>Contract</td></tr>
   <tr><td>A recording of your own voice</td><td>Making a cloned voice, only if you choose to</td>
-      <td>Fish Audio, through your own Fish Audio account and key. Delete the voice in Settings to delete it there too.</td>
-      <td>Your explicit consent, given in the app before recording; withdraw it any time by deleting the voice</td></tr>
+      <td>Fish Audio, as our processor, through the Translate+ server; the voice is kept as a private voice on our account (or, in versions without the Translate+ server, on your own Fish Audio account). We keep a record of your consent (when, and the words you agreed to) while the voice exists. Delete the voice in Settings to delete the voice and the record.</td>
+      <td>Your explicit consent (GDPR Art. 9(2)(a) where a voice could identify you; NDPA s. 30), given in the app before recording; withdraw it any time by deleting the voice</td></tr>
+  <tr><td>Your translated words spoken in your cloned voice, if you turn on "Speak in my voice"</td><td>Letting the person you call hear your words in your own voice</td>
+      <td>The text of each line is sent to Fish Audio through the Translate+ server; the spoken clip is held in the server's memory for at most one minute, for the other person's phone to fetch once, and is never written to disk. The other person is told it is a cloned voice and can turn it off.</td>
+      <td>Your consent (the switch, off by default); turn it off any time in Settings &gt; Calls</td></tr>
+  <tr><td>Video and sound in a video call</td><td>Letting you and the other person see and hear each other</td>
+      <td>Sent directly between the two phones (peer to peer), encrypted end to end (DTLS-SRTP), never recorded. On networks that block direct connections it passes through a Cloudflare TURN relay, which forwards the encrypted stream without being able to see or hear it. The camera turns on only after both of you accept.</td>
+      <td>Contract (the call you start or accept)</td></tr>
   <tr><td>Crash reports (error, place in the code, app version, platform)</td><td>Fixing faults</td>
       <td>The Translate+ server, only if you turn on "Send crash reports". No conversation text or names; quoted text, emails and numbers are removed. Deleted after 30 days.</td>
       <td>Your consent; turn it off any time in Settings &gt; Data</td></tr>
@@ -93,7 +99,8 @@ service you asked for; there are no tracking cookies.</p>
   <li><b>Google</b> (speech recognition, translation, voices, offline translation models) — <a href="https://policies.google.com/privacy">policies.google.com/privacy</a></li>
   <li><b>Anthropic</b> (AI translation, Claude): processes a call line and the last few lines for context, as a processor under its data processing agreement, and does not train its models on this data by default — <a href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</a></li>
   <li><b>MyMemory / Translated</b> (backup translation engine) — <a href="https://mymemory.translated.net">mymemory.translated.net</a></li>
-  <li><b>Fish Audio</b> (cloned voice, only if you use it) — <a href="https://fish.audio">fish.audio</a></li>
+  <li><b>Fish Audio</b> (cloned voice, only if you use it): makes and speaks the voice as our processor — <a href="https://fish.audio">fish.audio</a></li>
+  <li><b>Cloudflare</b> (TURN relay for video calls on networks that block direct connections): forwards encrypted video and sound it cannot decrypt; issues short-lived credentials through the Translate+ server — <a href="https://www.cloudflare.com/privacypolicy/">cloudflare.com/privacypolicy</a></li>
   <li><b>EMQX public relay</b> (call relay until the Translate+ server runs): sees only encrypted messages and a random room code.</li>
   <li><b>Hosting</b>: the web app is published on GitHub Pages (GitHub, Inc.). The Translate+ server is not running yet; its hosting provider will be named here before it is.</li>
 </ul>
@@ -109,7 +116,8 @@ being told the risks. Ask us for a copy of the safeguards at the address above.<
 <h2>7. How long data is kept</h2>
 <ul>
   <li>On your phone: until you delete it (delete a conversation, Clear translation history, or Reset app).</li>
-  <li>On the Translate+ server: call messages are not kept at all; translation text is discarded as soon as the translation is returned; crash reports for 30 days; IP addresses for one minute, in memory only.</li>
+  <li>On the Translate+ server: call messages are not kept at all; translation text is discarded as soon as the translation is returned; clips spoken in a cloned voice for at most one minute, in memory only; the record of your consent to a cloned voice until you delete the voice; crash reports for 30 days; IP addresses for one minute, in memory only.</li>
+  <li>Video and sound of video calls: not kept anywhere.</li>
   <li>At the providers above: according to their own policies; we choose the shortest retention they offer.</li>
 </ul>
 

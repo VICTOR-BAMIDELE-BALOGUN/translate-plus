@@ -5,6 +5,7 @@
 // in an outbox and goes out when it is back; every message this phone sends comes back to it
 // through the relay, and the time that takes is the call's connection quality.
 import Paho from 'paho-mqtt';
+import { myCallVoice } from './myvoice';
 import { deriveRoom, open, seal, type RoomKeys } from './codec';
 import { getSettings, getState, newId } from '../store';
 import { drain, enqueue, qualityFrom, retryDelay, type Quality, type Queued } from './connection';
@@ -16,7 +17,8 @@ export type Wire = {
   name: string;
   // call-partial: words still being spoken, so the other phone can translate ahead (see lookahead.ts)
   // rtc: setting up a video call (videocall.ts); text holds the signal
-  kind: 'chat' | 'call' | 'call-partial' | 'hello' | 'here' | 'call-join' | 'call-leave' | 'rtc';
+  // voice: a clip of a call line in the sender's cloned voice (myvoice.ts); text is the clip id, ref the line
+  kind: 'chat' | 'call' | 'call-partial' | 'hello' | 'here' | 'call-join' | 'call-leave' | 'rtc' | 'voice';
   text?: string;
   lang?: string;
   /** how the sender wants to address the reader; the reader's phone translates with it */
@@ -27,6 +29,10 @@ export type Wire = {
   late?: boolean;
   /** the sender pays for premium translation: translate their words with it, with context */
   ai?: boolean;
+  /** a clip in the sender's cloned voice follows as a 'voice' message: wait for it before speaking */
+  cv?: boolean;
+  /** 'voice': the call line this clip speaks */
+  ref?: string;
   ts: number;
 };
 
@@ -168,7 +174,7 @@ export class RoomConnection {
    * Sends a message. Chat and call lines are never lost: while the connection is down they wait
    * (isQueued tells) and go out when it is back. Anything else is simply skipped then.
    */
-  send(kind: Wire['kind'], text?: string, lang?: string, fix?: string): Wire | null {
+  send(kind: Wire['kind'], text?: string, lang?: string, fix?: string, ref?: string): Wire | null {
     const register = getSettings().register;
     const wire: Wire = {
       id: newId(),
@@ -179,6 +185,8 @@ export class RoomConnection {
       lang,
       ...(text && register !== 'auto' ? { reg: register } : {}),
       ...(fix ? { fix } : {}),
+      ...(ref ? { ref } : {}),
+      ...(text && kind === 'call' && myCallVoice() ? { cv: true } : {}),
       ...(text && (kind === 'call' || kind === 'chat') && getSettings().aiTranslate && aiAvailable() ? { ai: true } : {}),
       ts: Date.now(),
     };

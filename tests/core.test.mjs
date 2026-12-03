@@ -1014,7 +1014,7 @@ function fakePeer() {
   };
 }
 // two sides; signals are delivered asynchronously like the relay, `peers` collects each side's connections
-function pair({ cameraFailsFor } = {}) {
+function pair({ cameraFailsFor, slowRoute } = {}) {
   const peers = { A: [], B: [] };
   const calls = {};
   const make = (me, other) =>
@@ -1026,7 +1026,13 @@ function pair({ cameraFailsFor } = {}) {
         if (cameraFailsFor === me) throw new Error('NotAllowedError');
         return fakeStream();
       },
-      createPeer: () => { const pc = fakePeer(); peers[me].push(pc); return pc; },
+      // slowRoute: TURN credentials take a while to arrive from the server
+      createPeer: async () => {
+        if (slowRoute) await new Promise((r) => setTimeout(r, 30));
+        const pc = fakePeer();
+        peers[me].push(pc);
+        return pc;
+      },
       flipCamera: async () => null,
     });
   calls.A = make('A', 'B');
@@ -1144,4 +1150,67 @@ test('video: camera off and mute only disable tracks', async () => {
   assert.equal(a.local.getVideoTracks()[0].enabled, false);
   assert.equal(a.local.getAudioTracks()[0].enabled, false);
   assert.equal(a.cameraOn, false);
+});
+
+test('video: a slow route (TURN credentials) still connects once', async () => {
+  const { a, b, peers } = pair({ slowRoute: true });
+  a.ask();
+  await settle();
+  await b.accept();
+  await settle();
+  await new Promise((r) => setTimeout(r, 80));
+  await settle();
+  assert.equal(peers.A.length, 1);
+  assert.equal(peers.B.length, 1);
+  assert.equal(peers.A[0].remoteDescription?.type, 'answer');
+});
+
+test('video: ending while the route is being set up releases the camera', async () => {
+  const { a, b, peers } = pair({ slowRoute: true });
+  a.ask();
+  await settle();
+  const accepting = b.accept();
+  await new Promise((r) => setTimeout(r, 5));
+  const tracks = b.local?.getTracks() ?? [];
+  b.hangUp();
+  await accepting.catch(() => {});
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(b.state, 'idle');
+  assert.equal(b.local, null);
+  assert.ok(tracks.every((t) => t.stopped), 'camera stopped');
+  assert.ok(peers.B.every((pc) => pc.closed), 'no connection left open');
+});
+
+// ---- "Speak in my voice": clips for call lines (clips.ts) ----
+import { ClonedClips } from '../src/services/clips.ts';
+
+test('cloned voice: a clip that arrives before the line is translated is kept for it', async () => {
+  const c = new ClonedClips();
+  c.arrive('line1', 'a'.repeat(64), 'it');
+  assert.deepEqual(await c.wait('line1', 50), { clip: 'a'.repeat(64), lang: 'it' });
+  // used once
+  assert.equal(await c.wait('line1', 20), null);
+});
+
+test('cloned voice: a clip that arrives while waiting is played', async () => {
+  const c = new ClonedClips();
+  const got = c.wait('line2', 500);
+  setTimeout(() => c.arrive('line2', 'b'.repeat(64), 'en'), 10);
+  assert.equal((await got)?.clip, 'b'.repeat(64));
+});
+
+test('cloned voice: no clip in time means the usual voice, without waiting forever', async () => {
+  const c = new ClonedClips();
+  const t0 = Date.now();
+  assert.equal(await c.wait('line3', 40), null);
+  assert.ok(Date.now() - t0 < 400);
+  // a late clip is not played for a line already spoken
+  c.arrive('line3', 'c'.repeat(64), 'en');
+  assert.equal((await c.wait('other', 10)), null);
+});
+
+test('cloned voice: the consent shown in Settings is the one recorded on the server', () => {
+  const fish = fs.readFileSync('src/services/fish.ts', 'utf8');
+  const consent = fish.match(/COMPANY_VOICE_CONSENT =\s*'([^']+)'/)[1];
+  assert.ok(fs.readFileSync('src/screens/SettingsScreen.tsx', 'utf8').includes(consent));
 });

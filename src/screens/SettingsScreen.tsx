@@ -4,7 +4,7 @@ import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, 
 import { Btn, Card, Choice, ErrorText, Label, LangButton, Stepper, ToggleRow, styles } from '../components/ui';
 import { THEMES, usePalette } from '../theme';
 import { DEFAULT_BROKER, clearHistory, exportData, resetAll, updateSettings, useSettings } from '../store';
-import { createVoice, deleteVoice, getFishKey, setFishKey } from '../services/fish';
+import { companyVoices, createVoice, deleteVoice, getFishKey, setFishKey } from '../services/fish';
 import { secretsAreProtected } from '../services/keystore';
 import { lastVoiceError, speak, stopSpeaking } from '../services/tts';
 import { clearTranslateCache } from '../services/translate';
@@ -121,7 +121,7 @@ function VoiceClone() {
   };
 
   const remove = (id: string) => {
-    Alert.alert(t('Delete voice'), t('Remove this cloned voice from Translate+ and from your Fish Audio account?'), [
+    Alert.alert(t('Delete voice'), companyVoices() ? t('Delete this cloned voice? It is removed from Translate+ and from our voice provider, together with the record of your consent.') : t('Remove this cloned voice from Translate+ and from your Fish Audio account?'), [
       { text: t('Cancel'), style: 'cancel' },
       {
         text: t('Delete'),
@@ -164,6 +164,9 @@ function VoiceClone() {
         {t('Native speaker uses Google\'s online voice, so every language sounds like someone from there, whatever voices this phone has. The cloned voice is made online by Fish Audio and keeps your own accent. Both take a moment longer than the phone voice, and without internet the phone voice is used automatically.')}
       </Text>
 
+      {/* with the app's server, voices are on Global Gain Digital's account: no key for the user */}
+      {!companyVoices() ? (
+      <>
       <View style={{ height: 14 }} />
       <Label>{t('Fish Audio API key')}{' '}{hasKey ? t('· saved') : t('· not set')}</Label>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -188,6 +191,8 @@ function VoiceClone() {
         </Text>
       ) : null}
       {hasKey ? <Btn small kind="ghost" label={t('Remove key')} style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={async () => { await setFishKey(''); setHasKey(false); }} /> : null}
+      </>
+      ) : null}
 
       <View style={{ height: 14 }} />
       <Label>{t('Voice management · {length}/3 slots', { length: s.voices.length })}</Label>
@@ -206,7 +211,12 @@ function VoiceClone() {
           {/* a voice recording is personal data: explicit consent before anything is recorded */}
           <ToggleRow
             title={t('I agree to make a voice from my recording')}
-            hint={t('This is my own voice. I agree that the recording is sent to Fish Audio, through my Fish Audio account, to make a voice that speaks for me. I can withdraw at any time by deleting the voice.')}
+            hint={
+              companyVoices()
+                ? // the same words as COMPANY_VOICE_CONSENT in fish.ts, which is kept as the record
+                  t('This is my own voice. I agree that Global Gain Digital sends my recording to its voice provider, Fish Audio, to make a voice that speaks my translated words in calls. People I talk to are told it is a cloned voice. I can withdraw at any time by deleting the voice.')
+                : t('This is my own voice. I agree that the recording is sent to Fish Audio, through my Fish Audio account, to make a voice that speaks for me. I can withdraw at any time by deleting the voice.')
+            }
             value={s.voiceConsentAt > 0}
             onChange={(v) => updateSettings({ voiceConsentAt: v ? Date.now() : 0 })}
           />
@@ -220,8 +230,8 @@ function VoiceClone() {
                 placeholderTextColor={p.sub}
                 style={[styles.input, { color: p.text, borderColor: p.line, backgroundColor: p.bg, marginTop: 8 }]}
               />
-              <Btn style={{ marginTop: 8 }} label={busy ? t('Creating voice…') : t('Create cloned voice')} onPress={create} disabled={busy || !hasKey} />
-              {!hasKey ? <Text style={{ color: p.warm, fontSize: 12, marginTop: 4 }}>{t('Save your Fish Audio key first.')}</Text> : null}
+              <Btn style={{ marginTop: 8 }} label={busy ? t('Creating voice…') : t('Create cloned voice')} onPress={create} disabled={busy || (!hasKey && !companyVoices())} />
+              {!hasKey && !companyVoices() ? <Text style={{ color: p.warm, fontSize: 12, marginTop: 4 }}>{t('Save your Fish Audio key first.')}</Text> : null}
             </>
           ) : null}
         </>
@@ -435,6 +445,28 @@ export default function SettingsScreen() {
             value={s.aiTranslate}
             onChange={(v) => updateSettings({ aiTranslate: v })}
           />
+        ) : null}
+        {companyVoices() ? (
+          <>
+            <ToggleRow
+              title={t('Speak in my voice')}
+              hint={
+                s.privateMode
+                  ? t('Not in Private mode: a cloned voice is made online.')
+                  : !s.activeVoiceId
+                    ? t('Make your cloned voice first, in Voice below.')
+                    : t('They hear your translated words in your own cloned voice, a moment after the written translation. They are told it is a cloned voice, and can turn it off.')
+              }
+              value={s.callInMyVoice && !!s.activeVoiceId && !s.privateMode}
+              onChange={(v) => updateSettings({ callInMyVoice: v })}
+            />
+            <ToggleRow
+              title={t('Hear cloned voices')}
+              hint={t('When someone speaks to you in their own cloned voice, hear it. Off: their words are read by the usual voice.')}
+              value={s.hearClonedVoices}
+              onChange={(v) => updateSettings({ hearClonedVoices: v })}
+            />
+          </>
         ) : null}
         <ToggleRow title={t('Sound when a translation arrives')} hint={t('A soft tone before each translation of what they say, so you notice it with the phone on the table or in your pocket.')} value={s.arrivalSound} onChange={(v) => updateSettings({ arrivalSound: v })} />
         <ToggleRow title={t('Show what they hear')} hint={t('Under everything you say: the translation they get, and what it means back in your language, so you can catch a mistake before it confuses them.')} value={s.showHeard} onChange={(v) => updateSettings({ showHeard: v })} />

@@ -4,6 +4,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, FlatList, KeyboardAvoidingView, PermissionsAndroid, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { VideoCall } from '../services/videocall';
+import { ClonedClips, clonedAudio, sendMyVoice } from '../services/myvoice';
+import { playAudio } from '../services/tts';
 import VideoPane, { VideoRequest, speakOverVideo } from '../components/VideoPane';
 import { PEER_SILENT_MS, type Quality } from '../services/connection';
 import * as Clipboard from 'expo-clipboard';
@@ -74,6 +76,8 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   // video next to the translated call (videocall.ts); the tick re-renders when it changes
   const [, setVideoTick] = useState(0);
   const video = useRef<VideoCall | null>(null);
+  // clips of their lines in their cloned voice, waiting to be played (myvoice.ts)
+  const clips = useRef(new ClonedClips()).current;
   if (!video.current) {
     video.current = new VideoCall(
       getState().deviceId,
@@ -120,6 +124,11 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       } catch {}
       return;
     }
+    // their line in their own cloned voice: kept until the line it speaks is ready to be played
+    if (wire.kind === 'voice') {
+      if (wire.ref) clips.arrive(wire.ref, wire.text ?? '', wire.lang ?? '');
+      return;
+    }
     if (wire.text) registerOf.current[wire.from] = wire.reg;
     if (wire.text && wire.lang && wire.lang !== 'auto' && (wire.kind === 'call' || wire.kind === 'chat')) theirLang.current = wire.lang;
     if (wire.kind === 'call-partial') {
@@ -151,8 +160,12 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       // enough that the phrase is still relevant; a correction says so first
       // a line that waited for their connection to come back is shown, not read aloud as news
       // during video: spoken, subtitled or both as chosen, their voice turned down while it speaks
-      if (wire.kind === 'call' && !wire.late && inCallRef.current && Date.now() - arrived < 20000)
-        speakOverVideo(video.current, () => speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true }));
+      if (wire.kind === 'call' && !wire.late && inCallRef.current && Date.now() - arrived < 20000) {
+        // in their own cloned voice when they sent one (not for corrections, which say so first)
+        const audio = wire.cv && !fixes ? await clonedAudio(clips, wire.id, s.myLang) : null;
+        if (audio) patchMessage(room.code, wire.id, { clonedVoice: true });
+        speakOverVideo(video.current, () => (audio ? playAudio(audio) : speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true })));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : t('Translation failed'));
       if (wire.kind === 'call' && inCallRef.current) setError(t('Could not translate what they said. Check your connection.'));
@@ -199,6 +212,8 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     if (fixes) patchMessage(room.code, fixes, { fixedBy: wire.id });
     // what they get, and what it means back in my language, under my bubble
     const s = getSettings();
+    // marked `cv`: they hear it in my cloned voice, sent as a clip right after (myvoice.ts)
+    if (wire.cv) sendMyVoice((clip, l, ref) => conn.current?.send('voice', clip, l, undefined, ref), wire.id, clean, lang, theirLang.current ?? s.targetLang, s.register);
     if (s.showHeard) {
       whatTheyHear(clean, lang, theirLang.current ?? s.targetLang, s.register)
         .then((out) => {
@@ -506,7 +521,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
                 ) : null}
                 {!item.mine && item.translated ? (
                   <Text style={{ color: p.sub, fontSize: 10, marginTop: 4 }} onPress={() => speak(item.translated as string, settings.myLang)}>
-                    {t('Translated · tap to listen')}
+                    {item.clonedVoice ? t('In their own voice (cloned) · tap to listen') : t('Translated · tap to listen')}
                   </Text>
                 ) : null}
               </Pressable>

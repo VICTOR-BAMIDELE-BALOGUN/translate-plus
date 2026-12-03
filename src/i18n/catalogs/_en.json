@@ -764,5 +764,20 @@
  "Bottom",
  "Top",
  "Their own words too",
- "Position"
+ "Position",
+ "Agree to making a voice from your recording first.",
+ "Delete this cloned voice? It is removed from Translate+ and from our voice provider, together with the record of your consent.",
+ "Hear cloned voices",
+ "In their own voice (cloned)",
+ "In their own voice (cloned) · tap to listen",
+ "Make your cloned voice first, in Voice below.",
+ "Not in Private mode: a cloned voice is made online.",
+ "Speak in my voice",
+ "The recording could not be used. Record at least 10 seconds in a quiet place.",
+ "The voice service is not available right now. Try again later.",
+ "They hear your translated words in your own cloned voice, a moment after the written translation. They are told it is a cloned voice, and can turn it off.",
+ "This is my own voice. I agree that Global Gain Digital sends my recording to its voice provider, Fish Audio, to make a voice that speaks my translated words in calls. People I talk to are told it is a cloned voice. I can withdraw at any time by deleting the voice.",
+ "Too many requests, try again shortly.",
+ "Turn off",
+ "When someone speaks to you in their own cloned voice, hear it. Off: their words are read by the usual voice."
 ]

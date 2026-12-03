@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { Btn, Card, Choice, ErrorText, Label, LangButton, Stepper, ToggleRow, styles } from '../components/ui';
 import { THEMES, usePalette } from '../theme';
@@ -14,6 +14,7 @@ import { buildInviteLink, defaultLinkBase } from '../invite';
 import { IOS_STEPS, runInstall, useInstallState } from '../components/InstallPrompt';
 import AccentCard from '../components/AccentCard';
 import PrivateCard from '../components/PrivateCard';
+import MicTestScreen from './MicTestScreen';
 import LanguageCheck from '../components/LanguageCheck';
 import { interfaceCode, isBuiltIn, phoneLocale, forgetMachineTranslation, uiLang } from '../i18n';
 import { t, tk } from '../i18n/t';
@@ -395,11 +396,16 @@ export default function SettingsScreen() {
   const s = useSettings();
   const [broker, setBroker] = useState(s.brokerUrl);
   const [link, setLink] = useState(s.linkBase);
+  // developer: the video chat microphone test
+  const [micTest, setMicTest] = useState(false);
   const rate = (d: number) => updateSettings({ speechRate: Math.min(1.5, Math.max(0.6, Math.round((s.speechRate + d) * 10) / 10)) });
   const size = (d: number) => updateSettings({ captionSize: Math.min(40, Math.max(16, s.captionSize + d)) });
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+      <Modal visible={micTest} animationType="slide" onRequestClose={() => setMicTest(false)}>
+        <View style={{ flex: 1, backgroundColor: p.bg }}>{micTest ? <MicTestScreen onClose={() => setMicTest(false)} /> : null}</View>
+      </Modal>
       <LanguageCheck />
 
       {/* calls are what Translate+ is for, so everything that changes a call comes first */}
@@ -666,7 +672,8 @@ export default function SettingsScreen() {
             }
           />
         </View>
-        <Text style={{ color: p.sub, fontSize: 12, marginTop: 10 }}>{t('Translate+ 1.0 · chats, history and settings are stored only on this phone.')}</Text>
+        {/* holding the version line opens the developer microphone test for video chat (not on the web) */}
+        <Text style={{ color: p.sub, fontSize: 12, marginTop: 10 }} onLongPress={() => Platform.OS !== 'web' && setMicTest(true)}>{t('Translate+ 1.0 · chats, history and settings are stored only on this phone.')}</Text>
         <Text style={{ color: p.sub, fontSize: 12, marginTop: 6, lineHeight: 18 }}>
           {t('To delete your data, use Reset app: everything is on this phone. Translate+ keeps no copy of your conversations on any server.')}
         </Text>

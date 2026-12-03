@@ -51,7 +51,14 @@
           "cameraPermission": "Translate+ reads text from photos you take."
         }
       ],
-      "./plugins/with-share-text.js"
+      "./plugins/with-share-text.js",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Translate+ uses the camera for translated video calls.",
+          "microphonePermission": "Translate+ uses the microphone to translate speech."
+        }
+      ]
     ]
   }
 }

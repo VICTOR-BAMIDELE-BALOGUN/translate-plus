@@ -41,6 +41,23 @@ speaks them. Video adds a **media connection** next to that; translation keeps w
 3. **Latency of the cloned voice.** Speech end → translation → synthesis → playback is about
    1.5–3 s. Subtitles appear first (≈0.5–1 s, already translated ahead), the voice follows.
 
+## Phase 0 result (3 December 2026)
+
+Tested on a Redmi Note 13 Pro (Android 15) with the developer screen (hold the version line in
+Settings > Data): a real WebRTC call, looped back to the phone, capturing camera and microphone,
+while speech recognition ran at the same time.
+
+| Run | Result |
+|---|---|
+| WebRTC video and audio | Works: camera and microphone captured, sent and received |
+| WebRTC + the phone's default recogniser (Google's on-device speech service), video started first | **Both work at once**: WebRTC sent the microphone (level up to 0.22) while recognition kept transcribing |
+| Google app recogniser | Not installed on this phone (calls already fall back to the default) |
+| Speech started first; other brands (Samsung, low-end phones) | Not tested yet |
+
+So the microphone can be shared without the workarounds in "The hard parts" (1) on this phone. Still
+to check during phase 1: the start order, two or three other phones, and accuracy with WebRTC's own
+noise suppression active.
+
 ## Phases
 
 | Phase | What ships | Effort |

@@ -15,6 +15,11 @@ export type Settings = {
   showOriginal: boolean;
   showHeard: boolean; // calls and chats: under what I say, what they get and what it means back in my language
   arrivalSound: boolean; // calls and chats: a soft tone when a translation of what they said arrives
+  // video calls: what they say reaches me as subtitles over the video, a translated voice, or both
+  videoTranslation: 'both' | 'subtitles' | 'voice';
+  subtitleSize: 's' | 'm' | 'l';
+  subtitleTop: boolean; // subtitles at the top of the video instead of the bottom
+  subtitleOriginal: boolean; // their own words, smaller, under the translated subtitle
   privateMode: boolean; // hear, translate and speak on the phone only; nothing goes to an online service
   aiTranslate: boolean; // premium: calls translated by Claude through the app's server, with context
   crashReports: boolean; // send crash details (no conversation text) to the app's server; opt-in
@@ -76,6 +81,10 @@ export const DEFAULT_SETTINGS: Settings = {
   showOriginal: true,
   showHeard: true,
   arrivalSound: true,
+  videoTranslation: 'both',
+  subtitleSize: 'm',
+  subtitleTop: false,
+  subtitleOriginal: false,
   privateMode: false,
   aiTranslate: false,
   crashReports: false,

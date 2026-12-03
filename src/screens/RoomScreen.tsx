@@ -4,7 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, FlatList, KeyboardAvoidingView, PermissionsAndroid, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { VideoCall } from '../services/videocall';
-import VideoPane, { VideoRequest } from '../components/VideoPane';
+import VideoPane, { VideoRequest, speakOverVideo } from '../components/VideoPane';
 import { PEER_SILENT_MS, type Quality } from '../services/connection';
 import * as Clipboard from 'expo-clipboard';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
@@ -150,7 +150,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       // speak calls only while I am in the call myself, and only if translating it was quick
       // enough that the phrase is still relevant; a correction says so first
       // a line that waited for their connection to come back is shown, not read aloud as news
-      if (wire.kind === 'call' && !wire.late && inCallRef.current && Date.now() - arrived < 20000) speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
+      // during video: spoken, subtitled or both as chosen, their voice turned down while it speaks
+      if (wire.kind === 'call' && !wire.late && inCallRef.current && Date.now() - arrived < 20000)
+        speakOverVideo(video.current, () => speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true }));
     } catch (e) {
       setError(e instanceof Error ? e.message : t('Translation failed'));
       if (wire.kind === 'call' && inCallRef.current) setError(t('Could not translate what they said. Check your connection.'));
@@ -390,7 +392,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
           call={video.current}
           name={online[0]?.name ?? room.name}
           live={Object.values(live)[0]}
-          subtitle={[...list].reverse().find((m) => !m.mine && !m.fixedBy && m.translated)?.translated}
+          {...lastHeard(list)}
         />
       ) : null}
 
@@ -550,4 +552,10 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       </View>
     </KeyboardAvoidingView>
   );
+}
+
+/** Their latest finished line, for the subtitle over the video: translated, and their own words. */
+function lastHeard(list: ChatMessage[]) {
+  const m = [...list].reverse().find((m) => !m.mine && !m.fixedBy && m.translated);
+  return { subtitle: m?.translated, original: m?.text };
 }

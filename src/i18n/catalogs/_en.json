@@ -754,5 +754,15 @@
  "Video needs the camera. Allow it in Android settings.",
  "Video",
  "{name} declined video",
- "Video needs the camera. Allow it when your browser asks."
+ "Video needs the camera. Allow it when your browser asks.",
+ "Subtitles",
+ "Full screen",
+ "Exit full screen",
+ "Their words",
+ "Both",
+ "Size",
+ "Bottom",
+ "Top",
+ "Their own words too",
+ "Position"
 ]

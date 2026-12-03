@@ -18,7 +18,7 @@ import { defaultLinkBase, type Invite } from '../invite';
 import { BUILTIN_PHRASES, spokenCorrection } from '../services/phonecall';
 import { activeLang, t } from '../i18n/t';
 import { VideoCall } from '../services/videocall';
-import VideoPane, { VideoRequest } from '../components/VideoPane';
+import VideoPane, { VideoRequest, speakOverVideo } from '../components/VideoPane';
 
 // one-tap replies, the same ones the app offers in a call
 const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', 'b-thanks'].map(
@@ -108,7 +108,7 @@ export default function GuestScreen(props: { invite: Invite }) {
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: out.text } : l)));
       await arrivalTone();
       // a line that waited for their connection to come back is shown, not read aloud as news
-      if (!wire.late) speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true });
+      if (!wire.late) speakOverVideo(video.current, () => speak(spokenCorrection(out.text, s.myLang, !!fixes), s.myLang, { fast: true }));
       setError(null);
     } catch (e) {
       setLines((prev) => prev.map((l) => (l.id === id ? { ...l, shown: wire.text as string } : l)));
@@ -231,7 +231,10 @@ export default function GuestScreen(props: { invite: Invite }) {
           call={video.current}
           name={invite.name}
           live={live ?? undefined}
-          subtitle={[...lines].reverse().find((l) => !l.mine && !l.fixedBy && l.shown !== '…')?.shown}
+          {...(() => {
+            const l = [...lines].reverse().find((l) => !l.mine && !l.fixedBy && l.shown !== '…');
+            return { subtitle: l?.shown, original: l?.original };
+          })()}
         />
       ) : null}
 

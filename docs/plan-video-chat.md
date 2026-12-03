@@ -75,6 +75,21 @@ noise suppression active.
 - Still to do: a TURN server (decision 2), audio-only fallback on weak connections, landscape,
   testing on two real phones on different networks.
 
+## Phases 2–3 status (3 December 2026): subtitles and translated voice
+
+- **Their words**, chosen during video and remembered: *Subtitles*, *Voice* or *Both* (default).
+  Subtitles only: nothing is spoken and their voice stays at full volume. Voice only: no subtitles.
+- Their original voice plays at full volume and is **turned down to 20% only while a translation
+  speaks**, and comes back after at most 15 s even if speech never reports that it finished.
+- Subtitles: three sizes, bottom or top, optionally their own words under the translation (for
+  learners), live (italic) while they speak, then the final line.
+- **Full screen** video, which may turn to landscape with the phone and returns to portrait after.
+- Tested in Chrome: 14/14 subtitle checks (Italian ↔ English) and 14/14 call checks.
+- Build fix: release builds shrink code with R8, which removed WebRTC classes; WebRTC is now kept
+  (`expo-build-properties` in app.json, and the local proguard rules).
+- Still to do: test full screen and rotation on the phone; play the translated voice through
+  WebRTC's audio so echo cancellation covers it (now only if the phone's own echo cancellation does).
+
 ## Phases
 
 | Phase | What ships | Effort |

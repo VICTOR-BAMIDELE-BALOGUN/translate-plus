@@ -58,6 +58,14 @@
           "cameraPermission": "Translate+ uses the camera for translated video calls.",
           "microphonePermission": "Translate+ uses the microphone to translate speech."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class org.webrtc.** { *; }\n-dontwarn org.webrtc.**"
+          }
+        }
       ]
     ]
   }

@@ -739,5 +739,20 @@
 "737":"Esta é a minha própria voz. Concordo que a gravação seja enviada à Fish Audio, pela minha conta Fish Audio, para criar uma voz que fale por mim. Posso retirar o consentimento a qualquer momento apagando a voz.",
 "738":"O Translate+ é operado pela Global Gain Digital. Suas conversas e configurações ficam neste telefone. Para reconhecer, traduzir e falar, o que é dito passa pelo Google e outros serviços, conforme as políticas de privacidade deles; o Translate+ não guarda cópia, e as mensagens das chamadas são criptografadas de ponta a ponta. O modo privado mantém tudo no telefone. Você pode exportar ou apagar seus dados em Configurações > Dados.",
 "739":"O que você diz é reconhecido pelo seu navegador e traduzido por serviços online conforme as políticas de privacidade deles; o Translate+ não guarda cópia. O Translate+ é operado pela Global Gain Digital.",
-"740":"Sua privacidade"
+"740":"Sua privacidade",
+"741":"{name} quer ligar o vídeo",
+"742":"Sua câmera só liga se você aceitar. O vídeo vai diretamente entre os seus telefones, criptografado, e nunca é gravado.",
+"743":"Aceitar",
+"744":"Recusar",
+"745":"Pedindo a {name} para ligar o vídeo…",
+"746":"Conectando vídeo…",
+"747":"Sua câmera está desligada",
+"748":"Desligar câmera",
+"749":"Ligar câmera",
+"750":"Trocar câmera",
+"751":"Encerrar vídeo",
+"752":"O vídeo precisa da câmera. Permita nas configurações do Android.",
+"753":"Vídeo",
+"754":"{name} recusou o vídeo",
+"755":"O vídeo precisa da câmera. Permita quando o navegador pedir."
 }

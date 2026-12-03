@@ -739,5 +739,20 @@
 "737":"Aceasta este vocea mea. Sunt de acord ca înregistrarea să fie trimisă la Fish Audio, prin contul meu Fish Audio, pentru a crea o voce care vorbește pentru mine. Îmi pot retrage acordul oricând ștergând vocea.",
 "738":"Translate+ este administrat de Global Gain Digital. Conversațiile și setările rămân pe acest telefon. Pentru recunoaștere, traducere și citire, ce se spune trece prin Google și alte servicii, conform propriilor politici de confidențialitate; Translate+ nu păstrează nicio copie, iar mesajele din apeluri sunt criptate end-to-end. Modul privat păstrează totul pe telefon. Poți exporta sau șterge datele în Setări > Date.",
 "739":"Ce spui este recunoscut de browser și tradus de servicii online conform propriilor politici de confidențialitate; Translate+ nu păstrează nicio copie. Translate+ este administrat de Global Gain Digital.",
-"740":"Confidențialitatea ta"
+"740":"Confidențialitatea ta",
+"741":"{name} vrea să pornească video",
+"742":"Camera ta pornește doar dacă accepți. Video-ul merge direct între telefoanele voastre, criptat, și nu este înregistrat niciodată.",
+"743":"Acceptă",
+"744":"Refuză",
+"745":"Îi cerem lui {name} să pornească video…",
+"746":"Se conectează video…",
+"747":"Camera ta este oprită",
+"748":"Oprește camera",
+"749":"Pornește camera",
+"750":"Schimbă camera",
+"751":"Încheie video",
+"752":"Video are nevoie de cameră. Permite-o în setările Android.",
+"753":"Video",
+"754":"{name} a refuzat video",
+"755":"Video are nevoie de cameră. Permite-o când întreabă browserul."
 }

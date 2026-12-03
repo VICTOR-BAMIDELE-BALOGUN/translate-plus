@@ -15,7 +15,8 @@ export type Wire = {
   from: string;
   name: string;
   // call-partial: words still being spoken, so the other phone can translate ahead (see lookahead.ts)
-  kind: 'chat' | 'call' | 'call-partial' | 'hello' | 'here' | 'call-join' | 'call-leave';
+  // rtc: setting up a video call (videocall.ts); text holds the signal
+  kind: 'chat' | 'call' | 'call-partial' | 'hello' | 'here' | 'call-join' | 'call-leave' | 'rtc';
   text?: string;
   lang?: string;
   /** how the sender wants to address the reader; the reader's phone translates with it */
@@ -152,7 +153,7 @@ export class RoomConnection {
   private publish(wire: Wire): boolean {
     try {
       if (!this.client || !this.client.isConnected()) return false;
-      const reliable = wire.kind === 'chat' || wire.kind === 'call';
+      const reliable = wire.kind === 'chat' || wire.kind === 'call' || wire.kind === 'rtc';
       this.client.send(this.keys.topic, seal(wire, this.keys.key), reliable ? 1 : 0, false);
       this.waiting.set(wire.id, Date.now());
       // forget anything that never came back, so the map stays small
@@ -182,7 +183,8 @@ export class RoomConnection {
       ts: Date.now(),
     };
     if (this.publish(wire)) return wire;
-    if (kind === 'chat' || kind === 'call') {
+    // video set-up waits too: an offer lost while the line was down would leave video stuck
+    if (kind === 'chat' || kind === 'call' || kind === 'rtc') {
       this.outbox = enqueue(this.outbox, wire, Date.now());
       return wire;
     }

@@ -983,3 +983,165 @@ test('languages: the picker offers the most widely spoken, each with a native vo
   assert.equal(langByCode('yo').name, 'Yoruba');
   assert.equal(langByCode('pt').speech, 'pt-BR');
 });
+
+// ---- video call (videocore.ts): two calls wired to each other through fake WebRTC ----
+import { VideoCallCore, nextState } from '../src/services/videocore.ts';
+
+function fakeTrack(kind) {
+  return { kind, enabled: true, stopped: false, stop() { this.stopped = true; } };
+}
+function fakeStream() {
+  const tracks = [fakeTrack('audio'), fakeTrack('video')];
+  return { getTracks: () => tracks, getAudioTracks: () => tracks.filter((t) => t.kind === 'audio'), getVideoTracks: () => tracks.filter((t) => t.kind === 'video') };
+}
+function fakePeer() {
+  const handlers = {};
+  return {
+    remoteDescription: null, localDescription: null, connectionState: 'new', closed: false, added: [],
+    addEventListener(e, f) { (handlers[e] ||= []).push(f); },
+    fire(e, arg) { for (const f of handlers[e] || []) f(arg); },
+    addTrack(t) { this.added.push(t); },
+    async createOffer() { return { type: 'offer', sdp: 'o' }; },
+    async createAnswer() { return { type: 'answer', sdp: 'a' }; },
+    async setLocalDescription(d) {
+      this.localDescription = d;
+      this.fire('icecandidate', { candidate: { candidate: 'c-' + d.type, sdpMid: '0', sdpMLineIndex: 0 } });
+    },
+    async setRemoteDescription(d) { this.remoteDescription = d; },
+    async addIceCandidate() {},
+    getSenders() { return []; },
+    close() { this.closed = true; },
+  };
+}
+// two sides; signals are delivered asynchronously like the relay, `peers` collects each side's connections
+function pair({ cameraFailsFor } = {}) {
+  const peers = { A: [], B: [] };
+  const calls = {};
+  const make = (me, other) =>
+    new VideoCallCore(me, (sig) => {
+      inFlight++;
+      setTimeout(() => calls[other].handle(JSON.parse(JSON.stringify(sig)), me).finally(() => inFlight--), 0);
+    }, () => {}, {
+      getUserMedia: async () => {
+        if (cameraFailsFor === me) throw new Error('NotAllowedError');
+        return fakeStream();
+      },
+      createPeer: () => { const pc = fakePeer(); peers[me].push(pc); return pc; },
+      flipCamera: async () => null,
+    });
+  calls.A = make('A', 'B');
+  calls.B = make('B', 'A');
+  return { a: calls.A, b: calls.B, peers };
+}
+// signals on their way between the two sides; settle waits until none are left
+let inFlight = 0;
+const settle = async () => {
+  do await new Promise((r) => setTimeout(r, 5));
+  while (inFlight > 0);
+};
+
+test('video: state rules', () => {
+  assert.equal(nextState('idle', 'ring'), 'asked');
+  assert.equal(nextState('asking', 'ring'), 'connecting');
+  assert.equal(nextState('asking', 'accept'), 'connecting');
+  assert.equal(nextState('live', 'bye'), 'idle');
+  assert.equal(nextState('asked', 'decline'), 'idle');
+  // an accept nobody asked for changes nothing
+  assert.equal(nextState('idle', 'accept'), 'idle');
+});
+
+test('video: nobody\u2019s camera opens before they accept', async () => {
+  const { a, b, peers } = pair();
+  a.ask();
+  await settle();
+  assert.equal(a.state, 'asking');
+  assert.equal(b.state, 'asked');
+  assert.equal(a.local, null);
+  assert.equal(b.local, null);
+  assert.equal(peers.A.length + peers.B.length, 0);
+});
+
+test('video: ask, accept, offer and answer connect both sides', async () => {
+  const { a, b, peers } = pair();
+  a.ask();
+  await settle();
+  await b.accept();
+  await settle();
+  assert.equal(peers.A.length, 1);
+  assert.equal(peers.B.length, 1);
+  // the one who asked makes the offer; the other answers
+  assert.equal(peers.A[0].localDescription.type, 'offer');
+  assert.equal(peers.B[0].localDescription.type, 'answer');
+  assert.equal(peers.B[0].remoteDescription.type, 'offer');
+  assert.equal(peers.A[0].remoteDescription.type, 'answer');
+  // camera and microphone go out on both sides
+  assert.equal(peers.A[0].added.length, 2);
+  assert.equal(peers.B[0].added.length, 2);
+  peers.A[0].connectionState = 'connected';
+  peers.A[0].fire('connectionstatechange');
+  assert.equal(a.state, 'live');
+});
+
+test('video: declining tells the asker, and no camera opens', async () => {
+  const { a, b } = pair();
+  a.ask();
+  await settle();
+  b.decline();
+  await settle();
+  assert.equal(a.state, 'idle');
+  assert.equal(a.declined, true);
+  assert.equal(b.state, 'idle');
+  assert.equal(a.local, null);
+});
+
+test('video: a refused camera declines instead of leaving them waiting', async () => {
+  const { a, b } = pair({ cameraFailsFor: 'B' });
+  a.ask();
+  await settle();
+  await assert.rejects(b.accept());
+  await settle();
+  assert.equal(b.state, 'idle');
+  assert.equal(a.state, 'idle');
+  assert.equal(a.declined, true);
+});
+
+test('video: both asking at once connects once, with a single offer', async () => {
+  const { a, b, peers } = pair();
+  a.ask();
+  b.ask();
+  await settle();
+  await settle();
+  assert.equal(peers.A.length, 1);
+  assert.equal(peers.B.length, 1);
+  const offers = [peers.A[0], peers.B[0]].filter((pc) => pc.localDescription?.type === 'offer');
+  assert.equal(offers.length, 1);
+  assert.ok(peers.A[0].remoteDescription && peers.B[0].remoteDescription);
+});
+
+test('video: ending stops the camera and ends it on the other side', async () => {
+  const { a, b, peers } = pair();
+  a.ask();
+  await settle();
+  await b.accept();
+  await settle();
+  const tracks = a.local.getTracks();
+  a.hangUp();
+  await settle();
+  assert.ok(tracks.every((t) => t.stopped));
+  assert.equal(a.state, 'idle');
+  assert.equal(b.state, 'idle');
+  assert.ok(peers.A[0].closed && peers.B[0].closed);
+});
+
+test('video: camera off and mute only disable tracks', async () => {
+  const { a, b } = pair();
+  a.ask();
+  await settle();
+  await b.accept();
+  await settle();
+  a.setCamera(false);
+  a.setMic(false);
+  assert.equal(a.local.getVideoTracks()[0].enabled, false);
+  assert.equal(a.local.getAudioTracks()[0].enabled, false);
+  assert.equal(a.cameraOn, false);
+});

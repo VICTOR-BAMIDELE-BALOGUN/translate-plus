@@ -739,5 +739,20 @@
 "737":"Det här är min egen röst. Jag godkänner att inspelningen skickas till Fish Audio via mitt Fish Audio-konto för att skapa en röst som talar för mig. Jag kan när som helst återkalla genom att radera rösten.",
 "738":"Translate+ drivs av Global Gain Digital. Dina chattar och inställningar stannar på den här telefonen. För att känna igen, översätta och läsa upp går det som sägs via Google och andra tjänster enligt deras egna integritetspolicyer; Translate+ sparar ingen kopia, och samtalsmeddelanden är end-to-end-krypterade. Privat läge håller allt på telefonen. Du kan exportera eller radera dina data under Inställningar > Data.",
 "739":"Det du säger känns igen av din webbläsare och översätts av onlinetjänster enligt deras egna integritetspolicyer; Translate+ sparar ingen kopia. Translate+ drivs av Global Gain Digital.",
-"740":"Din integritet"
+"740":"Din integritet",
+"741":"{name} vill slå på video",
+"742":"Din kamera slås bara på om du accepterar. Videon går direkt mellan era telefoner, krypterad, och spelas aldrig in.",
+"743":"Acceptera",
+"744":"Avböj",
+"745":"Ber {name} att slå på video…",
+"746":"Ansluter video…",
+"747":"Din kamera är av",
+"748":"Kamera av",
+"749":"Kamera på",
+"750":"Byt kamera",
+"751":"Avsluta video",
+"752":"Video behöver kameran. Tillåt den i Android-inställningarna.",
+"753":"Video",
+"754":"{name} avböjde video",
+"755":"Video behöver kameran. Tillåt den när webbläsaren frågar."
 }

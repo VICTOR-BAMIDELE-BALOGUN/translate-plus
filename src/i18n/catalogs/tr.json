@@ -739,5 +739,20 @@
 "737":"Bu benim kendi sesim. Benim adıma konuşan bir ses oluşturmak için kaydın Fish Audio hesabım üzerinden Fish Audio’ya gönderilmesini kabul ediyorum. Sesi silerek onayımı istediğim zaman geri alabilirim.",
 "738":"Translate+, Global Gain Digital tarafından işletilir. Sohbetleriniz ve ayarlarınız bu telefonda kalır. Tanıma, çeviri ve seslendirme için söylenenler, kendi gizlilik politikalarına göre Google ve diğer hizmetlerden geçer; Translate+ kopya tutmaz ve arama mesajları uçtan uca şifrelidir. Gizli mod her şeyi telefonda tutar. Verilerinizi Ayarlar > Veriler bölümünden dışa aktarabilir veya silebilirsiniz.",
 "739":"Söylediklerinizi tarayıcınız tanır ve çevrim içi hizmetler kendi gizlilik politikalarına göre çevirir; Translate+ kopya tutmaz. Translate+, Global Gain Digital tarafından işletilir.",
-"740":"Gizliliğiniz"
+"740":"Gizliliğiniz",
+"741":"{name} görüntüyü açmak istiyor",
+"742":"Kameranız yalnızca kabul ederseniz açılır. Görüntü telefonlarınız arasında doğrudan, şifreli gider ve asla kaydedilmez.",
+"743":"Kabul et",
+"744":"Reddet",
+"745":"{name} kişisinden görüntüyü açması isteniyor…",
+"746":"Görüntü bağlanıyor…",
+"747":"Kameranız kapalı",
+"748":"Kamerayı kapat",
+"749":"Kamerayı aç",
+"750":"Kamerayı değiştir",
+"751":"Görüntüyü bitir",
+"752":"Görüntü için kamera gerekli. Android ayarlarından izin verin.",
+"753":"Görüntü",
+"754":"{name} görüntüyü reddetti",
+"755":"Görüntü için kamera gerekli. Tarayıcı sorduğunda izin verin."
 }

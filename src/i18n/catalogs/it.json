@@ -739,5 +739,20 @@
 "737":"Questa è la mia voce. Acconsento che la registrazione venga inviata a Fish Audio, tramite il mio account Fish Audio, per creare una voce che parli per me. Posso revocare il consenso in qualsiasi momento eliminando la voce.",
 "738":"Translate+ è gestito da Global Gain Digital. Chat e impostazioni restano su questo telefono. Per riconoscere, tradurre e leggere ad alta voce, ciò che viene detto passa da Google e da altri servizi, secondo le loro informative sulla privacy; Translate+ non ne conserva copia e i messaggi delle chiamate sono crittografati end-to-end. La modalità privata tiene tutto sul telefono. Puoi esportare o cancellare i tuoi dati in Impostazioni > Dati.",
 "739":"Ciò che dici è riconosciuto dal tuo browser e tradotto da servizi online secondo le loro informative sulla privacy; Translate+ non ne conserva copia. Translate+ è gestito da Global Gain Digital.",
-"740":"La tua privacy"
+"740":"La tua privacy",
+"741":"{name} vuole attivare il video",
+"742":"La tua fotocamera si accende solo se accetti. Il video passa direttamente tra i vostri telefoni, cifrato, e non viene mai registrato.",
+"743":"Accetta",
+"744":"Rifiuta",
+"745":"Chiedo a {name} di attivare il video…",
+"746":"Collegamento video…",
+"747":"La tua fotocamera è spenta",
+"748":"Spegni fotocamera",
+"749":"Accendi fotocamera",
+"750":"Cambia fotocamera",
+"751":"Chiudi video",
+"752":"Il video ha bisogno della fotocamera. Consentila nelle impostazioni di Android.",
+"753":"Video",
+"754":"{name} ha rifiutato il video",
+"755":"Il video ha bisogno della fotocamera. Consentila quando il browser lo chiede."
 }

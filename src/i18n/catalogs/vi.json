@@ -739,5 +739,20 @@
 "737":"Đây là giọng của chính tôi. Tôi đồng ý gửi bản ghi đến Fish Audio qua tài khoản Fish Audio của tôi để tạo một giọng nói thay tôi. Tôi có thể rút lại đồng ý bất cứ lúc nào bằng cách xóa giọng đó.",
 "738":"Translate+ do Global Gain Digital vận hành. Cuộc trò chuyện và cài đặt của bạn ở lại trên điện thoại này. Để nhận dạng, dịch và đọc, những gì được nói đi qua Google và các dịch vụ khác theo chính sách quyền riêng tư của họ; Translate+ không giữ bản sao, và tin nhắn cuộc gọi được mã hóa đầu cuối. Chế độ riêng tư giữ mọi thứ trên điện thoại. Bạn có thể xuất hoặc xóa dữ liệu trong Cài đặt > Dữ liệu.",
 "739":"Trình duyệt của bạn nhận dạng những gì bạn nói và các dịch vụ trực tuyến dịch theo chính sách quyền riêng tư của họ; Translate+ không giữ bản sao. Translate+ do Global Gain Digital vận hành.",
-"740":"Quyền riêng tư của bạn"
+"740":"Quyền riêng tư của bạn",
+"741":"{name} muốn bật video",
+"742":"Camera của bạn chỉ bật nếu bạn chấp nhận. Video đi thẳng giữa hai điện thoại, được mã hóa, và không bao giờ bị ghi lại.",
+"743":"Chấp nhận",
+"744":"Từ chối",
+"745":"Đang đề nghị {name} bật video…",
+"746":"Đang kết nối video…",
+"747":"Camera của bạn đang tắt",
+"748":"Tắt camera",
+"749":"Bật camera",
+"750":"Đổi camera",
+"751":"Kết thúc video",
+"752":"Video cần camera. Hãy cho phép trong cài đặt Android.",
+"753":"Video",
+"754":"{name} đã từ chối video",
+"755":"Video cần camera. Hãy cho phép khi trình duyệt hỏi."
 }

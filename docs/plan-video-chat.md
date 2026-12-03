@@ -58,6 +58,23 @@ So the microphone can be shared without the workarounds in "The hard parts" (1) 
 to check during phase 1: the start order, two or three other phones, and accuracy with WebRTC's own
 noise suppression active.
 
+## Phase 1 status (3 December 2026): built and tested
+
+- **Video** button in the call bar (app) and the call page header (browser). The other person must
+  **accept** before any camera turns on; declining, or refusing camera permission, tells the asker.
+- Set-up (offer/answer/ICE) goes over the call's encrypted relay, queued like messages while offline;
+  media is peer to peer (DTLS-SRTP). STUN only for now: `ICE_SERVERS` in `src/config.ts` takes a TURN
+  server once one is chosen.
+- Their picture large, yours mirrored in the corner; camera on/off, switch camera, end video (the
+  translated call carries on); Mute also mutes video; ICE restart when the network changes.
+- **Translated subtitles over the video** already (live while they speak, then the final line), and
+  their original voice turned down to 35% so the translated voice is clear: an early part of phases 2–3.
+- Tests: 8 unit tests (`videocore.ts` with fake WebRTC); browser ↔ browser over the real relay
+  (14/14 checks); phone (Redmi, Android 15) ↔ PC browser: request, accept, both videos, Italian line
+  shown as an English subtitle over the video, end video on both sides, camera released.
+- Still to do: a TURN server (decision 2), audio-only fallback on weak connections, landscape,
+  testing on two real phones on different networks.
+
 ## Phases
 
 | Phase | What ships | Effort |

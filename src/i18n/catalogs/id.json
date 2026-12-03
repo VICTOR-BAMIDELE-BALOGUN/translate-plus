@@ -739,5 +739,20 @@
 "737":"Ini suara saya sendiri. Saya setuju rekaman dikirim ke Fish Audio melalui akun Fish Audio saya untuk membuat suara yang berbicara untuk saya. Saya bisa menarik persetujuan kapan saja dengan menghapus suaranya.",
 "738":"Translate+ dijalankan oleh Global Gain Digital. Obrolan dan setelan Anda tetap di ponsel ini. Untuk mengenali, menerjemahkan, dan mengucapkan, apa yang dikatakan melewati Google dan layanan lain sesuai kebijakan privasi mereka sendiri; Translate+ tidak menyimpan salinan, dan pesan panggilan terenkripsi end-to-end. Mode privat menyimpan semuanya di ponsel. Anda bisa mengekspor atau menghapus data di Setelan > Data.",
 "739":"Ucapan Anda dikenali oleh browser Anda dan diterjemahkan oleh layanan online sesuai kebijakan privasi mereka sendiri; Translate+ tidak menyimpan salinan. Translate+ dijalankan oleh Global Gain Digital.",
-"740":"Privasi Anda"
+"740":"Privasi Anda",
+"741":"{name} ingin menyalakan video",
+"742":"Kamera Anda hanya menyala jika Anda menerima. Video langsung lewat antar ponsel Anda, terenkripsi, dan tidak pernah direkam.",
+"743":"Terima",
+"744":"Tolak",
+"745":"Meminta {name} menyalakan video…",
+"746":"Menghubungkan video…",
+"747":"Kamera Anda mati",
+"748":"Matikan kamera",
+"749":"Nyalakan kamera",
+"750":"Ganti kamera",
+"751":"Akhiri video",
+"752":"Video memerlukan kamera. Izinkan di pengaturan Android.",
+"753":"Video",
+"754":"{name} menolak video",
+"755":"Video memerlukan kamera. Izinkan saat browser meminta."
 }

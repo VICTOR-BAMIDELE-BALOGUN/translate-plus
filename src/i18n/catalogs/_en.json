@@ -739,5 +739,20 @@
  "This is my own voice. I agree that the recording is sent to Fish Audio, through my Fish Audio account, to make a voice that speaks for me. I can withdraw at any time by deleting the voice.",
  "Translate+ is run by Global Gain Digital. Your chats and settings stay on this phone. To recognise, translate and speak, what is said passes through Google and other services under their own privacy policies; Translate+ keeps no copy, and call messages are end-to-end encrypted. Private mode keeps everything on the phone. You can export or delete your data in Settings > Data.",
  "What you say is recognised by your browser and translated by online services under their own privacy policies; Translate+ keeps no copy. Translate+ is run by Global Gain Digital.",
- "Your privacy"
+ "Your privacy",
+ "{name} wants to turn on video",
+ "Your camera turns on only if you accept. Video goes directly between your phones, encrypted, and is never recorded.",
+ "Accept",
+ "Decline",
+ "Asking {name} to turn on video…",
+ "Connecting video…",
+ "Your camera is off",
+ "Camera off",
+ "Camera on",
+ "Switch camera",
+ "End video",
+ "Video needs the camera. Allow it in Android settings.",
+ "Video",
+ "{name} declined video",
+ "Video needs the camera. Allow it when your browser asks."
 ]

@@ -2,7 +2,9 @@
 // In a call each phone turns speech into text, sends the text (tiny, so it is fast even
 // on weak data) and the other phone translates it and speaks it aloud.
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, FlatList, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, FlatList, KeyboardAvoidingView, PermissionsAndroid, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { VideoCall } from '../services/videocall';
+import VideoPane, { VideoRequest } from '../components/VideoPane';
 import { PEER_SILENT_MS, type Quality } from '../services/connection';
 import * as Clipboard from 'expo-clipboard';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
@@ -69,6 +71,16 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const flat = useRef<FlatList<ChatMessage>>(null);
   // what the other person is saying right now, already translated
   const [live, setLive] = useState<Record<string, string>>({});
+  // video next to the translated call (videocall.ts); the tick re-renders when it changes
+  const [, setVideoTick] = useState(0);
+  const video = useRef<VideoCall | null>(null);
+  if (!video.current) {
+    video.current = new VideoCall(
+      getState().deviceId,
+      (signal) => conn.current?.send('rtc', JSON.stringify(signal)),
+      () => setVideoTick((n) => n + 1)
+    );
+  }
   // how each speaker wants to address me (formal or informal), as their messages say
   const registerOf = useRef<Record<string, 'formal' | 'informal' | undefined>>({});
   // the language the other person speaks, as their own messages say; until they have said
@@ -101,6 +113,13 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       },
     }));
     if (wire.kind === 'hello') conn.current?.send(inCallRef.current ? 'call-join' : 'here');
+    // setting up video: handled by the video call, never shown as a message
+    if (wire.kind === 'rtc') {
+      try {
+        if (wire.text) video.current?.handle(JSON.parse(wire.text), wire.from);
+      } catch {}
+      return;
+    }
     if (wire.text) registerOf.current[wire.from] = wire.reg;
     if (wire.text && wire.lang && wire.lang !== 'auto' && (wire.kind === 'call' || wire.kind === 'chat')) theirLang.current = wire.lang;
     if (wire.kind === 'call-partial') {
@@ -154,6 +173,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     return () => {
       sub.remove();
       if (inCallRef.current) c.send('call-leave');
+      video.current?.hangUp();
       c.close();
       conn.current = null;
       ahead.stop();
@@ -208,6 +228,28 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const setMute = (on: boolean) => {
     mutedRef.current = on;
     setMuted(on);
+    // muted means they hear nothing from me, on video too
+    video.current?.setMic(!on);
+  };
+
+  /** Ask the other person to turn on video, once this phone may use the camera. */
+  const askVideo = async () => {
+    if (Platform.OS === 'android') {
+      const r = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
+      if (r !== 'granted') return setError(t('Video needs the camera. Allow it in Android settings.'));
+    }
+    video.current?.ask();
+  };
+
+  const acceptVideo = async () => {
+    if (Platform.OS === 'android') {
+      const r = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
+      if (r !== 'granted') {
+        video.current?.decline();
+        return setError(t('Video needs the camera. Allow it in Android settings.'));
+      }
+    }
+    await video.current?.accept().catch(() => setError(t('Video needs the camera. Allow it in Android settings.')));
   };
 
   const toggleMute = async () => {
@@ -245,6 +287,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       stopSpeaking();
       conn.current?.send('call-leave');
       deactivateKeepAwake('tplus-call').catch(() => {});
+      video.current?.hangUp();
       showSummary();
       return;
     }
@@ -287,6 +330,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       stopSpeaking();
       conn.current?.send('call-leave');
       deactivateKeepAwake('tplus-call').catch(() => {});
+      video.current?.hangUp();
       showSummary();
     }
   }, [inCall, mic.listening]);
@@ -335,6 +379,21 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
         <Btn small kind={inCall ? 'danger' : 'primary'} label={inCall ? t('End call') : t('Call')} onPress={toggleCall} />
       </View>
 
+      {video.current?.state === 'asked' ? (
+        <VideoRequest name={online[0]?.name ?? room.name} onAccept={acceptVideo} onDecline={() => video.current?.decline()} />
+      ) : null}
+      {video.current?.declined ? (
+        <Text style={{ color: p.warm, fontSize: 13, paddingHorizontal: 12, paddingTop: 8 }}>{t('{name} declined video', { name: online[0]?.name ?? room.name })}</Text>
+      ) : null}
+      {video.current ? (
+        <VideoPane
+          call={video.current}
+          name={online[0]?.name ?? room.name}
+          live={Object.values(live)[0]}
+          subtitle={[...list].reverse().find((m) => !m.mine && !m.fixedBy && m.translated)?.translated}
+        />
+      ) : null}
+
       <Text
         accessibilityRole="button"
         accessibilityLabel={t('Copy invite code')}
@@ -370,7 +429,11 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
             </Text>
           ))}
           </View>
-          <Btn small kind={muted ? 'warm' : 'ghost'} label={muted ? t('Unmute') : t('Mute')} onPress={toggleMute} />
+          {/* in the call bar, not the header: the header has no room left on a phone */}
+          <View style={{ gap: 6 }}>
+            <Btn small kind={muted ? 'warm' : 'ghost'} label={muted ? t('Unmute') : t('Mute')} onPress={toggleMute} />
+            {video.current?.state === 'idle' ? <Btn small kind="ghost" label={t('Video')} onPress={askVideo} /> : null}
+          </View>
         </View>
       ) : null}
       {inCall ? (

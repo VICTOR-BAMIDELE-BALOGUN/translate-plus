@@ -739,5 +739,20 @@
 "737":"To mój własny głos. Zgadzam się, aby nagranie zostało wysłane do Fish Audio przez moje konto Fish Audio w celu stworzenia głosu, który mówi za mnie. Mogę w każdej chwili wycofać zgodę, usuwając głos.",
 "738":"Translate+ prowadzi Global Gain Digital. Twoje czaty i ustawienia zostają na tym telefonie. Do rozpoznawania, tłumaczenia i odczytywania to, co zostało powiedziane, przechodzi przez Google i inne usługi zgodnie z ich własnymi politykami prywatności; Translate+ nie przechowuje kopii, a wiadomości z rozmów są szyfrowane end-to-end. Tryb prywatny zatrzymuje wszystko na telefonie. Dane możesz wyeksportować lub usunąć w Ustawienia > Dane.",
 "739":"To, co mówisz, rozpoznaje twoja przeglądarka, a tłumaczą usługi online zgodnie z własnymi politykami prywatności; Translate+ nie przechowuje kopii. Translate+ prowadzi Global Gain Digital.",
-"740":"Twoja prywatność"
+"740":"Twoja prywatność",
+"741":"{name} chce włączyć wideo",
+"742":"Twoja kamera włączy się tylko, jeśli zaakceptujesz. Wideo idzie bezpośrednio między waszymi telefonami, zaszyfrowane, i nigdy nie jest nagrywane.",
+"743":"Akceptuj",
+"744":"Odrzuć",
+"745":"Proszę {name} o włączenie wideo…",
+"746":"Łączenie wideo…",
+"747":"Twoja kamera jest wyłączona",
+"748":"Wyłącz kamerę",
+"749":"Włącz kamerę",
+"750":"Przełącz kamerę",
+"751":"Zakończ wideo",
+"752":"Wideo wymaga kamery. Zezwól na nią w ustawieniach Androida.",
+"753":"Wideo",
+"754":"{name} odrzucił(a) wideo",
+"755":"Wideo wymaga kamery. Zezwól, gdy przeglądarka zapyta."
 }

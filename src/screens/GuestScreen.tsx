@@ -5,7 +5,7 @@ import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollVie
 import { Btn, Card, ErrorText, Label, LangButton, styles } from '../components/ui';
 import VoiceWave from '../components/VoiceWave';
 import { usePalette } from '../theme';
-import { newId, updateSettings, useSettings } from '../store';
+import { getState, newId, updateSettings, useSettings } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translateHeard, type ContextLine } from '../services/translator';
 import { warmUp } from '../services/translate';
@@ -17,6 +17,8 @@ import { langName } from '../languages';
 import { defaultLinkBase, type Invite } from '../invite';
 import { BUILTIN_PHRASES, spokenCorrection } from '../services/phonecall';
 import { activeLang, t } from '../i18n/t';
+import { VideoCall } from '../services/videocall';
+import VideoPane, { VideoRequest } from '../components/VideoPane';
 
 // one-tap replies, the same ones the app offers in a call
 const CALL_PHRASES = ['b-repeat', 'b-slow', 'b-wait', 'b-yes', 'b-no', 'b-ok', 'b-thanks'].map(
@@ -44,6 +46,16 @@ export default function GuestScreen(props: { invite: Invite }) {
   const list = useRef<FlatList<Line>>(null);
   // what they are saying right now, already translated
   const [live, setLive] = useState<string | null>(null);
+  // video next to the translated call; the browser asks for the camera when it opens
+  const [, setVideoTick] = useState(0);
+  const video = useRef<VideoCall | null>(null);
+  if (!video.current) {
+    video.current = new VideoCall(
+      getState().deviceId,
+      (signal) => conn.current?.send('rtc', JSON.stringify(signal)),
+      () => setVideoTick((n) => n + 1)
+    );
+  }
   // how each speaker wants to address me (formal or informal), as their messages say
   const registerOf = useRef<Record<string, 'formal' | 'informal' | undefined>>({});
   const ahead = useRef(
@@ -68,6 +80,12 @@ export default function GuestScreen(props: { invite: Invite }) {
   const receive = async (wire: Wire) => {
     setHostHere(true);
     if (wire.kind === 'hello') conn.current?.send('here');
+    if (wire.kind === 'rtc') {
+      try {
+        if (wire.text) video.current?.handle(JSON.parse(wire.text), wire.from);
+      } catch {}
+      return;
+    }
     if (wire.text) registerOf.current[wire.from] = wire.reg;
     if (wire.kind === 'call-partial') {
       if (wire.text) ahead.partial(wire.from, wire.text, sourceOf(wire.lang), s.myLang);
@@ -110,6 +128,7 @@ export default function GuestScreen(props: { invite: Invite }) {
     c.setInCall(true);
     conn.current = c;
     return () => {
+      video.current?.hangUp();
       c.send('call-leave');
       c.close();
       conn.current = null;
@@ -192,11 +211,29 @@ export default function GuestScreen(props: { invite: Invite }) {
             {status === 'online' ? (hostHere ? t('Connected') : t('Connected · waiting for them')) : status === 'connecting' ? t('Reconnecting… what you say waits and is sent when it is back') : t('Offline · retrying')}
           </Text>
         </View>
+        {video.current?.state === 'idle' && hostHere ? <Btn small kind="ghost" label={t('Video')} onPress={() => video.current?.ask()} /> : null}
         {mic.listening ? <VoiceWave active size={22} style={{ marginVertical: -16, marginHorizontal: -10 }} /> : null}
         <Btn small kind={mic.listening ? 'warm' : 'primary'} label={mic.listening ? t('Stop mic') : t('Speak')} onPress={() => (mic.listening ? mic.stop() : mic.start(s.myLang))} />
       </View>
 
       {error || mic.error ? <View style={{ paddingHorizontal: 12 }}><ErrorText>{error || mic.error}</ErrorText></View> : null}
+
+      {video.current?.state === 'asked' ? (
+        <VideoRequest
+          name={invite.name}
+          onAccept={() => video.current?.accept().catch(() => setError(t('Video needs the camera. Allow it when your browser asks.')))}
+          onDecline={() => video.current?.decline()}
+        />
+      ) : null}
+      {video.current?.declined ? <Text style={{ color: p.warm, fontSize: 13, paddingHorizontal: 12, paddingTop: 8 }}>{t('{name} declined video', { name: invite.name })}</Text> : null}
+      {video.current ? (
+        <VideoPane
+          call={video.current}
+          name={invite.name}
+          live={live ?? undefined}
+          subtitle={[...lines].reverse().find((l) => !l.mine && !l.fixedBy && l.shown !== '…')?.shown}
+        />
+      ) : null}
 
       <FlatList
         ref={list}

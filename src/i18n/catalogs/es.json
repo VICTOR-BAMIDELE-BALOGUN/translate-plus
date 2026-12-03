@@ -779,5 +779,13 @@
 "777":"Esta es mi propia voz. Acepto que Global Gain Digital envíe mi grabación a su proveedor de voz, Fish Audio, para crear una voz que diga mis palabras traducidas en las llamadas. A las personas con quienes hablo se les indica que es una voz clonada. Puedo retirar mi consentimiento en cualquier momento eliminando la voz.",
 "778":"Demasiadas solicitudes, inténtalo en un momento.",
 "779":"Desactivar",
-"780":"Cuando alguien te hable con su propia voz clonada, escúchala. Desactivado: sus palabras las lee la voz habitual."
+"780":"Cuando alguien te hable con su propia voz clonada, escúchala. Desactivado: sus palabras las lee la voz habitual.",
+"781":"Una imagen más pequeña que usa unos 100 MB por hora en lugar de hasta 375. En cualquier caso, tu vídeo se pausa solo cuando la conexión es demasiado débil, para que tu voz siga.",
+"782":"Ahorrar datos",
+"783":"Ahorrar datos en el vídeo",
+"784":"Probar el vídeo otra vez",
+"785":"Conexión débil: tu vídeo está en pausa para que tu voz siga.",
+"786":"{name} ha salido de la app un momento. Su vídeo vuelve cuando regrese.",
+"787":"{name} ha apagado la cámara.",
+"788":"El vídeo de {name} está en pausa porque la conexión es débil. Aún puedes oírle."
 }

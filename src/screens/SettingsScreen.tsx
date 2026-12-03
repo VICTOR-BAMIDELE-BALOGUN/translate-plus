@@ -468,6 +468,12 @@ export default function SettingsScreen() {
             />
           </>
         ) : null}
+        <ToggleRow
+          title={t('Save data on video')}
+          hint={t('A smaller picture that uses about 100 MB an hour instead of up to 375. In any case, your video pauses by itself when the connection is too weak, so your voice keeps going.')}
+          value={s.videoDataSaver}
+          onChange={(v) => updateSettings({ videoDataSaver: v })}
+        />
         <ToggleRow title={t('Sound when a translation arrives')} hint={t('A soft tone before each translation of what they say, so you notice it with the phone on the table or in your pocket.')} value={s.arrivalSound} onChange={(v) => updateSettings({ arrivalSound: v })} />
         <ToggleRow title={t('Show what they hear')} hint={t('Under everything you say: the translation they get, and what it means back in your language, so you can catch a mistake before it confuses them.')} value={s.showHeard} onChange={(v) => updateSettings({ showHeard: v })} />
         <ToggleRow title={t('Use the phone\'s voice')} hint={t('Off: the other person hears a native speaker, with correct pronunciation. On: the phone\'s own voice, a moment quicker, but it can sound foreign if the language is not fully installed.')} value={s.callPhoneVoice} onChange={(v) => updateSettings({ callPhoneVoice: v })} />

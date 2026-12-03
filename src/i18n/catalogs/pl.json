@@ -779,5 +779,13 @@
 "777":"To jest mój własny głos. Zgadzam się, aby Global Gain Digital wysłało moje nagranie do swojego dostawcy głosu, Fish Audio, w celu utworzenia głosu, który wypowiada moje przetłumaczone słowa podczas rozmów. Osoby, z którymi rozmawiam, są informowane, że to sklonowany głos. Mogę w każdej chwili wycofać zgodę, usuwając głos.",
 "778":"Zbyt wiele żądań, spróbuj za chwilę.",
 "779":"Wyłącz",
-"780":"Gdy ktoś mówi do Ciebie swoim sklonowanym głosem, usłysz go. Wyłączone: jego słowa czyta zwykły głos."
+"780":"Gdy ktoś mówi do Ciebie swoim sklonowanym głosem, usłysz go. Wyłączone: jego słowa czyta zwykły głos.",
+"781":"Mniejszy obraz, który zużywa około 100 MB na godzinę zamiast do 375. W każdym przypadku Twoje wideo samo się wstrzymuje, gdy połączenie jest zbyt słabe, aby Twój głos nie przerywał.",
+"782":"Oszczędzaj dane",
+"783":"Oszczędzaj dane przy wideo",
+"784":"Spróbuj ponownie wideo",
+"785":"Słabe połączenie: Twoje wideo jest wstrzymane, aby głos nie przerywał.",
+"786":"{name} na chwilę opuszcza aplikację. Wideo wróci po powrocie.",
+"787":"{name} wyłącza kamerę.",
+"788":"Wideo {name} jest wstrzymane z powodu słabego połączenia. Nadal słychać głos."
 }

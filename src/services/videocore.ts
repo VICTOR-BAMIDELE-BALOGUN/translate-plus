@@ -21,7 +21,83 @@ export type Signal =
   | { t: 'offer'; sdp: { type: string; sdp: string } }
   | { t: 'answer'; sdp: { type: string; sdp: string } }
   | { t: 'ice'; c: { candidate: string; sdpMid?: string | null; sdpMLineIndex?: number | null } }
+  /** My picture: sending, or not and why (camera off, weak connection, app in the background). */
+  | { t: 'cam'; on: boolean; why?: Paused }
   | { t: 'bye' };
+
+/** Why my picture is not being sent. 'off': I turned the camera off. */
+export type Paused = 'off' | 'weak' | 'away';
+
+/** How well my picture is getting through, from the connection's own statistics. */
+export type LinkQuality = 'good' | 'ok' | 'poor';
+
+/**
+ * Reads the connection's statistics (a Map-like RTCStatsReport, on the phone and in the browser):
+ * how fast I can send, how much of what I send is lost, and how long a round trip takes.
+ */
+export function linkQuality(report: { forEach(cb: (v: any) => void): void }): LinkQuality | null {
+  let bitrate: number | undefined;
+  let rtt: number | undefined;
+  let lost: number | undefined;
+  report.forEach((v: any) => {
+    if (v?.type === 'candidate-pair' && (v.nominated || v.selected) && v.state === 'succeeded') {
+      if (typeof v.availableOutgoingBitrate === 'number') bitrate = v.availableOutgoingBitrate;
+      if (typeof v.currentRoundTripTime === 'number') rtt = v.currentRoundTripTime;
+    }
+    if (v?.type === 'remote-inbound-rtp' && v.kind === 'video' && typeof v.fractionLost === 'number') lost = v.fractionLost;
+  });
+  if (bitrate === undefined && rtt === undefined && lost === undefined) return null;
+  if ((bitrate !== undefined && bitrate < POOR_BPS) || (lost ?? 0) > 0.1 || (rtt ?? 0) > 1) return 'poor';
+  if ((bitrate === undefined || bitrate >= GOOD_BPS) && (lost ?? 0) < 0.03 && (rtt ?? 0) < 0.5) return 'good';
+  return 'ok';
+}
+const POOR_BPS = 120_000;
+const GOOD_BPS = 300_000;
+
+/** Samples in a row before pausing my picture (every 2 s: about 6 s), and before trying it again (about 20 s). */
+export const PAUSE_AFTER = 3;
+export const RESUME_AFTER = 10;
+export const STATS_EVERY_MS = 2000;
+
+/**
+ * When to stop sending my picture on a weak connection, so the voice and the translation keep
+ * going, and when to try it again. Pure, so it can be unit-tested.
+ */
+export class LinkWatch {
+  paused = false;
+  private poor = 0;
+  private good = 0;
+  /** A new reading; returns 'pause' or 'resume' when that should happen now. */
+  sample(q: LinkQuality | null): 'pause' | 'resume' | null {
+    if (!q) return null;
+    this.poor = q === 'poor' ? this.poor + 1 : 0;
+    this.good = q === 'good' ? this.good + 1 : 0;
+    if (!this.paused && this.poor >= PAUSE_AFTER) {
+      this.paused = true;
+      this.good = 0;
+      return 'pause';
+    }
+    if (this.paused && this.good >= RESUME_AFTER) {
+      this.paused = false;
+      this.poor = 0;
+      return 'resume';
+    }
+    return null;
+  }
+  /** The person asked to try video again now. */
+  reset() {
+    this.paused = false;
+    this.poor = 0;
+    this.good = 0;
+  }
+}
+
+/**
+ * Data saver: my picture at half the size, 15 frames a second and at most 200 kbit/s
+ * (with the voice, about 100 MB an hour instead of up to 375). Applied to what is sent, so it can change mid-call.
+ */
+export const SAVER = { scaleResolutionDownBy: 2, maxFramerate: 15, maxBitrate: 200_000 };
+export const NORMAL = { scaleResolutionDownBy: 1, maxFramerate: 24, maxBitrate: 800_000 };
 
 export type VideoState = 'idle' | 'asking' | 'asked' | 'connecting' | 'live';
 
@@ -47,6 +123,14 @@ export class VideoCallCore {
   remote: Stream | null = null;
   cameraOn = true;
   declined = false;
+  /** Why my picture is paused other than the camera being off, if it is. */
+  myPause: Paused | null = null;
+  /** Why their picture is not coming, as they said; null while it is. */
+  theirPause: Paused | null = null;
+  saver = false;
+  private away = false;
+  private watch = new LinkWatch();
+  private stats: ReturnType<typeof setInterval> | null = null;
   private pc: any = null;
   private iceQueue: any[] = [];
   private offerer = false;
@@ -149,6 +233,10 @@ export class VideoCallCore {
           if (this.pc?.remoteDescription) await this.pc.addIceCandidate(signal.c).catch(() => {});
           else this.iceQueue.push(signal.c);
           break;
+        case 'cam':
+          this.theirPause = signal.on ? null : signal.why ?? 'off';
+          this.changed();
+          break;
         case 'bye':
           this.close();
           break;
@@ -197,7 +285,13 @@ export class VideoCallCore {
     });
     pc.addEventListener('connectionstatechange', () => {
       const s = pc.connectionState;
-      if (s === 'connected') this.set('live');
+      if (s === 'connected') {
+        this.set('live');
+        this.applySaver();
+        this.startWatching();
+        // went to the background while connecting: they should know why there is no picture
+        if (this.away) this.updatePicture();
+      }
       // the network changed under the call: the offering side finds a new route
       if (s === 'failed' && this.offerer) this.offer(true).catch(() => {});
       if (s === 'closed') this.close();
@@ -220,8 +314,64 @@ export class VideoCallCore {
 
   setCamera(on: boolean) {
     this.cameraOn = on;
-    for (const t of this.local?.getVideoTracks() ?? []) t.enabled = on;
+    this.updatePicture();
+  }
+
+  /** Sends my picture or not, and tells them why not, so they see a reason instead of a frozen frame. */
+  private updatePicture() {
+    const why: Paused | null = !this.cameraOn ? 'off' : this.away ? 'away' : this.watch.paused ? 'weak' : null;
+    this.myPause = why === 'off' ? null : why;
+    for (const t of this.local?.getVideoTracks() ?? []) t.enabled = !why;
+    if (this.state !== 'idle') this.send(why ? { t: 'cam', on: false, why } : { t: 'cam', on: true });
     this.changed();
+  }
+
+  /** The app went to the background (true) or came back: the camera rests meanwhile, saving battery. */
+  setAway(away: boolean) {
+    if (this.away === away) return;
+    this.away = away;
+    if (this.state !== 'idle') this.updatePicture();
+  }
+
+  /** Try my picture again after the connection paused it. */
+  retryVideo() {
+    this.watch.reset();
+    this.updatePicture();
+  }
+
+  /** Data saver on or off; applies straight away to a running call. */
+  setSaver(on: boolean) {
+    this.saver = on;
+    this.applySaver();
+  }
+
+  private async applySaver() {
+    const sender = this.pc?.getSenders?.().find((s: any) => s.track?.kind === 'video');
+    if (!sender?.getParameters || !sender.setParameters) return;
+    try {
+      const params = sender.getParameters();
+      const want = this.saver ? SAVER : NORMAL;
+      if (!params.encodings?.length) params.encodings = [{}];
+      for (const e of params.encodings) Object.assign(e, want);
+      await sender.setParameters(params);
+    } catch {
+      // not supported here: the picture stays as it is
+    }
+  }
+
+  private startWatching() {
+    if (this.stats || !this.pc?.getStats) return;
+    const pc = this.pc;
+    this.stats = setInterval(async () => {
+      if (this.pc !== pc) return;
+      try {
+        const report = await pc.getStats();
+        // with the camera off or in the background, nothing is being tried: no reading
+        if (!this.cameraOn || this.away) return;
+        const change = this.watch.sample(linkQuality(report));
+        if (change) this.updatePicture();
+      } catch {}
+    }, STATS_EVERY_MS);
   }
 
   /** The microphone for the video call, following the translated call's own mute. */
@@ -240,6 +390,11 @@ export class VideoCallCore {
   }
 
   close() {
+    if (this.stats) clearInterval(this.stats);
+    this.stats = null;
+    this.watch.reset();
+    this.myPause = null;
+    this.theirPause = null;
     for (const t of this.local?.getTracks() ?? []) t.stop();
     try {
       this.pc?.close();

@@ -779,5 +779,13 @@
 "777":"Ini suara saya sendiri. Saya setuju Global Gain Digital mengirim rekaman saya ke penyedia suaranya, Fish Audio, untuk membuat suara yang mengucapkan kata-kata terjemahan saya dalam panggilan. Orang yang saya ajak bicara diberi tahu bahwa itu suara kloning. Saya dapat menarik persetujuan kapan saja dengan menghapus suara tersebut.",
 "778":"Terlalu banyak permintaan, coba lagi sebentar lagi.",
 "779":"Matikan",
-"780":"Saat seseorang berbicara kepada Anda dengan suara kloningnya sendiri, dengarkan. Mati: kata-katanya dibacakan dengan suara biasa."
+"780":"Saat seseorang berbicara kepada Anda dengan suara kloningnya sendiri, dengarkan. Mati: kata-katanya dibacakan dengan suara biasa.",
+"781":"Gambar lebih kecil yang memakai sekitar 100 MB per jam, bukan hingga 375. Bagaimanapun, video Anda berhenti sendiri saat koneksi terlalu lemah, agar suara Anda tetap berjalan.",
+"782":"Hemat data",
+"783":"Hemat data saat video",
+"784":"Coba video lagi",
+"785":"Koneksi lemah: video Anda dijeda agar suara Anda tetap berjalan.",
+"786":"{name} keluar dari aplikasi sebentar. Videonya kembali saat dia kembali.",
+"787":"{name} mematikan kameranya.",
+"788":"Video {name} dijeda karena koneksi lemah. Anda masih bisa mendengarnya."
 }

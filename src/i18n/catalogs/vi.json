@@ -779,5 +779,13 @@
 "777":"Đây là giọng nói của chính tôi. Tôi đồng ý để Global Gain Digital gửi bản ghi âm của tôi đến nhà cung cấp giọng nói của họ, Fish Audio, để tạo một giọng nói đọc lời tôi đã dịch trong các cuộc gọi. Những người tôi nói chuyện được thông báo đó là giọng nhân bản. Tôi có thể rút lại sự đồng ý bất cứ lúc nào bằng cách xóa giọng nói.",
 "778":"Quá nhiều yêu cầu, hãy thử lại sau giây lát.",
 "779":"Tắt",
-"780":"Khi ai đó nói với bạn bằng giọng nhân bản của chính họ, hãy nghe giọng đó. Tắt: lời của họ được đọc bằng giọng thông thường."
+"780":"Khi ai đó nói với bạn bằng giọng nhân bản của chính họ, hãy nghe giọng đó. Tắt: lời của họ được đọc bằng giọng thông thường.",
+"781":"Hình nhỏ hơn, dùng khoảng 100 MB mỗi giờ thay vì tới 375. Dù thế nào, video của bạn sẽ tự tạm dừng khi kết nối quá yếu để giọng nói vẫn tiếp tục.",
+"782":"Tiết kiệm dữ liệu",
+"783":"Tiết kiệm dữ liệu khi gọi video",
+"784":"Thử lại video",
+"785":"Kết nối yếu: video của bạn đã tạm dừng để giọng nói vẫn tiếp tục.",
+"786":"{name} đã rời ứng dụng một lát. Video sẽ trở lại khi họ quay lại.",
+"787":"{name} đã tắt camera.",
+"788":"Video của {name} đang tạm dừng vì kết nối yếu. Bạn vẫn nghe được họ."
 }

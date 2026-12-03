@@ -779,5 +779,13 @@
 "777":"Das ist meine eigene Stimme. Ich willige ein, dass Global Gain Digital meine Aufnahme an seinen Sprachanbieter Fish Audio sendet, um eine Stimme zu erstellen, die meine übersetzten Worte in Anrufen spricht. Meine Gesprächspartner erfahren, dass es eine geklonte Stimme ist. Ich kann meine Einwilligung jederzeit widerrufen, indem ich die Stimme lösche.",
 "778":"Zu viele Anfragen, versuch es gleich noch einmal.",
 "779":"Ausschalten",
-"780":"Wenn jemand in seiner eigenen geklonten Stimme mit dir spricht, hörst du sie. Aus: Seine Worte liest die übliche Stimme vor."
+"780":"Wenn jemand in seiner eigenen geklonten Stimme mit dir spricht, hörst du sie. Aus: Seine Worte liest die übliche Stimme vor.",
+"781":"Ein kleineres Bild, das etwa 100 MB pro Stunde statt bis zu 375 verbraucht. In jedem Fall pausiert dein Video von selbst, wenn die Verbindung zu schwach ist, damit deine Stimme weiterläuft.",
+"782":"Daten sparen",
+"783":"Bei Video Daten sparen",
+"784":"Video erneut versuchen",
+"785":"Schwache Verbindung: Dein Video ist pausiert, damit deine Stimme weiterläuft.",
+"786":"{name} hat die App kurz verlassen. Das Video kommt zurück, sobald {name} wieder da ist.",
+"787":"{name} hat die Kamera ausgeschaltet.",
+"788":"Das Video von {name} ist pausiert, weil die Verbindung schwach ist. Du hörst {name} weiterhin."
 }

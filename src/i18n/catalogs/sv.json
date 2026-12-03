@@ -779,5 +779,13 @@
 "777":"Det här är min egen röst. Jag samtycker till att Global Gain Digital skickar min inspelning till sin röstleverantör, Fish Audio, för att skapa en röst som säger mina översatta ord i samtal. De jag pratar med får veta att det är en klonad röst. Jag kan när som helst återkalla samtycket genom att radera rösten.",
 "778":"För många förfrågningar, försök igen strax.",
 "779":"Stäng av",
-"780":"När någon pratar med dig med sin egen klonade röst, hör den. Av: deras ord läses upp med den vanliga rösten."
+"780":"När någon pratar med dig med sin egen klonade röst, hör den. Av: deras ord läses upp med den vanliga rösten.",
+"781":"En mindre bild som använder cirka 100 MB i timmen i stället för upp till 375. Hur som helst pausas din video av sig själv när anslutningen är för svag, så att din röst fortsätter.",
+"782":"Spara data",
+"783":"Spara data vid video",
+"784":"Försök med video igen",
+"785":"Svag anslutning: din video är pausad så att rösten fortsätter.",
+"786":"{name} lämnade appen en stund. Videon kommer tillbaka när {name} är tillbaka.",
+"787":"{name} stängde av kameran.",
+"788":"Videon från {name} är pausad eftersom anslutningen är svag. Du hör fortfarande rösten."
 }

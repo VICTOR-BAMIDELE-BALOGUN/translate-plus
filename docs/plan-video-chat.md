@@ -72,7 +72,7 @@ noise suppression active.
 - Tests: 8 unit tests (`videocore.ts` with fake WebRTC); browser ↔ browser over the real relay
   (14/14 checks); phone (Redmi, Android 15) ↔ PC browser: request, accept, both videos, Italian line
   shown as an English subtitle over the video, end video on both sides, camera released.
-- Still to do: a TURN server (decision 2), audio-only fallback on weak connections, landscape,
+- Still to do (TURN and audio-only fallback: done in phases 4 and 5): landscape,
   testing on two real phones on different networks.
 
 ## Phase 4 status (3 December 2026): cloned voice (option B) and Cloudflare TURN
@@ -97,6 +97,27 @@ Decisions: cloned voices on **Global Gain Digital's Fish Audio account** through
 - Privacy policy updated (cloned voice as processor, consent record, clips, video, Cloudflare).
 - Before launch: sign Fish Audio's and Cloudflare's data processing terms, DPIA for cloned voices,
   set `FISH_MODEL` to a paid model, deploy the server and set `SERVER_URL`/`APP_TOKEN`.
+
+## Phase 5 status (3 December 2026): weak connections, data saving, battery, compliance
+- **Weak connection → sound only, by itself**: every 2 s the call reads the connection's statistics
+  (sending speed, loss, round trip; `linkQuality` in videocore.ts). After about 6 s of a poor
+  connection my picture pauses and the voice and translation carry on; after about 20 s of a good one it
+  comes back. "Try video again" brings it back at once.
+- **They see why** the picture stopped: camera off, weak connection, or the app in the background (a
+  new `cam` signal; older versions ignore it).
+- **Data saver** (Settings > Calls, and in the video Subtitles panel): half-size picture, 15 frames a
+  second, at most 200 kbit/s, about 100 MB an hour instead of up to 375; changes mid-call.
+- **Battery**: with the app in the background the camera rests and the other side is told.
+- **Status line** in a call: the connection quality is shown only when it is slow or weak, so it stays
+  on one line.
+- **Compliance**: DPIA draft for cloned voices (`docs/dpia-cloned-voice.md`); Play Data safety and
+  permissions updated in `docs/legal-checklist.md`.
+- Tested: unit tests 67/67; two browsers over real WebRTC 15/15 (weak-connection pause shown with
+  faked statistics, data saver halves the picture actually sent); earlier video suite 14/14; server
+  14/14; minified Android build.
+- **Still to do on real phones**: low-end Android phones (CPU, heat, battery per hour of video), the
+  background pause, full screen and rotation, and how the pause behaves on a really bad mobile
+  network. Also playing the translated voice through WebRTC's audio for echo cancellation.
 
 ## Phases 2–3 status (3 December 2026): subtitles and translated voice
 

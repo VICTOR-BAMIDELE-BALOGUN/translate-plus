@@ -19,6 +19,7 @@ export type Settings = {
   videoTranslation: 'both' | 'subtitles' | 'voice';
   subtitleSize: 's' | 'm' | 'l';
   subtitleTop: boolean; // subtitles at the top of the video instead of the bottom
+  videoDataSaver: boolean; // video: smaller picture, fewer frames, at most 200 kbit/s (videocore.ts SAVER)
   subtitleOriginal: boolean; // their own words, smaller, under the translated subtitle
   callInMyVoice: boolean; // calls: the other person hears my translated words in my cloned voice (myvoice.ts)
   hearClonedVoices: boolean; // calls: play the other person's cloned voice when they send one
@@ -87,6 +88,7 @@ export const DEFAULT_SETTINGS: Settings = {
   subtitleSize: 'm',
   subtitleTop: false,
   subtitleOriginal: false,
+  videoDataSaver: false,
   callInMyVoice: false,
   hearClonedVoices: true,
   privateMode: false,

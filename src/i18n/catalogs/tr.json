@@ -779,5 +779,13 @@
 "777":"Bu benim kendi sesim. Global Gain Digital’in, aramalarda çevrilmiş sözlerimi söyleyen bir ses oluşturmak için kaydımı ses sağlayıcısı Fish Audio’ya göndermesini kabul ediyorum. Konuştuğum kişilere bunun klonlanmış bir ses olduğu söylenir. Sesi silerek onayımı istediğim zaman geri çekebilirim.",
 "778":"Çok fazla istek, birazdan tekrar deneyin.",
 "779":"Kapat",
-"780":"Biri sizinle kendi klonlanmış sesiyle konuştuğunda o sesi duyun. Kapalı: sözleri her zamanki sesle okunur."
+"780":"Biri sizinle kendi klonlanmış sesiyle konuştuğunda o sesi duyun. Kapalı: sözleri her zamanki sesle okunur.",
+"781":"Saatte 375 MB'a kadar yerine yaklaşık 100 MB kullanan daha küçük bir görüntü. Her durumda bağlantı çok zayıfsa videonuz kendiliğinden duraklar, sesiniz devam eder.",
+"782":"Veri tasarrufu",
+"783":"Videoda veri tasarrufu",
+"784":"Videoyu yeniden dene",
+"785":"Zayıf bağlantı: sesiniz devam etsin diye videonuz duraklatıldı.",
+"786":"{name} uygulamadan kısa süreliğine çıktı. Döndüğünde video geri gelir.",
+"787":"{name} kamerasını kapattı.",
+"788":"Bağlantı zayıf olduğu için {name} kişisinin videosu duraklatıldı. Sesini hâlâ duyabilirsiniz."
 }

@@ -1214,3 +1214,93 @@ test('cloned voice: the consent shown in Settings is the one recorded on the ser
   const consent = fish.match(/COMPANY_VOICE_CONSENT =\s*'([^']+)'/)[1];
   assert.ok(fs.readFileSync('src/screens/SettingsScreen.tsx', 'utf8').includes(consent));
 });
+
+// ---- video: weak connections, data saver, background (phase 5) ----
+import { linkQuality, LinkWatch, PAUSE_AFTER, RESUME_AFTER, SAVER, NORMAL } from '../src/services/videocore.ts';
+
+const statsOf = (pair, video) => new Map([
+  ['p', { type: 'candidate-pair', nominated: true, state: 'succeeded', ...pair }],
+  ...(video ? [['v', { type: 'remote-inbound-rtp', kind: 'video', ...video }]] : []),
+]);
+
+test('video: connection quality from the statistics', () => {
+  assert.equal(linkQuality(new Map()), null);
+  assert.equal(linkQuality(statsOf({ availableOutgoingBitrate: 1_500_000, currentRoundTripTime: 0.08 }, { fractionLost: 0 })), 'good');
+  assert.equal(linkQuality(statsOf({ availableOutgoingBitrate: 80_000, currentRoundTripTime: 0.1 })), 'poor');
+  assert.equal(linkQuality(statsOf({ availableOutgoingBitrate: 900_000, currentRoundTripTime: 0.1 }, { fractionLost: 0.2 })), 'poor');
+  assert.equal(linkQuality(statsOf({ availableOutgoingBitrate: 900_000, currentRoundTripTime: 1.4 })), 'poor');
+  assert.equal(linkQuality(statsOf({ availableOutgoingBitrate: 200_000, currentRoundTripTime: 0.2 })), 'ok');
+  // a pair not in use says nothing
+  assert.equal(linkQuality(new Map([['p', { type: 'candidate-pair', state: 'in-progress', availableOutgoingBitrate: 10 }]])), null);
+});
+
+test('video: pauses my picture only after a weak spell, and tries again only after a good one', () => {
+  const w = new LinkWatch();
+  // one bad moment is not enough
+  assert.equal(w.sample('poor'), null);
+  assert.equal(w.sample('good'), null);
+  for (let i = 1; i < PAUSE_AFTER; i++) assert.equal(w.sample('poor'), null);
+  assert.equal(w.sample('poor'), 'pause');
+  assert.equal(w.paused, true);
+  // 'ok' is not good enough to bring video back, and breaks a good run
+  for (let i = 1; i < RESUME_AFTER; i++) assert.equal(w.sample('good'), null);
+  assert.equal(w.sample('ok'), null);
+  for (let i = 1; i < RESUME_AFTER; i++) assert.equal(w.sample('good'), null);
+  assert.equal(w.sample('good'), 'resume');
+  assert.equal(w.paused, false);
+  assert.equal(w.sample(null), null);
+});
+
+async function liveVideo() {
+  const p = pair();
+  p.a.ask();
+  await settle();
+  await p.b.accept();
+  await settle();
+  for (const pc of [p.peers.A[0], p.peers.B[0]]) {
+    pc.connectionState = 'connected';
+    pc.fire('connectionstatechange');
+  }
+  return p;
+}
+
+test('video: camera off or app in the background tells them why, and the camera rests', async () => {
+  const { a, b } = await liveVideo();
+  const cam = a.local.getVideoTracks()[0];
+  a.setAway(true);
+  await settle();
+  assert.equal(cam.enabled, false);
+  assert.equal(b.theirPause, 'away');
+  assert.equal(a.myPause, 'away');
+  a.setAway(false);
+  await settle();
+  assert.equal(cam.enabled, true);
+  assert.equal(b.theirPause, null);
+  a.setCamera(false);
+  await settle();
+  assert.equal(cam.enabled, false);
+  assert.equal(b.theirPause, 'off');
+  // back in the foreground with the camera still off: stays off
+  a.setAway(true);
+  a.setAway(false);
+  await settle();
+  assert.equal(cam.enabled, false);
+  assert.equal(b.theirPause, 'off');
+  a.hangUp();
+  await settle();
+  assert.equal(b.theirPause, null);
+});
+
+test('video: data saver limits what is sent, also mid-call', async () => {
+  const { a, peers } = await liveVideo();
+  let params = { encodings: [{}] };
+  peers.A[0].getSenders = () => [{ track: { kind: 'video' }, getParameters: () => structuredClone(params), setParameters: async (p) => (params = p) }];
+  await a.setSaver(true);
+  assert.equal(params.encodings[0].maxBitrate, SAVER.maxBitrate);
+  assert.equal(params.encodings[0].scaleResolutionDownBy, 2);
+  await a.setSaver(false);
+  assert.equal(params.encodings[0].maxBitrate, NORMAL.maxBitrate);
+  assert.equal(params.encodings[0].scaleResolutionDownBy, 1);
+  a.hangUp();
+  await settle();
+});

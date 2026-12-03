@@ -357,14 +357,14 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const peerInCall = online.some((x) => x.inCall);
   // in a call they say they are there every few seconds: this long without a sign, they dropped
   const peerSilent = inCall && peerInCall && online.every((x) => !x.inCall || now - x.seen > PEER_SILENT_MS);
-  const qualityText = quality === 'good' ? t('Good connection') : quality === 'slow' ? t('Slow connection') : t('Weak connection');
+  const qualityText = quality === 'good' ? '' : quality === 'slow' ? t('Slow connection') : t('Weak connection');
   const statusText =
     status === 'online'
       ? peerSilent
         ? t('They may have lost their connection')
         : online.length
-        ? `${online.map((x) => x.name).join(', ')} · ${peerInCall ? t('in call') : t('online')} · ${qualityText}`
-        : `${t('Connected · waiting for the other person')} · ${qualityText}`
+        ? [online.map((x) => x.name).join(', '), peerInCall ? t('in call') : t('online'), qualityText].filter(Boolean).join(' · ')
+        : [t('Connected · waiting for the other person'), qualityText].filter(Boolean).join(' · ')
       : status === 'connecting'
       ? t('Reconnecting… what you say waits and is sent when it is back')
       : t('Offline · retrying');

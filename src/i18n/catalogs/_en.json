@@ -779,5 +779,13 @@
  "This is my own voice. I agree that Global Gain Digital sends my recording to its voice provider, Fish Audio, to make a voice that speaks my translated words in calls. People I talk to are told it is a cloned voice. I can withdraw at any time by deleting the voice.",
  "Too many requests, try again shortly.",
  "Turn off",
- "When someone speaks to you in their own cloned voice, hear it. Off: their words are read by the usual voice."
+ "When someone speaks to you in their own cloned voice, hear it. Off: their words are read by the usual voice.",
+ "A smaller picture that uses about 100 MB an hour instead of up to 375. In any case, your video pauses by itself when the connection is too weak, so your voice keeps going.",
+ "Save data",
+ "Save data on video",
+ "Try video again",
+ "Weak connection: your video is paused so your voice keeps going.",
+ "{name} left the app for a moment. Their video comes back when they return.",
+ "{name} turned their camera off.",
+ "{name}’s video is paused because the connection is weak. You can still hear them."
 ]

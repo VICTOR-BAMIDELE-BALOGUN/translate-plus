@@ -2,7 +2,7 @@
 // translated as subtitles over the picture and/or spoken, and the controls. Shared by the app and
 // the call page.
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Btn } from './ui';
 import { usePalette } from '../theme';
 import { VideoView, setRemoteVolume } from '../services/rtc';
@@ -83,6 +83,18 @@ export default function VideoPane(props: { call: VideoCall; name: string; subtit
     if (call.remote) setRemoteVolume(call.remote, 1);
   }, [s.videoTranslation, call.remote]);
 
+  // data saver, also mid-call
+  useEffect(() => {
+    call.setSaver(s.videoDataSaver);
+  }, [s.videoDataSaver, call]);
+
+  // the app in the background: the camera rests (Android would freeze it anyway), saving battery
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', (state) => call.setAway(state !== 'active'));
+    return () => sub.remove();
+  }, [call]);
+
   // full screen may turn with the phone; leaving it, or the video ending, goes back to portrait
   useEffect(() => {
     allowRotation(full && active);
@@ -112,7 +124,14 @@ export default function VideoPane(props: { call: VideoCall; name: string; subtit
   return (
     <View style={[{ backgroundColor: '#000', overflow: 'hidden' }, box]}>
       {call.remote ? (
-        <VideoView stream={call.remote} style={FILL} cover={!full} />
+        <>
+          <VideoView stream={call.remote} style={FILL} cover={!full} />
+          {call.theirPause ? (
+            <View style={[FILL, { backgroundColor: '#111', alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
+              <Text style={{ color: '#fff', textAlign: 'center', fontSize: 14, lineHeight: 20 }}>{theirPauseText(call.theirPause, props.name)}</Text>
+            </View>
+          ) : null}
+        </>
       ) : (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: '#fff' }}>{t('Connecting video…')}</Text>
@@ -120,11 +139,11 @@ export default function VideoPane(props: { call: VideoCall; name: string; subtit
       )}
       {call.local ? (
         <View style={{ position: 'absolute', top: 10, right: 10, width: full ? 110 : 92, height: full ? 148 : 124, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: '#ffffff88', backgroundColor: '#222' }}>
-          {call.cameraOn ? (
+          {call.cameraOn && !call.myPause ? (
             <VideoView stream={call.local} mirror style={FILL} />
           ) : (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 11, textAlign: 'center' }}>{t('Your camera is off')}</Text>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 4 }}>
+              <Text style={{ color: '#fff', fontSize: 11, textAlign: 'center' }}>{call.cameraOn ? t('Weak connection') : t('Your camera is off')}</Text>
             </View>
           )}
         </View>
@@ -152,6 +171,15 @@ export default function VideoPane(props: { call: VideoCall; name: string; subtit
         </View>
       ) : null}
 
+      {call.myPause === 'weak' ? (
+        <View style={{ position: 'absolute', left: 10, right: full ? 130 : 112, top: 10, padding: 8, borderRadius: 10, backgroundColor: '#000000c0', gap: 6 }}>
+          <Text style={{ color: '#fff', fontSize: 12, lineHeight: 16 }}>{t('Weak connection: your video is paused so your voice keeps going.')}</Text>
+          <View style={{ flexDirection: 'row' }}>
+            <Chip label={t('Try video again')} onPress={() => call.retryVideo()} />
+          </View>
+        </View>
+      ) : null}
+
       {options ? <SubtitleOptions onClose={() => setOptions(false)} /> : null}
 
       <View style={{ position: 'absolute', left: 6, right: 6, bottom: 8, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
@@ -163,6 +191,12 @@ export default function VideoPane(props: { call: VideoCall; name: string; subtit
       </View>
     </View>
   );
+}
+
+function theirPauseText(why: 'off' | 'weak' | 'away', name: string) {
+  if (why === 'weak') return t('{name}’s video is paused because the connection is weak. You can still hear them.', { name });
+  if (why === 'away') return t('{name} left the app for a moment. Their video comes back when they return.', { name });
+  return t('{name} turned their camera off.', { name });
 }
 
 /** How their words reach me during video, and how subtitles look. Saved for next time. */
@@ -183,6 +217,9 @@ function SubtitleOptions(props: { onClose: () => void }) {
       <Row label={t('Position')}>
         <Chip label={t('Bottom')} on={!s.subtitleTop} onPress={() => updateSettings({ subtitleTop: false })} />
         <Chip label={t('Top')} on={s.subtitleTop} onPress={() => updateSettings({ subtitleTop: true })} />
+      </Row>
+      <Row label={t('Data')}>
+        <Chip label={t('Save data')} on={s.videoDataSaver} onPress={() => updateSettings({ videoDataSaver: !s.videoDataSaver })} />
       </Row>
       <Row label="">
         <Chip label={t('Their own words too')} on={s.subtitleOriginal} onPress={() => updateSettings({ subtitleOriginal: !s.subtitleOriginal })} />

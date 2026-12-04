@@ -26,7 +26,8 @@ let speaking = 0;
 export const MAX_DUCK_MS = 15000;
 
 /**
- * Speaks a translation during video, turning their original voice down while it plays.
+ * Speaks a translation during video, turning their original voice down while it plays, and
+ * holding my microphone so the translation does not go back to them as an echo.
  * With "Subtitles" chosen nothing is spoken and their voice stays as it is.
  */
 export async function speakOverVideo(call: VideoCall | null | undefined, play: () => Promise<void>) {
@@ -36,9 +37,12 @@ export async function speakOverVideo(call: VideoCall | null | undefined, play: (
   const remote = call.remote;
   speaking++;
   if (remote) setRemoteVolume(remote, DUCKED_VOLUME);
+  // echo protection: my microphone sends nothing over video while the translation plays (videocore.ts)
+  const releaseMic = call.holdMic();
   try {
     await Promise.race([play(), new Promise((r) => setTimeout(r, MAX_DUCK_MS))]);
   } finally {
+    releaseMic();
     speaking--;
     // back to full volume, unless the call or the stream changed meanwhile
     if (remote && speaking === 0 && call.remote === remote) setRemoteVolume(remote, 1);

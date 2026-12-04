@@ -129,6 +129,9 @@ export class VideoCallCore {
   theirPause: Paused | null = null;
   saver = false;
   private away = false;
+  // the call's own mute (setMic), and translations playing now (holdMic)
+  private micOn = true;
+  private micHeld = 0;
   private watch = new LinkWatch();
   private stats: ReturnType<typeof setInterval> | null = null;
   private pc: any = null;
@@ -274,6 +277,8 @@ export class VideoCallCore {
     }
     this.pc = pc;
     for (const track of this.local.getTracks()) pc.addTrack(track, this.local as any);
+    // muted before video started, or a translation is playing: the microphone starts that way
+    this.applyMic();
     pc.addEventListener('icecandidate', (e: any) => {
       if (e.candidate) this.send({ t: 'ice', c: { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex } });
     });
@@ -376,7 +381,32 @@ export class VideoCallCore {
 
   /** The microphone for the video call, following the translated call's own mute. */
   setMic(on: boolean) {
-    for (const t of this.local?.getAudioTracks() ?? []) t.enabled = on;
+    this.micOn = on;
+    this.applyMic();
+  }
+
+  /**
+   * Echo protection: while my phone speaks a translation of their words, my microphone sends nothing
+   * over video, so they never hear their own words come back translated, whatever the phone's echo
+   * cancellation does. (The translation plays through the phone's media player, outside WebRTC's own
+   * echo cancellation.) Speech recognition has its own microphone and keeps listening.
+   * Returns the release; each hold is released once, and several can overlap.
+   */
+  holdMic(): () => void {
+    this.micHeld++;
+    this.applyMic();
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      this.micHeld = Math.max(0, this.micHeld - 1);
+      this.applyMic();
+    };
+  }
+
+
+  private applyMic() {
+    for (const t of this.local?.getAudioTracks() ?? []) t.enabled = this.micOn && this.micHeld === 0;
   }
 
   async switchCamera() {

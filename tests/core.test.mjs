@@ -1304,3 +1304,39 @@ test('video: data saver limits what is sent, also mid-call', async () => {
   a.hangUp();
   await settle();
 });
+
+test('video: echo protection holds my microphone while a translation plays, without undoing mute', async () => {
+  const { a } = await liveVideo();
+  const mic = a.local.getAudioTracks()[0];
+  assert.equal(mic.enabled, true);
+  const r1 = a.holdMic();
+  const r2 = a.holdMic(); // a second translation starts before the first ends
+  assert.equal(mic.enabled, false);
+  r1();
+  r1(); // released twice by mistake: still held by the other one
+  assert.equal(mic.enabled, false);
+  r2();
+  assert.equal(mic.enabled, true);
+  // muted by the person: a translation ending does not turn the microphone back on
+  a.setMic(false);
+  const r3 = a.holdMic();
+  r3();
+  assert.equal(mic.enabled, false);
+  a.setMic(true);
+  assert.equal(mic.enabled, true);
+  a.hangUp();
+  await settle();
+});
+
+test('video: muted before video starts, the microphone starts muted', async () => {
+  const { a, b } = pair();
+  a.setMic(false);
+  a.ask();
+  await settle();
+  await b.accept();
+  await settle();
+  assert.equal(a.local.getAudioTracks()[0].enabled, false);
+  assert.equal(b.local.getAudioTracks()[0].enabled, true);
+  a.hangUp();
+  await settle();
+});

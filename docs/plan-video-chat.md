@@ -98,6 +98,21 @@ Decisions: cloned voices on **Global Gain Digital's Fish Audio account** through
 - Before launch: sign Fish Audio's and Cloudflare's data processing terms, DPIA for cloned voices,
   set `FISH_MODEL` to a paid model, deploy the server and set `SERVER_URL`/`APP_TOKEN`.
 
+## Echo protection (4 December 2026)
+- The translated voice plays through the phone's media player, outside WebRTC's own echo cancellation,
+  so the microphone could send it back to the other person (they would hear their own words
+  translated). Playing it inside WebRTC's audio would need native audio code in react-native-webrtc.
+- Instead, while a translation plays during video, **my microphone sends nothing over video**
+  (`holdMic` in videocore.ts, used by `speakOverVideo`), at the same moment their voice is turned
+  down. Works whatever the phone's echo cancellation does. Speech recognition has its own microphone
+  and keeps listening, so what I say meanwhile is still translated; only my original voice over video
+  pauses for those seconds. With *Subtitles* chosen nothing plays, so the microphone is never held.
+- The call's mute is kept: a translation ending never turns a muted microphone back on, and muting
+  before video starts now also applies when video starts (it did not before).
+- Tested: unit tests 69/69; two browsers over real WebRTC 7/7 (microphone held for the ~5 s the
+  translation spoke, their voice at 20% meanwhile, both back after); earlier suites 15/15, 14/14, 14/14.
+- On the phone: to check that the other side hears no echo of the translation.
+
 ## Phase 5 status (3 December 2026): weak connections, data saving, battery, compliance
 - **Weak connection → sound only, by itself**: every 2 s the call reads the connection's statistics
   (sending speed, loss, round trip; `linkQuality` in videocore.ts). After about 6 s of a poor
@@ -117,7 +132,7 @@ Decisions: cloned voices on **Global Gain Digital's Fish Audio account** through
   14/14; minified Android build.
 - **Still to do on real phones**: low-end Android phones (CPU, heat, battery per hour of video), the
   background pause, full screen and rotation, and how the pause behaves on a really bad mobile
-  network. Also playing the translated voice through WebRTC's audio for echo cancellation.
+  network. (Echo protection: done, see above.)
 
 ## Phases 2–3 status (3 December 2026): subtitles and translated voice
 

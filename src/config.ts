@@ -2,10 +2,12 @@
 // then uses the free public relay and the free translation engine, and premium translation and
 // crash reports are unavailable.
 //
-// After `fly deploy`, set SERVER_URL to e.g. 'https://translate-plus.fly.dev' and APP_TOKEN to
-// the same value as the server's APP_TOKEN secret, then rebuild and publish the app.
-export const SERVER_URL: string = '';
-export const APP_TOKEN: string = '';
+// Set at build time (docs/go-live.md): GitHub's build reads the repository variables SERVER_URL and
+// APP_TOKEN (Settings > Secrets and variables > Actions > Variables) into these. APP_TOKEN must match
+// the server's APP_TOKEN secret. For a local build: EXPO_PUBLIC_SERVER_URL=… EXPO_PUBLIC_APP_TOKEN=….
+// (Written out in full so the bundler can put the values in; the token ends up inside the app anyway.)
+export const SERVER_URL: string = (process.env.EXPO_PUBLIC_SERVER_URL || '').trim();
+export const APP_TOKEN: string = (process.env.EXPO_PUBLIC_APP_TOKEN || '').trim();
 
 /** The free public relay the app used before it had its own server. */
 export const PUBLIC_RELAY = 'wss://broker.emqx.io:8084/mqtt';

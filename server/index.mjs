@@ -323,7 +323,15 @@ async function speakAs(body) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://x');
   if (req.method === 'OPTIONS') return send(res, 204, '');
-  if (url.pathname === '/health') return send(res, 200, { ok: true });
+  // which features are switched on (no values, only yes or no), for the check after deploying
+  if (url.pathname === '/health')
+    return send(res, 200, {
+      ok: true,
+      translate: !!process.env.ANTHROPIC_API_KEY,
+      turn: !!(process.env.CF_TURN_KEY_ID && process.env.CF_TURN_KEY_TOKEN),
+      voices: !!process.env.FISH_API_KEY,
+      token: !!APP_TOKEN,
+    });
 
   const appOk = !APP_TOKEN || req.headers['x-app-token'] === APP_TOKEN;
 

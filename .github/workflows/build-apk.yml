@@ -28,8 +28,12 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
       - run: npx expo prebuild --platform android --no-install
+      # the app's own server, once deployed (docs/go-live.md); empty until then
       - run: ./gradlew assembleRelease --no-daemon
         working-directory: android
+        env:
+          EXPO_PUBLIC_SERVER_URL: ${{ vars.SERVER_URL }}
+          EXPO_PUBLIC_APP_TOKEN: ${{ vars.APP_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
           name: translate-plus-apk

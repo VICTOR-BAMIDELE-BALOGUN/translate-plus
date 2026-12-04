@@ -1,0 +1,3 @@
+# keys typed in for `fly secrets import`; never committed
+secrets.env
+data/

@@ -43,16 +43,18 @@ npm start
 
 1. Install the Fly CLI and sign in: `fly auth login`
 2. In this folder: `fly launch --no-deploy` (keep `fly.toml`; choose your app name and region)
-3. Storage for crash reports: `fly volumes create tplus_data --size 1`
+3. Storage for crash reports and the voice consent record: `fly volumes create tplus_data --size 1`
+   (the container hands it to its unprivileged user at start: `entrypoint.sh`)
 4. Secrets:
    ```
    fly secrets set APP_TOKEN=<random> ADMIN_TOKEN=<random> ANTHROPIC_API_KEY=<your key>
    fly secrets set CF_TURN_KEY_ID=<key id> CF_TURN_KEY_TOKEN=<key secret> FISH_API_KEY=<company key>
    ```
 5. `fly deploy`
-6. Put the address in the app's `src/config.ts`:
-   `SERVER_URL = 'https://<your-app>.fly.dev'` and `APP_TOKEN = '<the same random string>'`,
-   then build and publish the app. The relay address becomes `wss://<your-app>.fly.dev/mqtt`.
+6. Check it from outside (free, read-only): `node smoke.mjs https://<your-app>.fly.dev <APP_TOKEN>`
+7. Point the app at it: on GitHub, repository variables `SERVER_URL` and `APP_TOKEN`
+   (Settings → Secrets and variables → Actions → Variables), then rebuild the APK and the web app.
+   The relay address becomes `wss://<your-app>.fly.dev/mqtt`. Step by step: `docs/go-live.md`.
 
 ### Cloudflare TURN key (once)
 

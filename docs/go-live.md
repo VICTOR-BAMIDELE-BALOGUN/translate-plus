@@ -16,7 +16,7 @@ be pasted into the chat (step 5).
 |---|---|---|
 | fly.io | Account with a payment card | One small machine and a 1 GB volume: about $5–10 a month |
 | Cloudflare | Dashboard → Realtime → TURN Server → Create: a **key id** and a **secret** (shown once) | Generous free monthly allowance, then per GB relayed |
-| Fish Audio (company account) | fish.audio → API keys: one key; add a payment method | Per character spoken; choose a paid model for production |
+| Fish Audio (company account) | fish.audio → API keys: one key; add a payment method | $15 per million characters spoken (model s2.1-pro): about $0.80 per hour of speech |
 | Anthropic (optional) | console.anthropic.com → API key | Per use; only if AI translation is offered |
 
 ## 2. Fly CLI and sign-in (Claude installs, you sign in)
@@ -43,7 +43,7 @@ Claude generates them; keep ADMIN_TOKEN somewhere private.
    CF_TURN_KEY_ID=<Cloudflare key id>
    CF_TURN_KEY_TOKEN=<Cloudflare secret>
    FISH_API_KEY=<Fish Audio key>
-   FISH_MODEL=<paid model name from Fish Audio>
+   FISH_MODEL=s2.1-pro
    ANTHROPIC_API_KEY=<optional>
    ```
 2. Load them into Fly by typing in Claude Code: `! cd server && cat secrets.env | fly secrets import`

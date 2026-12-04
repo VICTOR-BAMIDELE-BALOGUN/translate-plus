@@ -17,7 +17,7 @@
 // APP_TOKEN (shared with the app; requests without it are refused), ADMIN_TOKEN (to read crash
 // reports), DATA_DIR (crash reports and the voice consent record; default ./data),
 // CF_TURN_KEY_ID and CF_TURN_KEY_TOKEN (TURN off without them), FISH_API_KEY (cloned voices off
-// without it), FISH_MODEL (default s2.1-pro-free, as the app).
+// without it), FISH_MODEL (default s2.1-pro, Fish Audio's paid model, as the app).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,7 @@ const DATA_DIR = process.env.DATA_DIR || path.resolve('data');
 const MODEL = 'claude-haiku-5-5';
 const FISH_BASE = process.env.FISH_BASE || 'https://api.fish.audio';
 // the same model the app uses with a personal key; set FISH_MODEL to change it for everyone
-const FISH_MODEL = process.env.FISH_MODEL || 's2.1-pro-free';
+const FISH_MODEL = process.env.FISH_MODEL || 's2.1-pro';
 const CF_TURN_BASE = process.env.CF_TURN_BASE || 'https://rtc.live.cloudflare.com';
 // TURN credentials last as long as the longest call we expect
 const TURN_TTL_S = 4 * 3600;

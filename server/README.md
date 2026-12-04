@@ -29,7 +29,7 @@ hotel networks that block the public relay's port 8084.
 | `DATA_DIR` | no | Where crash reports and the voice consent record are kept. Default `./data`. |
 | `CF_TURN_KEY_ID`, `CF_TURN_KEY_TOKEN` | for video on strict networks | A Cloudflare TURN key (see below). Without them `/turn` answers 503 and video uses free STUN only. |
 | `FISH_API_KEY` | for cloned voices | The company's Fish Audio API key (fish.audio → API keys). Without it the voice endpoints answer 503. |
-| `FISH_MODEL` | no | Fish Audio model. Default `s2.1-pro-free`, as the app; set a paid model for production. |
+| `FISH_MODEL` | no | Fish Audio model. Default `s2.1-pro` (paid, $15 per million characters in December 2026), as the app. |
 
 ## Run and test locally
 

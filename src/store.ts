@@ -75,6 +75,10 @@ export type Settings = {
 // the app's own relay once it has a server (src/config.ts), else the free public one
 export const DEFAULT_BROKER = RELAY_URL;
 
+/** Fish Audio's text-to-speech model for cloned voices ($15 per million characters, December 2026). */
+export const FISH_MODEL = 's2.1-pro';
+const OLD_FREE_FISH_MODEL = 's2.1-pro-free';
+
 export const DEFAULT_SETTINGS: Settings = {
   displayName: 'Me',
   uiLang: 'auto',
@@ -104,7 +108,8 @@ export const DEFAULT_SETTINGS: Settings = {
   voicePicked: false,
   voices: [],
   activeVoiceId: null,
-  fishModel: 's2.1-pro-free',
+  // Fish Audio's paid model; the free 's2.1-pro-free' was only for testing (until 30 November 2026)
+  fishModel: FISH_MODEL,
   pauseMicWhileSpeaking: true,
   onDeviceRecognition: false,
   micMode: 'accurate',
@@ -211,6 +216,10 @@ export async function loadStore(): Promise<void> {
   // else, or they could not reach people who joined through the new one
   if (state.settings.brokerUrl === PUBLIC_RELAY && RELAY_URL !== PUBLIC_RELAY) {
     state = { ...state, settings: { ...state.settings, brokerUrl: RELAY_URL } };
+  }
+  // the free test model was the default until December 2026: everyone moves to the paid one
+  if (state.settings.fishModel === OLD_FREE_FISH_MODEL) {
+    state = { ...state, settings: { ...state.settings, fishModel: FISH_MODEL } };
   }
   // 'system' was the only default before the native-speaker voice existed: move those users over
   if (state.settings.voiceMode === 'system' && !state.settings.voicePicked) {

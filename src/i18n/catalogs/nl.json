@@ -787,5 +787,8 @@
 "785":"Zwakke verbinding: je video is gepauzeerd zodat je stem doorgaat.",
 "786":"{name} heeft de app even verlaten. De video komt terug zodra {name} terug is.",
 "787":"{name} heeft de camera uitgezet.",
-"788":"De video van {name} is gepauzeerd omdat de verbinding zwak is. Je hoort {name} nog steeds."
+"788":"De video van {name} is gepauzeerd omdat de verbinding zwak is. Je hoort {name} nog steeds.",
+"789":"Videogesprek starten",
+"790":"Videogesprek met {name}",
+"791":"De video start zodra de ander meedoet. Die moet het eerst accepteren."
 }

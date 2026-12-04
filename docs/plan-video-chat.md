@@ -98,6 +98,15 @@ Decisions: cloned voices on **Global Gain Digital's Fish Audio account** through
 - Before launch: sign Fish Audio's and Cloudflare's data processing terms, DPIA for cloned voices,
   set `FISH_MODEL` to a paid model, deploy the server and set `SERVER_URL`/`APP_TOKEN`.
 
+## One-tap video call (4 December 2026)
+- Calls tab: **Start a video call** under "Start a translated call", and a camera button next to each
+  contact. One tap starts the translated call, asks for the camera, and asks the other person for video
+  as soon as they are there (the call page counts). They still accept it first: no camera turns on by
+  surprise. Until they join: "Video starts when they join. They accept it first."
+- Tested: the app and the call page in Chrome 11/11; earlier suites unchanged (14/14, 15/15, 7/7, 14/14).
+- Test safety: Chrome's speech recognition uses the PC's real microphone even with fake devices, so
+  browser tests now replace it with a silent stand-in before any page loads, and refuse to run without it.
+
 ## Echo protection (4 December 2026)
 - The translated voice plays through the phone's media player, outside WebRTC's own echo cancellation,
   so the microphone could send it back to the other person (they would hear their own words

@@ -787,5 +787,8 @@
 "785":"Zayıf bağlantı: sesiniz devam etsin diye videonuz duraklatıldı.",
 "786":"{name} uygulamadan kısa süreliğine çıktı. Döndüğünde video geri gelir.",
 "787":"{name} kamerasını kapattı.",
-"788":"Bağlantı zayıf olduğu için {name} kişisinin videosu duraklatıldı. Sesini hâlâ duyabilirsiniz."
+"788":"Bağlantı zayıf olduğu için {name} kişisinin videosu duraklatıldı. Sesini hâlâ duyabilirsiniz.",
+"789":"Görüntülü arama başlat",
+"790":"{name} ile görüntülü arama",
+"791":"Karşı taraf katıldığında video başlar. Önce onun kabul etmesi gerekir."
 }

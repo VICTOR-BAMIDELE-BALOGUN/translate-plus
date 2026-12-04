@@ -787,5 +787,8 @@
 "785":"Svag anslutning: din video är pausad så att rösten fortsätter.",
 "786":"{name} lämnade appen en stund. Videon kommer tillbaka när {name} är tillbaka.",
 "787":"{name} stängde av kameran.",
-"788":"Videon från {name} är pausad eftersom anslutningen är svag. Du hör fortfarande rösten."
+"788":"Videon från {name} är pausad eftersom anslutningen är svag. Du hör fortfarande rösten.",
+"789":"Starta ett videosamtal",
+"790":"Videosamtal med {name}",
+"791":"Videon startar när den andra ansluter. Hen måste godkänna den först."
 }

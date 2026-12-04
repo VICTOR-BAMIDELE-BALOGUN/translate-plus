@@ -13,7 +13,7 @@ import CaptionsScreen from './src/screens/CaptionsScreen';
 import ImageScreen from './src/screens/ImageScreen';
 import LearnScreen from './src/screens/LearnScreen';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import CallScreen from './src/screens/CallScreen';
+import CallScreen, { type StartMode } from './src/screens/CallScreen';
 import LiveScreen from './src/screens/LiveScreen';
 import RoomScreen from './src/screens/RoomScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -60,7 +60,7 @@ function Shell() {
   const [liveView, setLiveView] = useState<LiveView>('float');
   const [translateView, setTranslateView] = useState<TranslateView>('text');
   // the room was opened to call straight away, not to read the chat
-  const [autoCall, setAutoCall] = useState(false);
+  const [autoCall, setAutoCall] = useState<StartMode>(false);
   const [invite] = useState<Invite | null>(() => currentInvite());
   // text selected or shared in another app ("Translate+" in its menu)
   const [shared, setShared] = useState<{ text: string; n: number } | null>(null);
@@ -214,8 +214,8 @@ function Shell() {
           <View key={ui.lang} style={{ flex: 1 }}>
             {tab === 'call' ? (
               <CallScreen
-                onOpen={(r, startCall) => {
-                  setAutoCall(startCall);
+                onOpen={(r, start) => {
+                  setAutoCall(start);
                   setRoom(r);
                 }}
                 onCaptions={() => {

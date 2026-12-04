@@ -787,5 +787,8 @@
 "785":"Kết nối yếu: video của bạn đã tạm dừng để giọng nói vẫn tiếp tục.",
 "786":"{name} đã rời ứng dụng một lát. Video sẽ trở lại khi họ quay lại.",
 "787":"{name} đã tắt camera.",
-"788":"Video của {name} đang tạm dừng vì kết nối yếu. Bạn vẫn nghe được họ."
+"788":"Video của {name} đang tạm dừng vì kết nối yếu. Bạn vẫn nghe được họ.",
+"789":"Bắt đầu cuộc gọi video",
+"790":"Gọi video cho {name}",
+"791":"Video bắt đầu khi họ tham gia. Họ cần chấp nhận trước."
 }

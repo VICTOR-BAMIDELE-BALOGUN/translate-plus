@@ -13,13 +13,19 @@ import InviteSheet from '../components/InviteSheet';
 import { langName } from '../languages';
 import { activeLang, t } from '../i18n/t';
 
-export default function CallScreen(props: { onOpen: (room: Room, startCall: boolean) => void; onCaptions: () => void; onFace: () => void }) {
+/** How a conversation opens: just open it, start a translated call, or a call with video. */
+export type StartMode = false | true | 'video';
+
+export default function CallScreen(props: { onOpen: (room: Room, start: StartMode) => void; onCaptions: () => void; onFace: () => void }) {
   const p = usePalette();
   const { settings: s, rooms, messages } = useStore();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [inviting, setInviting] = useState<Room | null>(null);
-  const start = () => {
+  // the new call starts with video once the invite is sent
+  const [withVideo, setWithVideo] = useState(false);
+  const start = (video = false) => {
+    setWithVideo(video);
     // open the translation and voice connections now, so the first sentence is quick
     warmUp(s.myLang);
     const room: Room = { code: generateCode(), name: t('Call in {lang}', { lang: langName(s.targetLang) }), createdAt: Date.now() };
@@ -52,7 +58,7 @@ export default function CallScreen(props: { onOpen: (room: Room, startCall: bool
         onClose={() => {
           const room = inviting;
           setInviting(null);
-          if (room) props.onOpen(room, true);
+          if (room) props.onOpen(room, withVideo ? 'video' : true);
         }}
       />
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4 }} keyboardShouldPersistTaps="handled">
@@ -87,7 +93,7 @@ export default function CallScreen(props: { onOpen: (room: Room, startCall: bool
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('Start a translated call')}
-            onPress={start}
+            onPress={() => start()}
             style={({ pressed }) => [
               {
                 marginTop: 12, minHeight: 58, borderRadius: Math.max(14, p.radius - 4), backgroundColor: p.accent,
@@ -98,6 +104,18 @@ export default function CallScreen(props: { onOpen: (room: Room, startCall: bool
           >
             <Ionicons name="call" size={22} color={p.accentText} />
             <Text style={{ color: p.accentText, fontSize: 17, fontWeight: '800' }}>{t('Start a translated call')}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('Start a video call')}
+            onPress={() => start(true)}
+            style={({ pressed }) => ({
+              marginTop: 8, minHeight: 48, borderRadius: Math.max(14, p.radius - 4), borderWidth: 1, borderColor: p.accent,
+              flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.75 : 1,
+            })}
+          >
+            <Ionicons name="videocam" size={20} color={p.accent} />
+            <Text style={{ color: p.accent, fontSize: 15, fontWeight: '800' }}>{t('Start a video call')}</Text>
           </Pressable>
           <Text style={{ color: p.sub, fontSize: 12, marginTop: 8, lineHeight: 17 }}>
             {t('You get a link to send by WhatsApp, SMS or email. It opens in their browser — no app, no account. Calls are end-to-end encrypted.')}
@@ -167,6 +185,20 @@ export default function CallScreen(props: { onOpen: (room: Room, startCall: bool
                     <Text style={{ color: p.sub, fontSize: 13, marginTop: 2 }} numberOfLines={1}>
                       {last ? (last.mine ? t('You: ') : '') + (last.translated || last.text) : t('No messages yet · long-press to delete')}
                     </Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('Video call {name}', { name: room.name })}
+                    onPress={() => {
+                      warmUp(s.myLang);
+                      props.onOpen(room, 'video');
+                    }}
+                    style={({ pressed }) => ({
+                      width: 48, height: 48, marginRight: 8, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
+                      borderWidth: 1, borderColor: p.accent, opacity: pressed ? 0.75 : 1,
+                    })}
+                  >
+                    <Ionicons name="videocam" size={22} color={p.accent} />
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"

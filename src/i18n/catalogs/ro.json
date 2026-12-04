@@ -787,5 +787,8 @@
 "785":"Conexiune slabă: video-ul tău e pe pauză ca vocea să continue.",
 "786":"{name} a ieșit din aplicație pentru o clipă. Video-ul revine când se întoarce.",
 "787":"{name} a oprit camera.",
-"788":"Video-ul lui {name} e pe pauză pentru că conexiunea e slabă. Încă îl poți auzi."
+"788":"Video-ul lui {name} e pe pauză pentru că conexiunea e slabă. Încă îl poți auzi.",
+"789":"Pornește un apel video",
+"790":"Apel video cu {name}",
+"791":"Video-ul pornește când intră cealaltă persoană. Întâi trebuie să-l accepte."
 }

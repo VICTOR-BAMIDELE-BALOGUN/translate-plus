@@ -787,5 +787,8 @@
  "Weak connection: your video is paused so your voice keeps going.",
  "{name} left the app for a moment. Their video comes back when they return.",
  "{name} turned their camera off.",
- "{name}’s video is paused because the connection is weak. You can still hear them."
+ "{name}’s video is paused because the connection is weak. You can still hear them.",
+ "Start a video call",
+ "Video call {name}",
+ "Video starts when they join. They accept it first."
 ]

@@ -787,5 +787,8 @@
 "785":"Conexão fraca: seu vídeo está pausado para que sua voz continue.",
 "786":"{name} saiu do app por um momento. O vídeo volta quando retornar.",
 "787":"{name} desligou a câmera.",
-"788":"O vídeo de {name} está pausado porque a conexão está fraca. Você ainda pode ouvir."
+"788":"O vídeo de {name} está pausado porque a conexão está fraca. Você ainda pode ouvir.",
+"789":"Iniciar uma videochamada",
+"790":"Videochamada com {name}",
+"791":"O vídeo começa quando a outra pessoa entrar. Antes ela precisa aceitar."
 }

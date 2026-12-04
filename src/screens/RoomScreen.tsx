@@ -43,7 +43,7 @@ function recapEntries(lines: ChatMessage[]) {
   }));
 }
 
-export default function RoomScreen(props: { room: Room; onBack: () => void; autoCall?: boolean }) {
+export default function RoomScreen(props: { room: Room; onBack: () => void; autoCall?: boolean | 'video' }) {
   const { room } = props;
   const p = usePalette();
   const { messages, settings } = useStore();
@@ -305,6 +305,7 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
       conn.current?.send('call-leave');
       deactivateKeepAwake('tplus-call').catch(() => {});
       video.current?.hangUp();
+      wantVideo.current = false;
       showSummary();
       return;
     }
@@ -332,9 +333,22 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
     if (status === 'online' && inCallRef.current) conn.current?.send('call-join');
   }, [status]);
 
-  // opened from the Call screen: the call starts straight away
+  // opened from the Call screen: the call starts straight away; a video call also asks for the
+  // camera now, and asks them for video as soon as they are in the call (they still accept it)
+  const wantVideo = useRef(false);
+  const [, setWantTick] = useState(0);
   useEffect(() => {
-    if (props.autoCall) toggleCall();
+    if (!props.autoCall) return;
+    (async () => {
+      if (props.autoCall === 'video') {
+        const ok = Platform.OS !== 'android' || (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA)) === 'granted';
+        if (ok) {
+          wantVideo.current = true;
+          setWantTick((n) => n + 1);
+        } else setError(t('Video needs the camera. Allow it in Android settings.'));
+      }
+      toggleCall();
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -355,6 +369,13 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
   const now = Date.now();
   const online = Object.values(peers).filter((x) => now - x.seen < 70000);
   const peerInCall = online.some((x) => x.inCall);
+  // a video call: ask for video once they are here (the call page counts as in the call; they still accept)
+  useEffect(() => {
+    if (wantVideo.current && inCall && online.length > 0 && status === 'online' && video.current?.state === 'idle') {
+      wantVideo.current = false;
+      video.current.ask();
+    }
+  });
   // in a call they say they are there every few seconds: this long without a sign, they dropped
   const peerSilent = inCall && peerInCall && online.every((x) => !x.inCall || now - x.seen > PEER_SILENT_MS);
   const qualityText = quality === 'good' ? '' : quality === 'slow' ? t('Slow connection') : t('Weak connection');
@@ -433,6 +454,9 @@ export default function RoomScreen(props: { room: Room; onBack: () => void; auto
           <Text style={{ color: p.text, fontWeight: '700' }}>
             {t('Translated call is on')}{peerInCall ? '' : t(' — waiting for the other person to tap Call')}
           </Text>
+          {wantVideo.current && !online.length ? (
+            <Text style={{ color: p.sub, fontSize: 13, marginTop: 2 }}>{t('Video starts when they join. They accept it first.')}</Text>
+          ) : null}
           <Text style={{ color: muted ? p.warm : p.sub, fontSize: 13, marginTop: 2, fontWeight: muted ? '700' : '400' }}>
             {muted
               ? t('Muted: nothing you say is sent. You still hear them.')

@@ -787,5 +787,8 @@
 "785":"Koneksi lemah: video Anda dijeda agar suara Anda tetap berjalan.",
 "786":"{name} keluar dari aplikasi sebentar. Videonya kembali saat dia kembali.",
 "787":"{name} mematikan kameranya.",
-"788":"Video {name} dijeda karena koneksi lemah. Anda masih bisa mendengarnya."
+"788":"Video {name} dijeda karena koneksi lemah. Anda masih bisa mendengarnya.",
+"789":"Mulai panggilan video",
+"790":"Panggilan video dengan {name}",
+"791":"Video dimulai saat dia bergabung. Dia menerimanya terlebih dulu."
 }

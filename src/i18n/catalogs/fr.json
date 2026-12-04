@@ -787,5 +787,8 @@
 "785":"Connexion faible : votre vidéo est en pause pour que votre voix continue.",
 "786":"{name} a quitté l’app un instant. Sa vidéo revient à son retour.",
 "787":"{name} a coupé sa caméra.",
-"788":"La vidéo de {name} est en pause car la connexion est faible. Vous l’entendez toujours."
+"788":"La vidéo de {name} est en pause car la connexion est faible. Vous l’entendez toujours.",
+"789":"Démarrer un appel vidéo",
+"790":"Appel vidéo avec {name}",
+"791":"La vidéo démarre quand l’autre personne rejoint. Elle doit d’abord l’accepter."
 }

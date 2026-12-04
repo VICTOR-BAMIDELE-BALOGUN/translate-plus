@@ -787,5 +787,8 @@
 "785":"Schwache Verbindung: Dein Video ist pausiert, damit deine Stimme weiterläuft.",
 "786":"{name} hat die App kurz verlassen. Das Video kommt zurück, sobald {name} wieder da ist.",
 "787":"{name} hat die Kamera ausgeschaltet.",
-"788":"Das Video von {name} ist pausiert, weil die Verbindung schwach ist. Du hörst {name} weiterhin."
+"788":"Das Video von {name} ist pausiert, weil die Verbindung schwach ist. Du hörst {name} weiterhin.",
+"789":"Videoanruf starten",
+"790":"Videoanruf mit {name}",
+"791":"Das Video startet, sobald die andere Person beitritt. Sie muss es zuerst annehmen."
 }

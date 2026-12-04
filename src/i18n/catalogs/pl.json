@@ -787,5 +787,8 @@
 "785":"Słabe połączenie: Twoje wideo jest wstrzymane, aby głos nie przerywał.",
 "786":"{name} na chwilę opuszcza aplikację. Wideo wróci po powrocie.",
 "787":"{name} wyłącza kamerę.",
-"788":"Wideo {name} jest wstrzymane z powodu słabego połączenia. Nadal słychać głos."
+"788":"Wideo {name} jest wstrzymane z powodu słabego połączenia. Nadal słychać głos.",
+"789":"Rozpocznij rozmowę wideo",
+"790":"Rozmowa wideo: {name}",
+"791":"Wideo zacznie się, gdy druga osoba dołączy. Najpierw musi je zaakceptować."
 }

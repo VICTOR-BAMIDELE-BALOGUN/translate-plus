@@ -787,5 +787,8 @@
 "785":"Conexión débil: tu vídeo está en pausa para que tu voz siga.",
 "786":"{name} ha salido de la app un momento. Su vídeo vuelve cuando regrese.",
 "787":"{name} ha apagado la cámara.",
-"788":"El vídeo de {name} está en pausa porque la conexión es débil. Aún puedes oírle."
+"788":"El vídeo de {name} está en pausa porque la conexión es débil. Aún puedes oírle.",
+"789":"Iniciar una videollamada",
+"790":"Videollamada con {name}",
+"791":"El vídeo empieza cuando se una. Antes tiene que aceptarlo."
 }

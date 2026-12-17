@@ -36,13 +36,13 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
+# generated native projects at the top only (rebuilt with: npx expo prebuild). Not "android/": that
+# also matched modules/live-overlay/android, the overlay's own Kotlin code, which must be kept.
 /ios
 /android
-
-# generated native projects (rebuilt with: npx expo prebuild)
-android/
-ios/
+# the overlay module's build output
+modules/*/android/build/
+modules/*/android/.gradle/
 
 # Android Studio / IntelliJ settings for this computer
 .idea/

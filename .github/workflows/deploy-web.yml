@@ -30,6 +30,8 @@ jobs:
         env:
           EXPO_PUBLIC_SERVER_URL: ${{ vars.SERVER_URL }}
           EXPO_PUBLIC_APP_TOKEN: ${{ vars.APP_TOKEN }}
+          # free TURN relay for video until the server is live (Metered credentials URL, docs/go-live.md)
+          EXPO_PUBLIC_TURN_URL: ${{ vars.TURN_URL }}
       # relative paths, so the same build works under /<repo>/ on Pages or anywhere else
       - run: node scripts/make-portable.mjs dist
       - run: node tests/check-web-build.mjs dist

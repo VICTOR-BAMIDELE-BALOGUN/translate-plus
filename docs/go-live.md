@@ -11,6 +11,18 @@ Each step says who does it. Steps marked **you** need your accounts, payment det
 Steps marked **Claude** can be done for you in Claude Code once you are signed in. Keys never need to
 be pasted into the chat (step 5).
 
+## Before the server: free TURN for video (you, 5 minutes)
+Until the server is live, video on mobile data and strict networks can use Metered's free
+"Open Relay" (20 GB of relayed video a month, roughly 50–100 hours; no card).
+1. Sign up at metered.ca/tools/openrelay, create an app, and copy its **TURN credentials URL**:
+   `https://<your-app>.metered.live/api/v1/turn/credentials?apiKey=<key>`
+2. On github.com: Repository → Settings → Secrets and variables → Actions → **Variables** →
+   New repository variable: `TURN_URL` = that URL.
+3. Run "Build Android APK" and "Deploy web app" again (or push any change).
+The key only hands out relay credentials, and video stays encrypted end to end through the relay.
+Once the server's Cloudflare TURN works, the app uses it first; TURN_URL can then be deleted.
+Name Metered in the privacy policy as a processor (it sees the IP addresses of relayed calls).
+
 ## 1. Accounts and keys (you)
 | Account | What to get | Cost (check current prices) |
 |---|---|---|

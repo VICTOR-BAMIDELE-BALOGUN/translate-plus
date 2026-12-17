@@ -16,9 +16,17 @@ export const PUBLIC_RELAY = 'wss://broker.emqx.io:8084/mqtt';
 export const RELAY_URL = SERVER_URL ? SERVER_URL.replace(/^http/, 'ws').replace(/\/$/, '') + '/mqtt' : PUBLIC_RELAY;
 
 /**
- * How video calls find a route between two phones. STUN is free and works on most networks; on
- * the rest (some mobile carriers and offices) a TURN relay is needed: add its address and
- * credentials here once a provider is chosen (see docs/plan-video-chat.md).
+ * A free TURN relay for video until the app's own server (and its Cloudflare TURN) is live: the
+ * credentials URL of a free Metered "Open Relay" account, set at build time like SERVER_URL
+ * (repository variable TURN_URL), e.g. https://<app>.metered.live/api/v1/turn/credentials?apiKey=…
+ * Its key is meant for the browser and only hands out relay credentials. Empty: STUN only.
+ */
+export const TURN_URL: string = (process.env.EXPO_PUBLIC_TURN_URL || '').trim();
+
+/**
+ * How video calls find a direct route between two phones. STUN is free and works on most networks;
+ * on the rest (mobile carriers and some offices) a TURN relay is needed: the server's Cloudflare
+ * TURN, or until then TURN_URL above (turn.ts).
  */
 export const ICE_SERVERS: { urls: string | string[]; username?: string; credential?: string }[] = [
   { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },

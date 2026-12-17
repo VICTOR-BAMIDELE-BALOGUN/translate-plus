@@ -1340,3 +1340,16 @@ test('video: muted before video starts, the microphone starts muted', async () =
   a.hangUp();
   await settle();
 });
+
+test('TURN answers: only well-formed relay entries are used', async () => {
+  const { cleanIce } = await import('../src/services/turn.ts');
+  const good = [
+    { urls: 'stun:stun.relay.metered.ca:80' },
+    { urls: 'turn:global.relay.metered.ca:80', username: 'u', credential: 'c' },
+    { urls: ['turns:global.relay.metered.ca:443?transport=tcp'], username: 'u', credential: 'c' },
+  ];
+  assert.deepEqual(cleanIce(good), good);
+  assert.deepEqual(cleanIce([{ urls: 5 }, null, { urls: 'turn:x', username: 1 }, ...good.slice(0, 1)]), good.slice(0, 1));
+  assert.deepEqual(cleanIce({ error: 'Invalid API key' }), []);
+  assert.deepEqual(cleanIce(null), []);
+});

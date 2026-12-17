@@ -18,7 +18,7 @@ export function VideoView(props: { stream: Stream; mirror?: boolean; style?: any
     if (!el) return;
     el.srcObject = props.stream;
     elements.set(props.stream, el);
-    el.volume = volumes.get(props.stream) ?? 1;
+    applyVolume(el, props.mirror ? 0 : volumes.get(props.stream) ?? 1);
     el.play?.().catch(() => {});
   }, [props.stream]);
   return unstable_createElement('video', {
@@ -58,5 +58,13 @@ export async function switchCamera(stream: Stream): Promise<MediaStreamTrack | n
 export function setRemoteVolume(stream: Stream, volume: number) {
   volumes.set(stream, volume);
   const el = elements.get(stream);
-  if (el) el.volume = volume;
+  if (el) applyVolume(el, volume);
+}
+
+// iPhones ignore a video's volume (it is always full), so silence also has to be set as muted
+function applyVolume(el: HTMLVideoElement, volume: number) {
+  el.muted = volume <= 0;
+  try {
+    el.volume = Math.max(0, Math.min(1, volume));
+  } catch {}
 }

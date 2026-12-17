@@ -790,5 +790,11 @@
 "788":"Video-ul lui {name} e pe pauză pentru că conexiunea e slabă. Încă îl poți auzi.",
 "789":"Pornește un apel video",
 "790":"Apel video cu {name}",
-"791":"Video-ul pornește când intră cealaltă persoană. Întâi trebuie să-l accepte."
+"791":"Video-ul pornește când intră cealaltă persoană. Întâi trebuie să-l accepte.",
+"792":"Microfonul este blocat. Atinge pictograma de lângă adresa web, permite microfonul, apoi atinge „Activează microfonul”.",
+"793":"Acest browser nu te poate auzi, așa că poți scrie. Ca să vorbești, deschide linkul în Chrome (Android) sau Safari (iPhone).",
+"794":"Nu a fost găsit niciun microfon pe acest dispozitiv.",
+"795":"Auzi vocea lor reală",
+"796":"Apeluri video: vocea lor reală, încet, sub traducere. Dezactivat: auzi doar vocea tradusă.",
+"797":"Vorbește normal: microfonul este pornit. Ce spun ei apare aici în {lang}."
 }

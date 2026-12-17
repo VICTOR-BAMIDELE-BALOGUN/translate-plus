@@ -790,5 +790,11 @@
 "788":"Il video di {name} è in pausa perché la connessione è debole. Puoi ancora sentirlo.",
 "789":"Avvia una videochiamata",
 "790":"Videochiamata con {name}",
-"791":"Il video parte quando l’altra persona entra. Prima deve accettarlo."
+"791":"Il video parte quando l’altra persona entra. Prima deve accettarlo.",
+"792":"Il microfono è bloccato. Tocca l’icona accanto all’indirizzo web, consenti il microfono, poi tocca «Riattiva microfono».",
+"793":"Questo browser non può sentirti, quindi puoi scrivere. Per parlare, apri il link in Chrome (Android) o Safari (iPhone).",
+"794":"Nessun microfono trovato su questo dispositivo.",
+"795":"Senti la sua voce reale",
+"796":"Videochiamate: la sua voce vera, bassa, sotto la traduzione. Disattivato: senti solo la voce tradotta.",
+"797":"Parla normalmente: il microfono è acceso. Quello che dice appare qui in {lang}."
 }

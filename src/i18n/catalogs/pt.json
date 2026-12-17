@@ -790,5 +790,11 @@
 "788":"O vídeo de {name} está pausado porque a conexão está fraca. Você ainda pode ouvir.",
 "789":"Iniciar uma videochamada",
 "790":"Videochamada com {name}",
-"791":"O vídeo começa quando a outra pessoa entrar. Antes ela precisa aceitar."
+"791":"O vídeo começa quando a outra pessoa entrar. Antes ela precisa aceitar.",
+"792":"O microfone está bloqueado. Toque no ícone ao lado do endereço web, permita o microfone e depois toque em «Ativar som».",
+"793":"Este navegador não consegue ouvir você, então você pode digitar. Para falar, abra o link no Chrome (Android) ou no Safari (iPhone).",
+"794":"Nenhum microfone foi encontrado neste dispositivo.",
+"795":"Ouvir a voz real deles",
+"796":"Videochamadas: a própria voz deles, baixinho, sob a tradução. Desativado: você ouve só a voz traduzida.",
+"797":"Fale normalmente: seu microfone está ligado. O que eles dizem aparece aqui em {lang}."
 }

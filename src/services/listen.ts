@@ -74,6 +74,39 @@ const isWebKit =
   typeof navigator !== 'undefined' &&
   /iPad|iPhone|iPod/.test(navigator.userAgent || '');
 
+/** Whether this browser can recognise speech at all (in-app browsers such as Facebook's, and Firefox, cannot). */
+export function canRecognise(): boolean {
+  try {
+    return ExpoSpeechRecognitionModule.isRecognitionAvailable();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Web: the speech module answers "granted" without asking, so the browser's microphone prompt never
+ * appeared and a guest could not tell why nothing was heard. Ask the browser for real; called from
+ * a tap, so the prompt shows straight away. The test stream is released at once.
+ */
+async function webMicrophone(): Promise<'ok' | 'blocked' | 'none'> {
+  const md = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+  if (!md?.getUserMedia) return 'ok'; // no way to ask: let recognition try and report
+  try {
+    const stream = await md.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    return 'ok';
+  } catch (e) {
+    const name = (e as { name?: string })?.name;
+    return name === 'NotFoundError' || name === 'OverconstrainedError' ? 'none' : name === 'NotAllowedError' || name === 'SecurityError' ? 'blocked' : 'ok';
+  }
+}
+
+/** Where to allow the microphone: the browser's address bar on the web, Android's settings in the app. */
+const micBlockedMessage = () =>
+  Platform.OS === 'web'
+    ? t('The microphone is blocked. Tap the icon next to the web address, allow the microphone, then tap Unmute.')
+    : t('Microphone permission is needed. Allow it in Android settings.');
+
 export function useListener(options: Options) {
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -209,7 +242,7 @@ export function useListener(options: Options) {
           setListening(false);
           setError(
             event.error === 'not-allowed'
-              ? t('Microphone permission is needed. Allow it in Android settings.')
+              ? micBlockedMessage()
               : event.error === 'language-not-supported'
               ? t('This language is not supported by speech recognition on this phone.')
               : event.message || t('Speech recognition stopped ({error}).', { error: event.error })
@@ -240,14 +273,26 @@ export function useListener(options: Options) {
   const start = useCallback(
     async (language: string) => {
       setError(null);
-      if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
-        setError(t('Speech recognition is not available. Install or enable the Google app.'));
+      if (!canRecognise()) {
+        setError(
+          Platform.OS === 'web'
+            ? t('This browser cannot hear you, so you can type instead. To speak, open the link in Chrome (Android) or Safari (iPhone).')
+            : t('Speech recognition is not available. Install or enable the Google app.')
+        );
         return false;
       }
-      const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
-      if (!perm.granted) {
-        setError(t('Microphone permission is needed. Allow it in Android settings.'));
-        return false;
+      if (Platform.OS === 'web') {
+        const mic = await webMicrophone();
+        if (mic !== 'ok') {
+          setError(mic === 'none' ? t('No microphone was found on this device.') : micBlockedMessage());
+          return false;
+        }
+      } else {
+        const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+        if (!perm.granted) {
+          setError(micBlockedMessage());
+          return false;
+        }
       }
       const switching = want.current && lang.current !== language;
       lang.current = language;

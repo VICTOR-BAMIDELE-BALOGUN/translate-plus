@@ -790,5 +790,11 @@
 "788":"Naka-pause ang video ni {name} dahil mahina ang koneksyon. Naririnig mo pa rin siya.",
 "789":"Magsimula ng video call",
 "790":"I-video call si {name}",
-"791":"Magsisimula ang video pagsali niya. Tatanggapin muna niya ito."
+"791":"Magsisimula ang video pagsali niya. Tatanggapin muna niya ito.",
+"792":"Naka-block ang mikropono. I-tap ang icon sa tabi ng web address, payagan ang mikropono, pagkatapos ay i-tap ang «I-unmute».",
+"793":"Hindi ka maririnig ng browser na ito, kaya puwede kang mag-type. Para magsalita, buksan ang link sa Chrome (Android) o Safari (iPhone).",
+"794":"Walang nakitang mikropono sa device na ito.",
+"795":"Pakinggan ang tunay nilang boses",
+"796":"Mga video call: ang sarili nilang boses, mahina, sa ilalim ng salin. Naka-off: ang isinaling boses lang ang maririnig mo.",
+"797":"Magsalita nang normal: naka-on ang mikropono mo. Lalabas dito sa {lang} ang sinasabi nila."
 }

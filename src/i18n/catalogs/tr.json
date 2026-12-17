@@ -790,5 +790,11 @@
 "788":"Bağlantı zayıf olduğu için {name} kişisinin videosu duraklatıldı. Sesini hâlâ duyabilirsiniz.",
 "789":"Görüntülü arama başlat",
 "790":"{name} ile görüntülü arama",
-"791":"Karşı taraf katıldığında video başlar. Önce onun kabul etmesi gerekir."
+"791":"Karşı taraf katıldığında video başlar. Önce onun kabul etmesi gerekir.",
+"792":"Mikrofon engellendi. Web adresinin yanındaki simgeye dokunun, mikrofona izin verin, ardından «Sesi aç» düğmesine dokunun.",
+"793":"Bu tarayıcı sizi duyamıyor, bu yüzden yazabilirsiniz. Konuşmak için bağlantıyı Chrome (Android) veya Safari (iPhone) ile açın.",
+"794":"Bu cihazda mikrofon bulunamadı.",
+"795":"Gerçek seslerini duy",
+"796":"Görüntülü aramalar: çevirinin altında kendi sesleri, kısık. Kapalı: yalnızca çevrilmiş sesi duyarsınız.",
+"797":"Normal konuşun: mikrofonunuz açık. Söyledikleri burada {lang} olarak görünür."
 }

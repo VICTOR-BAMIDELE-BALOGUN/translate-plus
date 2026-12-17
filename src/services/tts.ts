@@ -296,6 +296,33 @@ export function speak(text: string, lang: string, opts: { native?: boolean; fast
   return chain;
 }
 
+/**
+ * Web: browsers (Safari above all) keep speech and sound muted until the page has made some during
+ * a tap. Call from the tap that starts a call, so translations that arrive later can be heard.
+ */
+export function unlockWebAudio() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+  try {
+    const synth = window.speechSynthesis;
+    if (synth) {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      synth.speak(u);
+    }
+  } catch {}
+  try {
+    const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+    if (Ctx) {
+      const ctx = new Ctx();
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, 22050);
+      src.connect(ctx.destination);
+      src.start(0);
+      ctx.resume?.().finally(() => setTimeout(() => ctx.close?.(), 500));
+    }
+  } catch {}
+}
+
 export function stopSpeaking() {
   generation++;
   try {

@@ -15,8 +15,17 @@ import { t } from '../i18n/t';
 // a video fills its box exactly; on the web a <video> otherwise keeps its own height and spills out
 const FILL = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
 
-/** Their original voice while the translation speaks: there, but under it. */
+/** Their original voice while the translation speaks, when it is on: there, but under it. */
 export const DUCKED_VOLUME = 0.2;
+
+/**
+ * Their real voice over video. By default only the translated voice is heard: their own voice is
+ * silent, unless "Hear their real voice" is on. With subtitles only, nothing is spoken for them, so
+ * their own voice is what carries the call.
+ */
+export function originalVolume(s: Pick<Settings, 'videoTranslation' | 'hearOriginalVoice'> = getSettings()): number {
+  return s.videoTranslation === 'subtitles' || s.hearOriginalVoice ? 1 : 0;
+}
 
 const SUB_SIZE: Record<Settings['subtitleSize'], number> = { s: 15, m: 19, l: 25 };
 
@@ -36,7 +45,7 @@ export async function speakOverVideo(call: VideoCall | null | undefined, play: (
   if (getSettings().videoTranslation === 'subtitles') return;
   const remote = call.remote;
   speaking++;
-  if (remote) setRemoteVolume(remote, DUCKED_VOLUME);
+  if (remote) setRemoteVolume(remote, Math.min(originalVolume(), DUCKED_VOLUME));
   // echo protection: my microphone sends nothing over video while the translation plays (videocore.ts)
   const releaseMic = call.holdMic();
   try {
@@ -44,8 +53,8 @@ export async function speakOverVideo(call: VideoCall | null | undefined, play: (
   } finally {
     releaseMic();
     speaking--;
-    // back to full volume, unless the call or the stream changed meanwhile
-    if (remote && speaking === 0 && call.remote === remote) setRemoteVolume(remote, 1);
+    // back to its usual volume, unless the call or the stream changed meanwhile
+    if (remote && speaking === 0 && call.remote === remote) setRemoteVolume(remote, originalVolume());
   }
 }
 
@@ -74,10 +83,10 @@ export default function VideoPane(props: { call: VideoCall; name: string; subtit
   const [options, setOptions] = useState(false);
   const active = call.state === 'connecting' || call.state === 'live';
 
-  // their voice at full volume except while a translation speaks over it (speakOverVideo)
+  // their real voice: silent unless chosen, and under the translation while one speaks (speakOverVideo)
   useEffect(() => {
-    if (call.remote && speaking === 0) setRemoteVolume(call.remote, 1);
-  }, [call.remote]);
+    if (call.remote && speaking === 0) setRemoteVolume(call.remote, originalVolume(s));
+  }, [call.remote, s.hearOriginalVoice, s.videoTranslation]);
 
   // subtitles only: their own voice, never a translated one over it
   useEffect(() => {
@@ -222,6 +231,11 @@ function SubtitleOptions(props: { onClose: () => void }) {
         <Chip label={t('Bottom')} on={!s.subtitleTop} onPress={() => updateSettings({ subtitleTop: false })} />
         <Chip label={t('Top')} on={s.subtitleTop} onPress={() => updateSettings({ subtitleTop: true })} />
       </Row>
+      {s.videoTranslation !== 'subtitles' ? (
+        <Row label="">
+          <Chip label={t('Hear their real voice')} on={s.hearOriginalVoice} onPress={() => updateSettings({ hearOriginalVoice: !s.hearOriginalVoice })} />
+        </Row>
+      ) : null}
       <Row label={t('Data')}>
         <Chip label={t('Save data')} on={s.videoDataSaver} onPress={() => updateSettings({ videoDataSaver: !s.videoDataSaver })} />
       </Row>

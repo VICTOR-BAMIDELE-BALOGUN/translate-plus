@@ -790,5 +790,11 @@
 "788":"Videon från {name} är pausad eftersom anslutningen är svag. Du hör fortfarande rösten.",
 "789":"Starta ett videosamtal",
 "790":"Videosamtal med {name}",
-"791":"Videon startar när den andra ansluter. Hen måste godkänna den först."
+"791":"Videon startar när den andra ansluter. Hen måste godkänna den först.",
+"792":"Mikrofonen är blockerad. Tryck på ikonen bredvid webbadressen, tillåt mikrofonen och tryck sedan på ”Slå på mikrofonen”.",
+"793":"Den här webbläsaren kan inte höra dig, så du kan skriva i stället. För att tala, öppna länken i Chrome (Android) eller Safari (iPhone).",
+"794":"Ingen mikrofon hittades på den här enheten.",
+"795":"Hör deras riktiga röst",
+"796":"Videosamtal: deras egen röst tyst under översättningen. Av: du hör bara den översatta rösten.",
+"797":"Prata som vanligt: din mikrofon är på. Det de säger visas här på {lang}."
 }

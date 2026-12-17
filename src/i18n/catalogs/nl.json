@@ -790,5 +790,11 @@
 "788":"De video van {name} is gepauzeerd omdat de verbinding zwak is. Je hoort {name} nog steeds.",
 "789":"Videogesprek starten",
 "790":"Videogesprek met {name}",
-"791":"De video start zodra de ander meedoet. Die moet het eerst accepteren."
+"791":"De video start zodra de ander meedoet. Die moet het eerst accepteren.",
+"792":"De microfoon is geblokkeerd. Tik op het pictogram naast het webadres, sta de microfoon toe en tik dan op ‘Dempen opheffen’.",
+"793":"Deze browser kan je niet horen, dus je kunt typen. Om te spreken open je de link in Chrome (Android) of Safari (iPhone).",
+"794":"Er is geen microfoon gevonden op dit apparaat.",
+"795":"Hun echte stem horen",
+"796":"Videogesprekken: hun eigen stem zacht onder de vertaling. Uit: je hoort alleen de vertaalde stem.",
+"797":"Praat gewoon: je microfoon staat aan. Wat zij zeggen, verschijnt hier in het {lang}."
 }

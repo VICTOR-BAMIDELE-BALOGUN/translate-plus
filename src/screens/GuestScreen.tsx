@@ -9,11 +9,11 @@ import { getState, newId, updateSettings, useSettings } from '../store';
 import { RoomConnection, type RoomStatus, type Wire } from '../services/room';
 import { translateHeard, type ContextLine } from '../services/translator';
 import { warmUp } from '../services/translate';
-import { playAudio, prefetchSpeech, speak, stopSpeaking } from '../services/tts';
+import { playAudio, prefetchSpeech, speak, stopSpeaking, unlockWebAudio } from '../services/tts';
 import { ClonedClips, clonedAudio } from '../services/myvoice';
 import { arrivalTone } from '../services/chime';
 import { CALL_PAUSE_MS, lookahead, partialSender } from '../services/lookahead';
-import { useListener } from '../services/listen';
+import { canRecognise, useListener } from '../services/listen';
 import { langName } from '../languages';
 import { defaultLinkBase, type Invite } from '../invite';
 import { BUILTIN_PHRASES, spokenCorrection } from '../services/phonecall';
@@ -180,6 +180,24 @@ export default function GuestScreen(props: { invite: Invite }) {
     },
   });
 
+  // muted on purpose: nothing they say is recognised or sent, and their microphone sends nothing over video
+  const [muted, setMuted] = useState(false);
+  const toggleMute = async () => {
+    if (mic.listening) {
+      setMuted(true);
+      partials.cancel();
+      setPartial('');
+      mic.stop();
+      video.current?.setMic(false);
+      return;
+    }
+    const ok = await mic.start(s.myLang);
+    if (ok) {
+      setMuted(false);
+      video.current?.setMic(true);
+    }
+  };
+
   if (!joined) {
     return (
       <ScrollView contentContainerStyle={{ padding: 20, flexGrow: 1, justifyContent: 'center' }}>
@@ -195,13 +213,24 @@ export default function GuestScreen(props: { invite: Invite }) {
           <Text style={{ color: p.sub, fontSize: 12, marginTop: 10 }}>
             {t('Use headphones if you can, and allow the microphone when your browser asks.')}
           </Text>
+          {/* in-app browsers (Facebook, Instagram…) and Firefox cannot recognise speech: say so before they join */}
+          {!canRecognise() ? (
+            <Text style={{ color: p.warm, fontSize: 13, marginTop: 10, lineHeight: 19 }}>
+              {t('This browser cannot hear you, so you can type instead. To speak, open the link in Chrome (Android) or Safari (iPhone).')}
+            </Text>
+          ) : null}
         </Card>
         <Btn
           label={t('Join in {lang}', { lang: langName(s.myLang) })}
           onPress={() => {
             stopSpeaking();
+            // this tap is what lets the browser play the translations and ask for the microphone
+            unlockWebAudio();
             warmUp(s.myLang);
             setJoined(true);
+            // joining a voice call means talking: start listening now instead of waiting for them to
+            // find the Speak button (which they often did not, so nothing they said went through)
+            if (canRecognise()) mic.start(s.myLang);
           }}
         />
         <Text style={{ color: p.sub, fontSize: 11, marginTop: 16, textAlign: 'center', lineHeight: 17 }}>
@@ -226,9 +255,10 @@ export default function GuestScreen(props: { invite: Invite }) {
         </View>
         {video.current?.state === 'idle' && hostHere ? <Btn small kind="ghost" label={t('Video')} onPress={() => video.current?.ask()} /> : null}
         {mic.listening ? <VoiceWave active size={22} style={{ marginVertical: -16, marginHorizontal: -10 }} /> : null}
-        <Btn small kind={mic.listening ? 'warm' : 'primary'} label={mic.listening ? t('Stop mic') : t('Speak')} onPress={() => (mic.listening ? mic.stop() : mic.start(s.myLang))} />
+        <Btn small kind={mic.listening ? 'ghost' : 'warm'} label={mic.listening ? t('Mute') : t('Unmute')} onPress={toggleMute} />
       </View>
 
+      {muted ? <Text style={{ color: p.warm, fontSize: 13, fontWeight: '700', paddingHorizontal: 12, paddingTop: 8 }}>{t('Muted: nothing you say is sent. You still hear them.')}</Text> : null}
       {error || mic.error ? <View style={{ paddingHorizontal: 12 }}><ErrorText>{error || mic.error}</ErrorText></View> : null}
 
       {video.current?.state === 'asked' ? (
@@ -259,7 +289,7 @@ export default function GuestScreen(props: { invite: Invite }) {
         contentContainerStyle={{ padding: 16 }}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
         ListEmptyComponent={
-          <Text style={{ color: p.sub, textAlign: 'center', marginTop: 40, lineHeight: 22 }}>{t('Tap Speak and talk normally. What they say appears here in {lang}.', { lang: langName(s.myLang) })}</Text>
+          <Text style={{ color: p.sub, textAlign: 'center', marginTop: 40, lineHeight: 22 }}>{t('Talk normally: your microphone is on. What they say appears here in {lang}.', { lang: langName(s.myLang) })}</Text>
         }
         renderItem={({ item }) => {
           const replaced = !!item.fixedBy;

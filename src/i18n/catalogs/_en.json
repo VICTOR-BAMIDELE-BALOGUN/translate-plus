@@ -790,5 +790,11 @@
  "{name}’s video is paused because the connection is weak. You can still hear them.",
  "Start a video call",
  "Video call {name}",
- "Video starts when they join. They accept it first."
+ "Video starts when they join. They accept it first.",
+ "The microphone is blocked. Tap the icon next to the web address, allow the microphone, then tap Unmute.",
+ "This browser cannot hear you, so you can type instead. To speak, open the link in Chrome (Android) or Safari (iPhone).",
+ "No microphone was found on this device.",
+ "Hear their real voice",
+ "Video calls: their own voice quietly under the translation. Off: you hear only the translated voice.",
+ "Talk normally: your microphone is on. What they say appears here in {lang}."
 ]

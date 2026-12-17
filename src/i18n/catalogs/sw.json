@@ -790,5 +790,11 @@
 "788":"Video ya {name} imesimamishwa kwa sababu muunganisho ni dhaifu. Bado unaweza kumsikia.",
 "789":"Anzisha simu ya video",
 "790":"Simu ya video na {name}",
-"791":"Video itaanza atakapojiunga. Kwanza atakubali."
+"791":"Video itaanza atakapojiunga. Kwanza atakubali.",
+"792":"Maikrofoni imezuiwa. Gusa ikoni iliyo karibu na anwani ya wavuti, ruhusu maikrofoni, kisha gusa «Washa sauti».",
+"793":"Kivinjari hiki hakiwezi kukusikia, kwa hivyo unaweza kuandika. Ili kuzungumza, fungua kiungo katika Chrome (Android) au Safari (iPhone).",
+"794":"Hakuna maikrofoni iliyopatikana kwenye kifaa hiki.",
+"795":"Sikia sauti yao halisi",
+"796":"Simu za video: sauti yao halisi kwa upole chini ya tafsiri. Imezimwa: unasikia sauti iliyotafsiriwa tu.",
+"797":"Zungumza kama kawaida: maikrofoni yako imewashwa. Wanachosema kinaonekana hapa kwa {lang}."
 }

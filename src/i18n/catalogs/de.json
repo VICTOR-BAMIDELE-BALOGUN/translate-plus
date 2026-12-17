@@ -790,5 +790,11 @@
 "788":"Das Video von {name} ist pausiert, weil die Verbindung schwach ist. Du hörst {name} weiterhin.",
 "789":"Videoanruf starten",
 "790":"Videoanruf mit {name}",
-"791":"Das Video startet, sobald die andere Person beitritt. Sie muss es zuerst annehmen."
+"791":"Das Video startet, sobald die andere Person beitritt. Sie muss es zuerst annehmen.",
+"792":"Das Mikrofon ist blockiert. Tippe auf das Symbol neben der Webadresse, erlaube das Mikrofon und tippe dann auf „Ton an“.",
+"793":"Dieser Browser kann dich nicht hören, du kannst stattdessen tippen. Zum Sprechen öffne den Link in Chrome (Android) oder Safari (iPhone).",
+"794":"Auf diesem Gerät wurde kein Mikrofon gefunden.",
+"795":"Ihre echte Stimme hören",
+"796":"Videoanrufe: ihre eigene Stimme leise unter der Übersetzung. Aus: Du hörst nur die übersetzte Stimme.",
+"797":"Sprich ganz normal: Dein Mikrofon ist an. Was sie sagen, erscheint hier auf {lang}."
 }

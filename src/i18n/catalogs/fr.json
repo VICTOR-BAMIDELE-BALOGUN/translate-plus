@@ -790,5 +790,11 @@
 "788":"La vidéo de {name} est en pause car la connexion est faible. Vous l’entendez toujours.",
 "789":"Démarrer un appel vidéo",
 "790":"Appel vidéo avec {name}",
-"791":"La vidéo démarre quand l’autre personne rejoint. Elle doit d’abord l’accepter."
+"791":"La vidéo démarre quand l’autre personne rejoint. Elle doit d’abord l’accepter.",
+"792":"Le micro est bloqué. Touchez l’icône à côté de l’adresse web, autorisez le micro, puis touchez « Réactiver le micro ».",
+"793":"Ce navigateur ne peut pas vous entendre, vous pouvez donc écrire. Pour parler, ouvrez le lien dans Chrome (Android) ou Safari (iPhone).",
+"794":"Aucun micro n’a été trouvé sur cet appareil.",
+"795":"Entendre leur vraie voix",
+"796":"Appels vidéo : leur propre voix, discrète, sous la traduction. Désactivé : vous n’entendez que la voix traduite.",
+"797":"Parlez normalement : votre micro est activé. Ce qu’ils disent s’affiche ici en {lang}."
 }

@@ -469,6 +469,12 @@ export default function SettingsScreen() {
           </>
         ) : null}
         <ToggleRow
+          title={t('Hear their real voice')}
+          hint={t('Video calls: their own voice quietly under the translation. Off: you hear only the translated voice.')}
+          value={s.hearOriginalVoice}
+          onChange={(v) => updateSettings({ hearOriginalVoice: v })}
+        />
+        <ToggleRow
           title={t('Save data on video')}
           hint={t('A smaller picture that uses about 100 MB an hour instead of up to 375. In any case, your video pauses by itself when the connection is too weak, so your voice keeps going.')}
           value={s.videoDataSaver}

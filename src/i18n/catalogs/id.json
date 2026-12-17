@@ -790,5 +790,11 @@
 "788":"Video {name} dijeda karena koneksi lemah. Anda masih bisa mendengarnya.",
 "789":"Mulai panggilan video",
 "790":"Panggilan video dengan {name}",
-"791":"Video dimulai saat dia bergabung. Dia menerimanya terlebih dulu."
+"791":"Video dimulai saat dia bergabung. Dia menerimanya terlebih dulu.",
+"792":"Mikrofon diblokir. Ketuk ikon di samping alamat web, izinkan mikrofon, lalu ketuk «Bunyikan».",
+"793":"Browser ini tidak bisa mendengar Anda, jadi Anda bisa mengetik. Untuk berbicara, buka tautan di Chrome (Android) atau Safari (iPhone).",
+"794":"Tidak ada mikrofon yang ditemukan di perangkat ini.",
+"795":"Dengar suara asli mereka",
+"796":"Panggilan video: suara asli mereka pelan di bawah terjemahan. Mati: Anda hanya mendengar suara terjemahan.",
+"797":"Bicaralah seperti biasa: mikrofon Anda menyala. Ucapan mereka muncul di sini dalam {lang}."
 }

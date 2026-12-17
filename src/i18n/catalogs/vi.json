@@ -790,5 +790,11 @@
 "788":"Video của {name} đang tạm dừng vì kết nối yếu. Bạn vẫn nghe được họ.",
 "789":"Bắt đầu cuộc gọi video",
 "790":"Gọi video cho {name}",
-"791":"Video bắt đầu khi họ tham gia. Họ cần chấp nhận trước."
+"791":"Video bắt đầu khi họ tham gia. Họ cần chấp nhận trước.",
+"792":"Micrô đang bị chặn. Chạm vào biểu tượng cạnh địa chỉ web, cho phép micrô, rồi chạm «Bật tiếng».",
+"793":"Trình duyệt này không nghe được bạn, nên bạn có thể gõ chữ. Để nói, hãy mở liên kết trong Chrome (Android) hoặc Safari (iPhone).",
+"794":"Không tìm thấy micrô trên thiết bị này.",
+"795":"Nghe giọng thật của họ",
+"796":"Cuộc gọi video: giọng thật của họ nhỏ nhẹ bên dưới bản dịch. Tắt: bạn chỉ nghe giọng đã dịch.",
+"797":"Hãy nói bình thường: micrô của bạn đang bật. Lời họ nói sẽ hiện ở đây bằng {lang}."
 }

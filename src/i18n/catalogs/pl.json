@@ -790,5 +790,11 @@
 "788":"Wideo {name} jest wstrzymane z powodu słabego połączenia. Nadal słychać głos.",
 "789":"Rozpocznij rozmowę wideo",
 "790":"Rozmowa wideo: {name}",
-"791":"Wideo zacznie się, gdy druga osoba dołączy. Najpierw musi je zaakceptować."
+"791":"Wideo zacznie się, gdy druga osoba dołączy. Najpierw musi je zaakceptować.",
+"792":"Mikrofon jest zablokowany. Stuknij ikonę obok adresu strony, zezwól na mikrofon, a potem stuknij „Wyłącz wyciszenie”.",
+"793":"Ta przeglądarka nie może cię usłyszeć, więc możesz pisać. Aby mówić, otwórz link w Chrome (Android) lub Safari (iPhone).",
+"794":"Na tym urządzeniu nie znaleziono mikrofonu.",
+"795":"Słysz ich prawdziwy głos",
+"796":"Rozmowy wideo: ich własny głos cicho pod tłumaczeniem. Wyłączone: słyszysz tylko przetłumaczony głos.",
+"797":"Mów normalnie: mikrofon jest włączony. To, co mówią, pojawia się tutaj po {lang}."
 }

@@ -790,5 +790,11 @@
 "788":"El vídeo de {name} está en pausa porque la conexión es débil. Aún puedes oírle.",
 "789":"Iniciar una videollamada",
 "790":"Videollamada con {name}",
-"791":"El vídeo empieza cuando se una. Antes tiene que aceptarlo."
+"791":"El vídeo empieza cuando se una. Antes tiene que aceptarlo.",
+"792":"El micrófono está bloqueado. Toca el icono junto a la dirección web, permite el micrófono y luego toca «Activar micro».",
+"793":"Este navegador no puede oírte, así que puedes escribir. Para hablar, abre el enlace en Chrome (Android) o Safari (iPhone).",
+"794":"No se encontró ningún micrófono en este dispositivo.",
+"795":"Oír su voz real",
+"796":"Videollamadas: su propia voz, suave, bajo la traducción. Desactivado: solo oyes la voz traducida.",
+"797":"Habla con normalidad: tu micrófono está activado. Lo que digan aparece aquí en {lang}."
 }
